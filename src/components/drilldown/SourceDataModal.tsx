@@ -263,9 +263,14 @@ function VirtualizedRecordsTable({ records }: { records: DrilldownRecord[] }) {
           horizontal tak pernah aktif. min-w membuat tabel meluas dan
           scroller di atas yang bekerja. */}
       <table className="w-full min-w-[1100px] text-xs">
-        <thead className="sticky top-0 bg-background z-10 shadow-sm">
+        {/* UX-P1-2 (sticky identity column): thead stays z-20 (above the
+            first-column body cells' z-10) so rows never slide over the
+            header; the Outlet column sticks left while the other 16 columns
+            scroll horizontally — the row identity is never lost. Corner th
+            (Outlet) carries BOTH sticks. */}
+        <thead className="sticky top-0 bg-background z-20 shadow-sm">
           <tr className="border-b">
-            <th className="text-left p-2 font-medium">Outlet</th>
+            <th className="text-left p-2 font-medium sticky left-0 bg-background min-w-[130px]">Outlet</th>
             <th className="text-left p-2 font-medium">Item</th>
             <th className="text-left p-2 font-medium">Period</th>
             <th className="text-right p-2 font-medium">QTY BOM</th>
@@ -293,7 +298,10 @@ function VirtualizedRecordsTable({ records }: { records: DrilldownRecord[] }) {
             return (
               <tr key={r.id} ref={rowVirtualizer.measureElement} data-index={virtualRow.index}
                   className="border-b hover:bg-muted/40">
-                <td className="p-2">
+                {/* UX-P1-2: sticky identity column — Outlet stays visible
+                    while the wide table scrolls horizontally. bg-background
+                    (opaque) so scrolled cells pass UNDER it. */}
+                <td className="p-2 sticky left-0 bg-background z-10">
                   <div className="font-medium">{r.outlet?.name ?? '–'}</div>
                   <div className="text-[11px] text-muted-foreground">{r.outlet?.code ?? '–'}</div>
                   <div className="text-[11px] text-muted-foreground">{r.outlet?.area ?? '–'}</div>

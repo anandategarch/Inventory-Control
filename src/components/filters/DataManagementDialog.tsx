@@ -568,7 +568,10 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                   </div>
                 ) : (
                   <Table>
-                    <TableHeader>
+                    {/* UX-P1-2: sticky thead — the parent flex-1 overflow-auto
+                        scrolls long file lists (was the one scroll-container
+                        table without a sticky header). */}
+                    <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
                       <TableRow>
                         <TableHead className="text-[11px] h-8">File</TableHead>
                         <TableHead className="text-[11px] h-8">Bulan</TableHead>

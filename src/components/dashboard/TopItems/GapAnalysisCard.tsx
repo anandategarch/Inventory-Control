@@ -131,7 +131,9 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({ data }: { data: A
                             <div className="bg-muted/20 border-t border-border/40 px-3 py-2">
                               <div className="max-h-48 overflow-auto rounded-md border border-border/40 bg-background/60">
                                 <Table>
-                                  <TableHeader>
+                                  {/* UX-P1-2: sticky thead — the max-h-48
+                                      container scrolls long outlet lists. */}
+                                  <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
                                     <TableRow>
                                       <TableHead className="text-[11px] h-7 px-2 w-8 text-center">#</TableHead>
                                       <TableHead className="text-[11px] h-7 px-2">Outlet</TableHead>

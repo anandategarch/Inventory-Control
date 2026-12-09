@@ -111,7 +111,9 @@ export function AnomaliOutletExpansion({
           ) : (
             <div className="max-h-48 overflow-auto">
               <Table className="min-w-[600px]">
-                <TableHeader>
+                {/* UX-P1-2: sticky thead — the max-h-48 container scrolls
+                    long anomalous-outlet lists. */}
+                <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
                   <TableRow>
                     <TableHead className="text-[11px] h-7">Outlet</TableHead>
                     <TableHead className="text-[11px] h-7">Area</TableHead>
