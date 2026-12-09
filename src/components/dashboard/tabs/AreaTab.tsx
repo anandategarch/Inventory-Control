@@ -25,6 +25,11 @@ import {
 import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { SectionHeader } from '@/components/dashboard/shared';
 import type { AnalysisData } from '@/hooks/useAnalysis';
+// EW-1..EW-4 (9 Des 2026): self-fetching "Peringatan Dini" band —
+// Movers/Delta Ranking, Twin Resto, Elastisitas Deviasi, Momentum
+// Deviasi. Statically imported (tables only — no recharts), same
+// convention as the two cards above.
+import { EarlyWarningSection } from '@/components/dashboard/early-warning';
 
 export interface AreaTabProps {
   data: AnalysisData;
@@ -61,6 +66,11 @@ export const AreaTab = memo(function AreaTab({ data }: AreaTabProps) {
           </ErrorBoundary>
         </div>
       </section>
+
+      {/* Peringatan Dini (EW-1..EW-4) — early-warning band under the
+          two ranking views; self-fetches /api/early-warning once per
+          period and degrades to an inline error line on failure. */}
+      <EarlyWarningSection />
     </div>
   );
 });

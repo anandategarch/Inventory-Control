@@ -49,5 +49,10 @@ export * from './historical';
 // collision with src/app/api/analysis/services/growth-drivers.ts — callers
 // import directly from '@/lib/queries/growth-drivers' instead.)
 export * from './health-ranking';
+// EW-1..EW-4 (9 Des 2026): Peringatan Dini — Movers/Delta Ranking,
+// Twin Resto, Elastisitas Deviasi vs Penjualan, Momentum Deviasi
+// (/api/early-warning). Pure compute over the shared q-peer-band-scan
+// + two bounded SQL scans.
+export * from './early-warning';
 // HEATMAP-REMOVE: './heatmap' (queryAreaItemHeatmap + queryHeatmapCellDetail)
 // was deleted together with the Heatmap tab + both /api/area-item-heatmap routes.

@@ -214,6 +214,13 @@ export async function invalidateAnalysisCache(): Promise<void> {
     //   'q-devrank-scan'    — items/top-items/national-scan.ts (the
     //                        per-outlet deviasi-rank national table)
     'q-peer-band-scan', 'q-devrank-scan',
+    // EW-1..EW-4 (9 Des 2026): /api/early-warning — Movers/Delta
+    // Ranking, Twin Resto, Elastisitas Deviasi, Momentum Deviasi. Reads
+    // the shared q-peer-band-scan (covered above) + the current month's
+    // per-week records + per-(item×outlet×month) deviation points, so
+    // every mutation (ingest/settings/pic/delete/migrate) must kill its
+    // 30-min TTL rows like the DEEP-RESTO-1 siblings.
+    'early-warning',
   ];
   await Promise.all(routes.map(r => invalidateCache(`${r}\x1f`)));
 }

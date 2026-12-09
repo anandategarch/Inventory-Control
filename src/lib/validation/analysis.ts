@@ -106,6 +106,19 @@ export const paretoQuerySchema = z.object({
   childDim: z.enum(['item', 'outlet', 'area', 'kelompok', 'pic']).optional(),
 });
 
+// /api/early-warning?month=&week=&area=&kelompok=&outlet=&item=&pic=
+// (EW-1..EW-4 — Movers/Delta Ranking, Twin Resto, Elastisitas
+// Deviasi, Momentum Deviasi). Same filter family as /api/analysis.
+export const earlyWarningQuerySchema = z.object({
+  month: monthLabelSchema,
+  week: weekLabelSchema,
+  area: areaSchema,
+  kelompok: kelompokSchema,
+  outlet: outletCodeSchema,
+  item: itemNameSchema,
+  pic: picSchema,
+});
+
 // /api/change-analysis?month=&week=&kelompok=  (CHANGE-1 — lens "Perubahan")
 export const changeAnalysisQuerySchema = z.object({
   month: monthLabelSchema,
