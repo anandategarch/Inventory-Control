@@ -107,6 +107,10 @@ function TabSkeleton() {
   );
 }
 
+// UX-P0-3 (cross-analysis navigation, URL state): the deep-link whitelist —
+// shared by the mount-read (?tab=) and the outlet restore effect below.
+const VALID_TABS = ['area', 'resto', 'item', 'peer', 'pareto', 'historical', 'waste'];
+
 export default function DashboardPage() {
   // FIX (PERF-1 / AUDIT-FE): selector now pulls setPeriod (atomic month+week+
   // compare setter) instead of setMonth/setWeek/setCompareWeek — the effects
@@ -117,7 +121,7 @@ export default function DashboardPage() {
   // resto export dari Filter resto analisis).
   // FILTERDROP-1: outletCode (global FilterBar outlet) removed from the
   // selector — the field no longer exists in the store.
-  const { monthLabel, currentWeek, comparisonWeek, comparisonMonth, area, kelompok, itemName, pic, focusOutlet, setPeriod, activeTab, visitedTabs, setActiveTab, setDrilldown, setSourceModal, setDeepDiveItem } = useDashboard(useShallow((s) => ({
+  const { monthLabel, currentWeek, comparisonWeek, comparisonMonth, area, kelompok, itemName, pic, focusOutlet, setPeriod, activeTab, visitedTabs, setActiveTab, setDrilldown, setSourceModal, setDeepDiveItem, setFocusOutlet } = useDashboard(useShallow((s) => ({
     monthLabel: s.monthLabel,
     currentWeek: s.currentWeek,
     comparisonWeek: s.comparisonWeek,
@@ -135,6 +139,7 @@ export default function DashboardPage() {
     setDrilldown: s.setDrilldown,
     setSourceModal: s.setSourceModal,
     setDeepDiveItem: s.setDeepDiveItem,
+    setFocusOutlet: s.setFocusOutlet,
   })));
 
   const { data: status, error: statusError } = useStatus();
@@ -182,23 +187,61 @@ export default function DashboardPage() {
   // the URL so canonical links stay clean.
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
+  // UX-P0-3: captured ?outlet= from the mount-read below, consumed by the
+  // status-gated outlet deep-link effect.
+  const urlOutletRef = useRef<string | null>(null);
   useEffect(() => {
     // FIX (BUGHUNT-R2): 'waste' was missing from the whitelist — the sync
     // effect below WRITES ?tab=waste, but this mount-read REJECTED it, so a
     // reload on the Waste tab silently landed on Area (DEEPWASTE-1 tab #8).
-    const VALID_TABS = ['area', 'resto', 'item', 'peer', 'pareto', 'historical', 'waste'];
     const t = new URLSearchParams(window.location.search).get('tab');
     if (t && t !== 'area' && VALID_TABS.includes(t) && t !== activeTabRef.current) {
       setActiveTab(t);
     }
+    // UX-P0-3: capture ?outlet= for the outlet deep-link effect below
+    // (applied after /api/status resolves so the code can be validated
+    // against the real outlet list).
+    const o = new URLSearchParams(window.location.search).get('outlet');
+    if (o) urlOutletRef.current = o;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once read
   }, []);
+
+  // UX-P0-3 (URL state, following the existing ?tab= architecture): deep-link
+  // the focused outlet — "?tab=resto&outlet=B.1001.MLGPAR" opens the Resto
+  // tab scoped to that outlet; "?tab=peer&outlet=…" opens Peer with it.
+  // Validated against /api/status outlets (invalid codes are dropped
+  // silently), applied via the EXISTING setFocusOutlet bridge. setFocusOutlet
+  // lands on the resto tab, so a peer deep link re-applies its tab AFTER the
+  // outlet — order matters.
+  useEffect(() => {
+    if (status && urlOutletRef.current) {
+      const code = urlOutletRef.current;
+      urlOutletRef.current = null;
+      if (status.outlets?.some((o) => o.code === code)) {
+        setFocusOutlet(code);
+        const t = new URLSearchParams(window.location.search).get('tab');
+        if (t && t !== 'area' && VALID_TABS.includes(t)) setActiveTab(t);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once, gated on status
+  }, [status]);
+
   useEffect(() => {
     const url = new URL(window.location.href);
     if (activeTab === 'area') url.searchParams.delete('tab');
     else url.searchParams.set('tab', activeTab);
     window.history.replaceState(null, '', url.toString());
   }, [activeTab]);
+
+  // UX-P0-3: keep ?outlet= in sync via replaceState (same pattern as ?tab= —
+  // no router navigation, no re-render churn, no scroll reset). focusOutlet
+  // is part of the analysis context worth sharing (resto/peer scoped links).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (focusOutlet) url.searchParams.set('outlet', focusOutlet);
+    else url.searchParams.delete('outlet');
+    window.history.replaceState(null, '', url.toString());
+  }, [focusOutlet]);
 
   useEffect(() => {
     const openUpload = () => setUploadDialogOpen(true);
@@ -340,8 +383,10 @@ export default function DashboardPage() {
                     bergeser horizontal (di 375px dulu doc scrollWidth 678 vs
                     viewport 375 — 4 tab off-screen). Scrollbar tipis otomatis
                     dari globals.css (rule *::-webkit-scrollbar global). Sticky
-                    dock di bawah header tetap utuh. */}
-                <TabsList className="w-full justify-start overflow-x-auto flex-nowrap h-auto bg-background/85 backdrop-blur p-1 gap-1 rounded-xl border border-border/60 shadow-sm shadow-black/5 dark:shadow-black/20 sticky top-[var(--dashboard-header-h,104px)] z-30">
+                    dock di bawah header tetap utuh.
+                    UX-P1-4 (a11y): min-h-11 = target sentuh ≥44px untuk
+                    navigasi tab utama di layar sentuh. */}
+                <TabsList className="w-full justify-start overflow-x-auto flex-nowrap h-auto min-h-11 bg-background/85 backdrop-blur p-1 gap-1 rounded-xl border border-border/60 shadow-sm shadow-black/5 dark:shadow-black/20 sticky top-[var(--dashboard-header-h,104px)] z-30">
                     <TabsTrigger value="area" className={tabTriggerClass}>
                       <MapPin className="h-3.5 w-3.5" /> Area
                     </TabsTrigger>
