@@ -16,7 +16,7 @@ import { useDrilldown } from '@/hooks/useAnalysis';
 import { fmtIDR, fmtNum, fmtPctAbs, fmtDecimal, directionColor } from '@/lib/format';
 import { clickableRowProps } from '@/lib/a11y';
 import type { AnalysisData, DrilldownRecord, TopItemByNominal } from '@/hooks/useAnalysis';
-import { X, Package, TrendingDown, TrendingUp } from 'lucide-react';
+import { X, Package, TrendingDown, TrendingUp, Store as StoreIcon, Users, Database as DatabaseIcon } from 'lucide-react';
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
   LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine,
@@ -58,10 +58,13 @@ type ItemTrendDeepDiveResponse = {
 export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: AnalysisData | undefined }) {
   // FILTERDROP-1 (opsi A): outletCode removed — the global outlet filter no
   // longer exists; the modal's outlet scope comes ONLY from deepDiveItem.
-  const { deepDiveItem, setDeepDiveItem, setDrilldown, monthLabel, currentWeek, area, kelompok, pic } = useDashboard(useShallow((s) => ({
+  const { deepDiveItem, setDeepDiveItem, setDrilldown, setTrendSelectedItem, setFocusOutlet, setActiveTab, monthLabel, currentWeek, area, kelompok, pic } = useDashboard(useShallow((s) => ({
     deepDiveItem: s.deepDiveItem,
     setDeepDiveItem: s.setDeepDiveItem,
     setDrilldown: s.setDrilldown,
+    setTrendSelectedItem: s.setTrendSelectedItem,
+    setFocusOutlet: s.setFocusOutlet,
+    setActiveTab: s.setActiveTab,
     monthLabel: s.monthLabel,
     currentWeek: s.currentWeek,
     area: s.area,
@@ -165,6 +168,35 @@ export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: Analysi
   const totalCount = hasDrilldown ? drilldownRecords.length : fallbackOccurrences.length;
 
   const onClose = () => setDeepDiveItem({ itemName: null, outletCode: null });
+
+  // UX-P0-2/P0-3 (cross-analysis navigation): next-step bridges from the
+  // deep dive — each closes this modal and hands the EXISTING store context
+  // (item/outlet + untouched period/filters) to the destination analysis.
+  const goTrend = () => {
+    if (!itemName) return;
+    onClose();
+    setTrendSelectedItem(itemName);
+    setActiveTab('item');
+  };
+  const goResto = () => {
+    if (!deepDiveItem?.outletCode) return;
+    const outlet = deepDiveItem.outletCode;
+    onClose();
+    setFocusOutlet(outlet);
+  };
+  const goPeer = () => {
+    if (!deepDiveItem?.outletCode) return;
+    const outlet = deepDiveItem.outletCode;
+    onClose();
+    setFocusOutlet(outlet);
+    setActiveTab('peer');
+  };
+  const goSource = () => {
+    if (!itemName) return;
+    const outlet = deepDiveItem?.outletCode ?? null;
+    onClose();
+    setDrilldown({ outletCode: outlet, itemName });
+  };
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
@@ -378,6 +410,34 @@ export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: Analysi
                   </div>
                 </div>
               )}
+
+              {/* ===== UX-P0-2 + P0-3: Tindakan Berikutnya — cross-analysis
+                  bridges (store setters only; outlet/item/period/filters all
+                  carried, no new mechanism). ===== */}
+              <div className="rounded-md border p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase">Tindakan Berikutnya</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goTrend}>
+                    <TrendingUp className="h-3.5 w-3.5" /> Trend Item
+                  </Button>
+                  {deepDiveItem?.outletCode && (
+                    <>
+                      <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goResto}>
+                        <StoreIcon className="h-3.5 w-3.5" /> Profil Resto
+                      </Button>
+                      <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goPeer}>
+                        <Users className="h-3.5 w-3.5" /> Peer Resto
+                      </Button>
+                    </>
+                  )}
+                  <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goSource}>
+                    <DatabaseIcon className="h-3.5 w-3.5" /> Data Sumber
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Membawa konteks item, outlet, periode, dan filter aktif ke analisis tujuan.
+                </p>
+              </div>
             </div>
           </div>
         )}

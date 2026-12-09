@@ -1,37 +1,99 @@
 'use client';
 
+// ============================================================
+//  DrillDownDrawer — right-side Sheet showing a finding's source
+//  records.
+//  UX-P0-2 (Investigation Workspace): the drawer now composes the
+//  full investigation context per spec §3 —
+//    1. Identitas outlet & item        → breadcrumb description line
+//    2. Periode analisis & pembanding  → breadcrumb + Konteks Temuan
+//    3. Nilai deviasi & nominal        → Konteks Temuan aggregates
+//    4. Rule yang terpicu              → honest tolerance/direction facts
+//    5. Alasan temuan muncul           → plain-language reason (derived
+//                                        from the loaded records' own
+//                                        fields — no invented rules)
+//    6. Perbandingan historis          → Perbandingan Historis strip
+//                                        (/api/item-history, existing
+//                                        contract, single-period drills)
+//    7. Source records                 → virtualized table + Load More +
+//                                        Sumber Lengkap (unchanged)
+//    8. Navigasi tindakan berikutnya   → Tindakan Berikutnya row (store
+//                                        bridges only — no new mechanism)
+//  All existing behavior preserved: cursor pagination + race guard,
+//  multi-month window scope, filters passthrough, sticky thead.
+// ============================================================
+
 import { logger } from '@/lib/logger';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useShallow } from 'zustand/shallow';
-import { useDrilldown } from '@/hooks/useAnalysis';
+import { useDrilldown, useStatus } from '@/hooks/useAnalysis';
 import type { DrilldownRecord } from '@/hooks/useAnalysis';
 // P23 B10: numberColorNeg (neg-only) on the record-table VALUE cells — strict
 // PDF negColor parity (positive neutral); volume/magnitude columns (QTY BOM /
 // COM / Waste / Susut / Trial) are non-negative so they render neutral, matching
 // the uncolored Nom Sales column treatment (no more spurious emerald).
 import { fmtIDR, fmtNum, fmtPctAbs, directionColor, numberColorNeg } from '@/lib/format';
-import { ExternalLink, Loader2 } from 'lucide-react';
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { ExternalLink, Loader2, History as HistoryIcon, ChevronRight, Store as StoreIcon, Users, TrendingUp, Search } from 'lucide-react';
+import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
+
+// ============================================================
+//  HistoryTimelinePoint — subset of /api/item-history's timeline
+//  rows consumed by the Perbandingan Historis strip (fields read
+//  from the existing contract, nothing added server-side).
+// ============================================================
+interface HistoryTimelinePoint {
+  monthLabel: string;
+  weekLabel: string;
+  nominalDeviasi: number | null;
+  direction: string;
+  devBom: number | null;
+  isCurrent: boolean;
+}
 
 export function DrillDownDrawer() {
   // FILTERDROP-1 (opsi A): outletCode (aliased `filterOutlet`) removed from
   // the subscription — it was destructured but NEVER used in this file
   // (pre-existing dead code found during the removal audit).
-  const { drilldown, setDrilldown, monthLabel, currentWeek, setSourceModal, area, kelompok, pic } = useDashboard(useShallow((s) => ({
+  // UX-P0-2: + comparisonWeek/comparisonMonth (pembanding context) and the
+  // navigation-bridge setters (setDeepDiveItem/setTrendSelectedItem/
+  // setFocusOutlet/setActiveTab) for the Tindakan Berikutnya row.
+  const {
+    drilldown, setDrilldown, monthLabel, currentWeek, comparisonWeek, comparisonMonth,
+    setSourceModal, area, kelompok, pic,
+    setDeepDiveItem, setTrendSelectedItem, setFocusOutlet, setActiveTab,
+  } = useDashboard(useShallow((s) => ({
     drilldown: s.drilldown,
     setDrilldown: s.setDrilldown,
     monthLabel: s.monthLabel,
     currentWeek: s.currentWeek,
+    comparisonWeek: s.comparisonWeek,
+    comparisonMonth: s.comparisonMonth,
     setSourceModal: s.setSourceModal,
     area: s.area,
     kelompok: s.kelompok,
     pic: s.pic,
+    setDeepDiveItem: s.setDeepDiveItem,
+    setTrendSelectedItem: s.setTrendSelectedItem,
+    setFocusOutlet: s.setFocusOutlet,
+    setActiveTab: s.setActiveTab,
   })));
   const open = Boolean(drilldown.outletCode || drilldown.itemName);
+
+  // Outlet display name for the breadcrumb — the drill records carry it;
+  // fall back to the /api/status outlet list (already cached by TanStack).
+  const { data: status } = useStatus();
+  const outletDisplayName = useMemo(() => {
+    if (drilldown.outletCode) {
+      const fromStatus = status?.outlets?.find((o) => o.code === drilldown.outletCode);
+      if (fromStatus?.name) return fromStatus.name;
+    }
+    return null;
+  }, [drilldown.outletCode, status]);
 
   // FIX (WASTE-DRILL): the Waste tab's cards aggregate over a multi-month
   // same-week window, so their drill passes the window's monthLabels
@@ -150,35 +212,164 @@ export function DrillDownDrawer() {
     }
   }, [nextCursor, loadingMore, drilldown, currentWeek, drillMonthParam, area, kelompok, pic]);
 
+  // ============================================================
+  //  UX-P0-2: Perbandingan Historis — /api/item-history (EXISTING
+  //  contract, read-only consumption). Only for single-period drills
+  //  with BOTH outlet + item (the API requires all four params);
+  //  multi-month window drills and outlet-only/item-only drills skip
+  //  the section. keepPreviousData + refetchOnWindowFocus off per
+  //  CONVENTIONS §8.4 (user-initiated drill).
+  // ============================================================
+  const historyEnabled = open
+    && Boolean(drilldown.outletCode && drilldown.itemName && monthLabel && currentWeek && !drillMonths);
+  const history = useQuery({
+    queryKey: ['item-history', drilldown.outletCode, drilldown.itemName, monthLabel, currentWeek],
+    queryFn: async () => {
+      const p = new URLSearchParams({
+        outletCode: String(drilldown.outletCode),
+        itemName: String(drilldown.itemName),
+        month: String(monthLabel),
+        week: String(currentWeek),
+      });
+      const res = await fetch(`/api/item-history?${p.toString()}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Gagal memuat riwayat.');
+      return data as {
+        timeline: HistoryTimelinePoint[];
+        benchmark?: { areaAvgDevBom?: number | null; networkAvgDevBom?: number | null };
+      };
+    },
+    enabled: historyEnabled,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    placeholderData: keepPreviousData,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+  const historyTimeline = useMemo(() => {
+    if (!history.data?.timeline) return [];
+    return history.data.timeline.slice(-8);
+  }, [history.data]);
+
+  // ============================================================
+  //  UX-P0-2: Tindakan Berikutnya — cross-analysis bridges via the
+  //  EXISTING store setters (no new mechanism, spec §3 P0-3
+  //  "tingkatkan yang sudah tersedia"). Each closes the drawer so the
+  //  destination analysis gets the full viewport.
+  // ============================================================
+  const closeDrawer = useCallback(() => {
+    setDrilldown({ outletCode: null, itemName: null });
+  }, [setDrilldown]);
+  const goDeepDive = useCallback(() => {
+    if (!drilldown.itemName) return;
+    const item = drilldown.itemName;
+    const outlet = drilldown.outletCode;
+    closeDrawer();
+    setDeepDiveItem({ itemName: item, outletCode: outlet });
+  }, [drilldown.itemName, drilldown.outletCode, closeDrawer, setDeepDiveItem]);
+  const goTrend = useCallback(() => {
+    if (!drilldown.itemName) return;
+    const item = drilldown.itemName;
+    closeDrawer();
+    setTrendSelectedItem(item);
+    setActiveTab('item');
+  }, [drilldown.itemName, closeDrawer, setTrendSelectedItem, setActiveTab]);
+  const goResto = useCallback(() => {
+    if (!drilldown.outletCode) return;
+    const outlet = drilldown.outletCode;
+    closeDrawer();
+    setFocusOutlet(outlet);
+  }, [drilldown.outletCode, closeDrawer, setFocusOutlet]);
+  const goPeer = useCallback(() => {
+    if (!drilldown.outletCode) return;
+    const outlet = drilldown.outletCode;
+    closeDrawer();
+    setFocusOutlet(outlet);
+    setActiveTab('peer');
+  }, [drilldown.outletCode, closeDrawer, setFocusOutlet, setActiveTab]);
+
   function handleClose(open: boolean) {
     if (!open) setDrilldown({ outletCode: null, itemName: null });
   }
 
+  // ============================================================
+  //  UX-P0-2: Konteks Temuan aggregates — computed ONLY from the loaded
+  //  records (honest scope: states "dari N record termuat" when more
+  //  pages remain). No invented rule names — the "why" is derived from
+  //  direction + residual + tolerance fields the records already carry.
+  // ============================================================
+  const findingAgg = useMemo(() => {
+    if (allRecords.length === 0) return null;
+    let lossCount = 0, surplusCount = 0;
+    let absNominalDev = 0, absQtyDev = 0, residualQtySum = 0, bomQty = 0;
+    for (const r of allRecords) {
+      const dir = r.derived?.direction ?? 'NEUTRAL';
+      if (dir === 'LOSS') lossCount++;
+      else if (dir === 'SURPLUS') surplusCount++;
+      absNominalDev += Math.abs(r.nominal?.deviasi ?? 0);
+      absQtyDev += Math.abs(r.qty?.deviasi ?? 0);
+      residualQtySum += Math.abs(r.derived?.residualQty ?? 0);
+      bomQty += Math.abs(r.qty?.bom ?? 0);
+    }
+    const devBomRatio = bomQty > 0 ? absQtyDev / bomQty : null;
+    const tolerance = allRecords[0].derived?.tolerancePct ?? null;
+    const dominant: 'LOSS' | 'SURPLUS' | 'CAMPUR' =
+      lossCount > 0 && surplusCount > 0 ? 'CAMPUR' : lossCount > 0 ? 'LOSS' : surplusCount > 0 ? 'SURPLUS' : 'CAMPUR';
+    const exceedsTolerance = tolerance != null && devBomRatio != null && devBomRatio > tolerance;
+    return {
+      lossCount, surplusCount, absNominalDev, absQtyDev, residualQtySum,
+      devBomRatio, tolerance, dominant, exceedsTolerance,
+    };
+  }, [allRecords]);
+
+  const compareParts: string[] = [];
+  if (comparisonWeek) compareParts.push(comparisonWeek);
+  if (comparisonMonth && comparisonMonth !== monthLabel) compareParts.push(comparisonMonth);
+
   return (
     <Sheet open={open} onOpenChange={handleClose}>
       <SheetContent side="right" className="w-full max-w-2xl p-0 flex flex-col">
+        {/* Header stays visible while the body scrolls (shrink-0 above the
+            overflow container). UX-P0-2: the description is now a breadcrumb
+            of the analysis position — outlet name+code › item › period with
+            pembanding — so the user always knows WHERE they are looking. */}
         <SheetHeader className="p-4 border-b shrink-0">
           <div className="flex items-center justify-between">
-            {/* FIX (UIUX-B S1): custom X removed — SheetContent's built-in close
-                already renders a working X in the same top-right corner, so the
-                two stacked up visually and produced two tab-stops (the custom one
-                had no aria-label; see the sr-only fix in ui/sheet.tsx). */}
-            <div>
+            <div className="min-w-0">
               <SheetTitle className="text-base">Drill-down: Data Sumber</SheetTitle>
-              <SheetDescription className="text-xs">
-                {drilldown.outletCode && `Outlet: ${drilldown.outletCode}`}
-                {drilldown.outletCode && drilldown.itemName && ' · '}
-                {drilldown.itemName && `Item: ${drilldown.itemName}`}
-                {currentWeek && ` · ${currentWeek} `}
-                {/* FIX (WASTE-DRILL): window-scoped drills state their REAL
-                    scope — "window N bulan" + the full month list on hover —
-                    so the drawer never implies a single-month record set for
-                    a multi-month aggregate. */}
-                {drillMonths
-                  ? (drillMonths.length > 1
-                    ? <span title={drillMonths.join(', ')}>· window {drillMonths.length} bulan</span>
-                    : `· ${drillMonths[0]}`)
-                  : (monthLabel || '')}
+              {/* Breadcrumb: Dashboard › {outlet} › {item} · {period} (vs {compare}) */}
+              <SheetDescription className="text-xs mt-0.5">
+                <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5">
+                  <span>Dashboard</span>
+                  <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />
+                  <span className="font-medium text-foreground">
+                    {drilldown.outletCode
+                      ? (outletDisplayName ? `${outletDisplayName} (${drilldown.outletCode})` : drilldown.outletCode)
+                      : 'Semua outlet'}
+                  </span>
+                  {drilldown.itemName && (
+                    <>
+                      <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />
+                      <span className="font-medium text-foreground max-w-[220px] truncate" title={drilldown.itemName}>
+                        {drilldown.itemName}
+                      </span>
+                    </>
+                  )}
+                </span>
+                <span className="mt-1 block text-muted-foreground">
+                  {currentWeek || ''}
+                  {' '}
+                  {/* FIX (WASTE-DRILL): window-scoped drills state their REAL
+                      scope — "window N bulan" + the full month list on hover —
+                      so the drawer never implies a single-month record set for
+                      a multi-month aggregate. */}
+                  {drillMonths
+                    ? (drillMonths.length > 1
+                      ? <span title={drillMonths.join(', ')}>window {drillMonths.length} bulan</span>
+                      : drillMonths[0])
+                    : (monthLabel || '')}
+                  {compareParts.length > 0 && ` (vs ${compareParts.join(' ')})`}
+                </span>
               </SheetDescription>
             </div>
           </div>
@@ -203,6 +394,99 @@ export function DrillDownDrawer() {
           )}
           {drill.data && (
             <>
+              {/* ===== UX-P0-2: Konteks Temuan — deviation value, direction,
+                  tolerance facts and a plain-language reason composed from the
+                  loaded records' own fields (elements 3–5 of the spec's
+                  composition). ===== */}
+              {findingAgg && (
+                <div className="rounded-lg border p-3 space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">Konteks Temuan</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground block">Deviasi nominal</span>
+                      <span className="font-semibold tabular-nums">{fmtIDR(findingAgg.absNominalDev)}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">QTY deviasi</span>
+                      <span className="font-semibold tabular-nums">{fmtNum(findingAgg.absQtyDev)}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">Arah</span>
+                      <span className="font-semibold">
+                        {findingAgg.dominant === 'LOSS' && (
+                          <span className="text-red-600 dark:text-red-400">LOSS ({findingAgg.lossCount} record)</span>
+                        )}
+                        {findingAgg.dominant === 'SURPLUS' && (
+                          <span className="text-emerald-700 dark:text-emerald-400">SURPLUS ({findingAgg.surplusCount} record)</span>
+                        )}
+                        {findingAgg.dominant === 'CAMPUR' && (
+                          <span className="text-muted-foreground">{findingAgg.lossCount} LOSS / {findingAgg.surplusCount} SURPLUS</span>
+                        )}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">Dev/BOM vs toleransi</span>
+                      <span className="font-semibold tabular-nums">
+                        {fmtPctAbs(findingAgg.devBomRatio)}
+                        {' / '}
+                        {findingAgg.tolerance != null ? fmtPctAbs(findingAgg.tolerance) : 'belum disetel'}
+                      </span>
+                      {findingAgg.exceedsTolerance && (
+                        <span className="ml-1 text-red-600 dark:text-red-400" title="Rasio deviasi terhadap BOM melebihi toleransi yang disetel">
+                          melebihi
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {/* Alasan (plain language, data-derived — no invented causes) */}
+                  <p className="text-xs text-muted-foreground leading-relaxed border-t pt-2">
+                    Temuan muncul karena deviasi {findingAgg.dominant === 'SURPLUS' ? 'bersih ke arah surplus' : findingAgg.dominant === 'LOSS' ? 'bersih ke arah loss' : 'bercampur loss/surplus'} dengan residual {fmtNum(findingAgg.residualQtySum)}{' '}
+                    {findingAgg.residualQtySum > 0
+                      ? 'yang belum terjelaskan oleh komponen Waste, Susut, dan Trial'
+                      : '— seluruh deviasi terjelaskan oleh Waste, Susut, dan Trial'}
+                    {findingAgg.exceedsTolerance
+                      ? `; rasio Dev/BOM melebihi toleransi ${fmtPctAbs(findingAgg.tolerance)}.`
+                      : '.'}
+                    {nextCursor != null && ' Dihitung dari record yang termuat (muat lebih banyak untuk memperbarui).'}
+                  </p>
+                </div>
+              )}
+
+              {/* ===== UX-P0-2: Perbandingan Historis — timeline of this
+                  outlet+item's nominal deviation per period, from the
+                  existing /api/item-history endpoint (single-period drills
+                  only). Renders nothing when the API has no history. ===== */}
+              {historyEnabled && (
+                <div className="rounded-lg border p-3 space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
+                    <HistoryIcon className="h-3.5 w-3.5" aria-hidden /> Perbandingan Historis
+                  </p>
+                  {history.isLoading && <p className="text-xs text-muted-foreground">Memuat riwayat...</p>}
+                  {history.isError && (
+                    <p className="text-xs text-muted-foreground">Riwayat tidak tersedia untuk kombinasi outlet dan item ini.</p>
+                  )}
+                  {history.data && historyTimeline.length === 0 && (
+                    <p className="text-xs text-muted-foreground">Belum ada riwayat perioda sebelumnya untuk pasangan ini.</p>
+                  )}
+                  {historyTimeline.length > 0 && (
+                    <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Riwayat deviasi nominal per periode">
+                      {historyTimeline.map((t) => (
+                        <div
+                          key={`${t.monthLabel}|${t.weekLabel}`}
+                          title={`${t.weekLabel} ${t.monthLabel} · ${t.direction} · Dev/BOM ${fmtPctAbs(t.devBom)}`}
+                          className={`shrink-0 rounded-md border px-2 py-1.5 text-center min-w-[92px] ${t.isCurrent ? 'border-amber-400 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20' : 'border-border'}`}
+                        >
+                          <p className="text-[10px] text-muted-foreground whitespace-nowrap">{t.weekLabel.replace('WEEK ', 'W')} · {t.monthLabel}</p>
+                          <p className={`text-xs font-semibold tabular-nums ${directionColor(t.direction)}`}>
+                            {fmtIDR(t.nominalDeviasi)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="outline" className="text-xs">{allRecords.length} record</Badge>
                 {nextCursor && (
@@ -221,10 +505,13 @@ export function DrillDownDrawer() {
 
               {/* FIX (UIUX-B S4): empty state paritas SourceDataModal — tanpa ini,
                   filter 0-record hanya menampilkan badge "0 record" + tabel kosong
-                  (header saja). */}
+                  (header saja). UX-P0-2: empty state kini menjelaskan apa yang
+                  terjadi + penyebab yang diketahui + tindakan yang bisa diambil
+                  (spec §3 P1 "Context & Feedback"). */}
               {allRecords.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-6">
-                  Tidak ada data sumber untuk filter ini.
+                  Tidak ada data sumber untuk kombinasi filter dan periode ini.
+                  Coba ubah filter aktif atau periode, lalu buka drill-down lagi.
                 </p>
               )}
 
@@ -260,6 +547,38 @@ export function DrillDownDrawer() {
                   )}
                 </div>
               )}
+
+              {/* ===== UX-P0-2 + P0-3: Tindakan Berikutnya — cross-analysis
+                  navigation bridges (store setters only, context carried:
+                  outlet/item preserved, period & filters untouched). ===== */}
+              <div className="rounded-lg border p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase">Tindakan Berikutnya</p>
+                <div className="flex flex-wrap gap-2">
+                  {drilldown.itemName && (
+                    <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goDeepDive}>
+                      <Search className="h-3.5 w-3.5" /> Item Deep Dive
+                    </Button>
+                  )}
+                  {drilldown.itemName && (
+                    <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goTrend}>
+                      <TrendingUp className="h-3.5 w-3.5" /> Trend Item
+                    </Button>
+                  )}
+                  {drilldown.outletCode && (
+                    <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goResto}>
+                      <StoreIcon className="h-3.5 w-3.5" /> Profil Resto
+                    </Button>
+                  )}
+                  {drilldown.outletCode && (
+                    <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs" onClick={goPeer}>
+                      <Users className="h-3.5 w-3.5" /> Peer Resto
+                    </Button>
+                  )}
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Membawa konteks outlet, item, periode, dan filter aktif ke analisis tujuan.
+                </p>
+              </div>
 
               {allRecords.length > 0 && (
                 <div className="rounded-lg border p-3 space-y-2">
