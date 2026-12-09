@@ -452,6 +452,11 @@ export default function DashboardPage() {
             ? status?.outlets?.find((o) => o.code === focusOutlet)?.name ?? null
             : null
         }
+        // VERSUS-REC — the active dashboard period: the versus picker's
+        // sales-gap recommendations are ranked for THIS period (the same
+        // period the export itself uses — month + week from the store).
+        periodMonth={monthLabel}
+        periodWeek={currentWeek}
       />
 
       {/* H-14/T1: upload + drive dialogs — page-level host (single listener) */}

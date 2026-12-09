@@ -8,7 +8,7 @@
 //  rather than one file per 2-line schema.
 // ============================================================
 import { z } from 'zod';
-import { weekLabelSchema } from './shared';
+import { noControlChars, weekLabelSchema } from './shared';
 
 // /api/data (GET — optional ?fileId=N, DELETE — ?month=&monthKey=&fileId=&all=&confirm=)
 // DELETE supports cascade delete by month / fileId / all (with confirm).
@@ -39,6 +39,16 @@ export const migrateDirectionQuerySchema = z.object({}).optional();
 
 // /api/status (GET — no params; also used by /api/setup)
 export const statusQuerySchema = z.object({}).optional();
+
+// /api/outlet-sales (GET — ?month=&week=; VERSUS-REC)
+// month + week are REQUIRED (the route is period-scoped — a missing
+// period has no sales to serve), so the atoms are re-declared without
+// the optional() the filter family uses. Shapes identical to the
+// shared atoms: month "Juli 2026" any case, week "WEEK N".
+export const outletSalesQuerySchema = z.object({
+  month: z.string().regex(/^[A-Za-z]+\s+20\d{2}$/).refine(noControlChars),
+  week: z.string().regex(/^WEEK\s+[0-9]+$/i).refine(noControlChars),
+});
 
 // /api/pic?outletCode= (GET/DELETE)
 export const picQuerySchema = z.object({

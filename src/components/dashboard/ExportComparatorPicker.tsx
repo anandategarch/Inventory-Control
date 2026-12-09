@@ -18,7 +18,8 @@ import { useMemo, useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Building2, MapPin, Search, X } from 'lucide-react';
+import { Building2, Check, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { fmtIDR, fmtPctAbs } from '@/lib/format';
 // COMPCAP-1 (BUGHUNT-COMPARE P2): the picker must enforce the SAME caps
 // the server's Zod gate applies — without this, a user can legally check
 // 31+ restos (the picker lists the whole population) and the export then
@@ -32,6 +33,39 @@ export interface ComparatorOutlet {
   code: string;
   name: string;
   area: string;
+}
+
+// VERSUS-REC — one recommended comparison resto for versus mode.
+// Ranked by |sales gap| vs the focus outlet (smallest first) within the
+// focus outlet's AREA (user scope: "khusus untuk Area BAKSO" — a BAKSO-
+// area focus resto gets BAKSO-area recommendations).
+export interface ComparatorRecommendation {
+  code: string;
+  name: string;
+  /** The candidate's sales (MODE) for the active period. */
+  sales: number;
+  /** |candidate − focus| in Rp (the ranking key). */
+  gap: number;
+  /** gap / focusSales — displayed as %. */
+  gapPct: number;
+  /** True when gap ≤ focusSales × 0.1 — the ±10% "penjualan kurang lebih
+   *  sama" band every peer-family query uses (peer-band.ts's
+   *  PEER_BAND_TOLERANCE; the constant is duplicated here so the client
+   *  bundle never imports a Prisma-bearing module). */
+  inBand: boolean;
+}
+
+/** VERSUS-REC — the recommendation panel's state, computed by
+ *  ExportDialog (which owns the sales query) and rendered by this
+ *  picker in `single` (versus) mode only. */
+export interface VersusRecPanel {
+  /** The focus outlet's area name (e.g. "BAKSO") — null when unknown. */
+  area: string | null;
+  /** The focus outlet's sales for the active period — null = no data. */
+  focusSales: number | null;
+  loading: boolean;
+  error: boolean;
+  items: ComparatorRecommendation[];
 }
 
 interface ExportComparatorPickerProps {
@@ -51,6 +85,13 @@ interface ExportComparatorPickerProps {
    *  pick), the area grid + cap hints are hidden, and the header copy
    *  says the whole report becomes the duel. */
   single?: boolean;
+  /** VERSUS-REC — recommendation panel data (versus mode only; the
+   *  ExportDialog computes it from /api/outlet-sales). Rendered above
+   *  the searchable list: same-area restos ranked by smallest sales
+   *  gap. Optional + non-gating — absent/failed states degrade to the
+   *  plain list (user: "aku bisa pakai rekomendasi itu ataupun enggak
+   *  dan pilih resto lain sendiri"). */
+  rec?: VersusRecPanel;
 }
 
 export function ExportComparatorPicker({
@@ -62,6 +103,7 @@ export function ExportComparatorPicker({
   selectedAreas,
   onChange,
   single = false,
+  rec,
 }: ExportComparatorPickerProps) {
   const [outletQuery, setOutletQuery] = useState('');
 
@@ -170,6 +212,18 @@ export function ExportComparatorPicker({
           )}
         </p>
       </div>
+
+      {/* VERSUS-REC — recommended comparators (same area, smallest sales
+          gap). Only in single/versus mode; click a row to PICK it (same
+          radio semantics as the list below — the recommendation is a
+          shortcut, never a constraint). */}
+      {single && rec && (
+        <VersusRecommendations
+          rec={rec}
+          selectedCode={selectedOutlets.find((c) => c !== focusOutlet) ?? null}
+          onPick={(code) => toggleOutlet(code)}
+        />
+      )}
 
       {/* Resto pembanding — searchable list (radio in single mode) */}
       <div className="space-y-1.5">
@@ -323,6 +377,105 @@ export function ExportComparatorPicker({
               </button>
             </Badge>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+//  VersusRecommendations — VERSUS-REC panel body
+//  --------------------------------------------------------
+//  "muncul rekomendasi resto pembandingnya dengan penjualan terdekat
+//  atau gap penjualan terkecil" — same-AREA candidates ranked by
+//  |sales gap| vs the focus resto (top 5). Every state is NON-gating:
+//  loading/error/empty each render ONE muted line so the searchable
+//  list below stays the always-works path; picking a recommendation
+//  uses the exact same radio toggle the list uses.
+// ============================================================
+function VersusRecommendations({
+  rec,
+  selectedCode,
+  onPick,
+}: {
+  rec: VersusRecPanel;
+  /** The current versus pick (radio state — highlight + Check icon). */
+  selectedCode: string | null;
+  onPick: (code: string) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <p className="text-[11px] font-medium flex items-center gap-1.5 text-teal-800 dark:text-teal-300">
+        <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        Rekomendasi pembanding{rec.area ? ` — se-area ${rec.area}` : ''}
+      </p>
+      <p className="text-[11px] leading-tight text-muted-foreground">
+        Resto dengan gap penjualan terkecil vs resto fokus
+        {rec.focusSales != null ? ` (penjualan fokus ${fmtIDR(rec.focusSales)})` : ''}.{' '}
+        Pakai rekomendasi, atau pilih resto lain sendiri di daftar bawah.
+      </p>
+
+      {rec.loading ? (
+        <p className="text-[11px] leading-tight text-muted-foreground/80 px-0.5">
+          Memuat rekomendasi…
+        </p>
+      ) : rec.error ? (
+        <p className="text-[11px] leading-tight text-muted-foreground/80 px-0.5">
+          Rekomendasi tidak tersedia (gagal memuat data penjualan) — pilih manual di bawah.
+        </p>
+      ) : rec.items.length === 0 ? (
+        <p className="text-[11px] leading-tight text-muted-foreground/80 px-0.5">
+          {rec.focusSales == null
+            ? 'Penjualan resto fokus belum tersedia untuk periode ini — rekomendasi belum bisa dihitung.'
+            : 'Tidak ada resto se-area dengan data penjualan pada periode ini.'}
+        </p>
+      ) : (
+        <div className="rounded-md border bg-background divide-y divide-border/50 overflow-hidden">
+          {rec.items.map((item, i) => {
+            const on = item.code === selectedCode;
+            return (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => onPick(item.code)}
+                aria-pressed={on}
+                aria-label={`Pilih rekomendasi pembanding ${item.code} ${item.name}, gap ${fmtIDR(item.gap)}`}
+                title={`Penjualan ${fmtIDR(item.sales)} · gap ${fmtIDR(item.gap)} (${fmtPctAbs(item.gapPct)}) vs resto fokus`}
+                className={`w-full text-left px-2.5 py-1.5 transition-colors flex items-center gap-2 ${
+                  on
+                    ? 'bg-teal-50 dark:bg-teal-500/10'
+                    : 'hover:bg-muted/50'
+                }`}
+              >
+                <span className="text-[11px] font-mono leading-tight text-muted-foreground shrink-0 tabular-nums">
+                  {i + 1}.
+                </span>
+                <span className="text-[11px] font-mono leading-tight text-muted-foreground shrink-0">
+                  {item.code}
+                </span>
+                <span className="text-[11px] leading-tight truncate flex-1" title={item.name}>
+                  {item.name}
+                </span>
+                {item.inBand && (
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] h-4 px-1 py-0 shrink-0 border-teal-300/70 dark:border-teal-700/70 text-teal-700 dark:text-teal-400 bg-teal-50/60 dark:bg-teal-950/30"
+                    title="Gap ≤ ±10% dari penjualan resto fokus — band penjualan kurang lebih sama"
+                  >
+                    sebanding
+                  </Badge>
+                )}
+                <span className="text-[11px] leading-tight tabular-nums shrink-0 text-muted-foreground">
+                  {fmtIDR(item.gap)}
+                </span>
+                {on ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden />
+                ) : (
+                  <span className="w-3.5 shrink-0" aria-hidden />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

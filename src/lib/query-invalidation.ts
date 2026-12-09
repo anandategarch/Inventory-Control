@@ -103,6 +103,13 @@ const ALL_DATA_QUERY_KEYS: readonly (readonly unknown[])[] = [
   // the W1 wiring — only this client root was the hole.
   ['waste-rate-league'],
   ['waste-peer-zscore'],
+  // VERSUS-REC: the export dialog's versus picker recommendations read
+  // /api/outlet-sales under ['outlet-sales', month, week]. Same H-14/T3
+  // class as the entries above: a re-upload that changes OutletPeriodSales
+  // must refresh the recommendation gaps, not keep them for the 5-min
+  // staleTime (no server AggregationCache row exists — the CLIENT key is
+  // the only cache, so this root is the whole fix).
+  ['outlet-sales'],
 ];
 
 /**

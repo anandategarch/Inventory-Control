@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -32,7 +32,12 @@ import {
 import {
   ExportComparatorPicker,
   type ComparatorOutlet,
+  type ComparatorRecommendation,
+  type VersusRecPanel,
 } from './ExportComparatorPicker';
+// VERSUS-REC — per-outlet sales for the active period (versus picker's
+// same-area, smallest-gap recommendations).
+import { useOutletSales } from '@/hooks/useOutletSales';
 
 // H-5: '5. Analisis Korelasi BOM' removed per user request (same removal
 // series as Loss-to-Sales / Kepatuhan).
@@ -159,6 +164,12 @@ interface ExportDialogProps {
   focusOutlet: string | null;
   /** The focus outlet's display name (resolved from the status cache). */
   focusOutletName: string | null;
+  /** VERSUS-REC — the active dashboard period (month label + week label);
+   *  the versus picker's sales-gap recommendations are computed for THIS
+   *  period (the same period the export itself will use). */
+  periodMonth: string | null;
+  /** VERSUS-REC — see periodMonth. */
+  periodWeek: string | null;
 }
 
 export function ExportDialog({
@@ -170,6 +181,8 @@ export function ExportDialog({
   areas,
   focusOutlet,
   focusOutletName,
+  periodMonth,
+  periodWeek,
 }: ExportDialogProps) {
   const [selected, setSelected] = useState<Set<string>>(() => defaultTokens());
   // CUSTOM-COMPARE — the comparator picks (reset together with the
@@ -251,6 +264,52 @@ export function ExportDialog({
   const versusPickName = versusPick
     ? outlets.find((o) => o.code === versusPick)?.name ?? versusPick
     : null;
+
+  // VERSUS-REC — per-outlet sales for the ACTIVE period (month + week),
+  // fetched ONLY while the dialog is open in versus mode with a focus
+  // resto (TanStack dedupes re-opens; 5-min staleTime in the hook).
+  // Failures are non-blocking: the picker degrades to the plain list.
+  const outletSalesQuery = useOutletSales(
+    periodMonth,
+    periodWeek,
+    open && versusMode && Boolean(focusOutlet),
+  );
+
+  // VERSUS-REC — recommendation panel: same-AREA candidates ranked by
+  // |sales gap| vs the focus resto, smallest first (top 5). Pure compute
+  // over the fetched rows + the status cache (area names) — no extra
+  // request. The ±10% band test matches peer-band.ts's PEER_BAND_TOLERANCE
+  // (duplicated as a literal so the client never imports a Prisma-bearing
+  // module).
+  const versusRecPanel = useMemo<VersusRecPanel | null>(() => {
+    if (!versusMode) return null;
+    const salesRows = outletSalesQuery.data?.outlets;
+    const focusArea = outlets.find((o) => o.code === focusOutlet)?.area ?? null;
+    const focusSales = focusOutlet
+      ? salesRows?.find((r) => r.outletCode === focusOutlet)?.sales ?? null
+      : null;
+    if (!salesRows || !focusOutlet || !focusArea) {
+      return { area: focusArea, focusSales: null, loading: outletSalesQuery.isLoading, error: outletSalesQuery.isError, items: [] };
+    }
+    const items: ComparatorRecommendation[] = focusSales != null && focusSales > 0
+      ? salesRows
+          .filter((r) => r.outletCode !== focusOutlet && r.area === focusArea && r.sales > 0)
+          .map((r) => {
+            const gap = Math.abs(r.sales - focusSales);
+            return {
+              code: r.outletCode,
+              name: r.outletName,
+              sales: r.sales,
+              gap,
+              gapPct: gap / focusSales,
+              inBand: gap <= focusSales * 0.1,
+            };
+          })
+          .sort((a, b) => a.gap - b.gap)
+          .slice(0, 5)
+      : [];
+    return { area: focusArea, focusSales, loading: false, error: outletSalesQuery.isError, items };
+  }, [versusMode, outletSalesQuery.data, outletSalesQuery.isLoading, outletSalesQuery.isError, outlets, focusOutlet]);
 
   // FIX (BUG-3-b A5): handleExport in the parent (useDashboardActions) closes
   // the dialog PROGRAMMATICALLY via setExportDialogOpen(false) — that path
@@ -391,6 +450,9 @@ export function ExportDialog({
               selectedOutlets={versusOutlet}
               selectedAreas={[]}
               onChange={(nextOutlets) => setVersusOutlet(nextOutlets)}
+              // VERSUS-REC — same-area recommendations (smallest sales gap
+              // first) above the searchable list.
+              rec={versusRecPanel ?? undefined}
             />
             {versusMissingFocus && (
               <p className="text-[11px] text-destructive leading-tight px-1" role="alert">

@@ -209,7 +209,7 @@ export const ChangeItemTable = memo(function ChangeItemTable({
       ) : (
         <div className="max-h-80 overflow-y-auto rounded-md border">
           <Table>
-            <TableHeader>
+            <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="h-8 text-xs">Item</TableHead>
                 <TableHead className="h-8 text-xs text-right">Δ Qty</TableHead>

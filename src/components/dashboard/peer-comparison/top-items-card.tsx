@@ -135,7 +135,7 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
         ) : (
           <div className="max-h-[500px] overflow-y-auto pr-1">
             <Table>
-              <TableHeader>
+              <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
                 {/* PEERTOP-R2 (user: "Ganti istilah target jadi nama resto
                     target itu sendiri") — every header that referenced
                     the generic "target" carries the outlet's own NAME
