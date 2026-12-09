@@ -15,7 +15,7 @@
 //        of top items — which items are a SHARED top item at many resto
 //        setara (bersama) vs only at the target (khusus), plus target
 //        blind spots (top at peers, absent at the target → rank cell
-//        "—").
+//        "–").
 //        PEERTOP-R2 (user): "Ganti istilah target jadi nama resto target
 //        itu sendiri" — every header that referenced the generic "target"
 //        now carries the outlet's own NAME ("Rangking KWGGAL", "Nominal
@@ -150,7 +150,7 @@ export function drawPeerSection(env: SectionEnv): void {
   //     (target included when it ranks among them — user: "TOP DI ini isi
   //     top 3 aja resto aja dan jika resto target termasuk masukan
   //     juga"); the cell text WRAPS (left-aligned col → pdf-primitives
-  //     isWrap); '—' = top nowhere in the band (defensive — cannot happen
+  //     isWrap); '–' = top nowhere in the band (defensive — cannot happen
   //     with union rows).
   //     PEERTOP-R3 (user: "ada bug di rangking. misal resto target 11/11
   //     tapi juga muncul di top di"): topDiNames now arrives on the SAME

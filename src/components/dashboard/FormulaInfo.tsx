@@ -42,7 +42,7 @@ export const FormulaInfo = memo(function FormulaInfo({ formula, description, exa
           <button
             type="button"
             className="inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Informasi — ini buat apa"
+            aria-label="Informasi: ini buat apa"
             tabIndex={0}
           >
             <Info className="h-3.5 w-3.5" />

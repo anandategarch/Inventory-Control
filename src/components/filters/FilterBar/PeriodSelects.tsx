@@ -60,7 +60,7 @@ export function PeriodSelects(props: PeriodSelectsProps) {
   return (
     <>
       <Select value={monthLabel || ''} onValueChange={handleMonthChange} disabled={isLoading}>
-        <SelectTrigger className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[120px]"><SelectValue placeholder="Bulan" /></SelectTrigger>
+        <SelectTrigger aria-label="Bulan" className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[120px]"><SelectValue placeholder="Bulan" /></SelectTrigger>
         <SelectContent>
           {months.map((m) => (
             <SelectItem
@@ -104,7 +104,7 @@ export function PeriodSelects(props: PeriodSelectsProps) {
       </Select>
 
       <Select value={currentWeek || ''} onValueChange={handleWeekChange} disabled={!monthLabel}>
-        <SelectTrigger className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[90px]"><SelectValue placeholder="Minggu" /></SelectTrigger>
+        <SelectTrigger aria-label="Minggu" className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[90px]"><SelectValue placeholder="Minggu" /></SelectTrigger>
         <SelectContent>
           {weeks.map((w) => (
             <SelectItem
@@ -154,7 +154,7 @@ export function PeriodSelects(props: PeriodSelectsProps) {
         }}
         disabled={!currentWeek}
       >
-        <SelectTrigger className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[150px]"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="Pembanding periode" className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[150px]"><SelectValue placeholder="Pembanding (otomatis)" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="auto" className="text-xs">Otomatis (periode sebelumnya)</SelectItem>
           {allComparePeriods.map((p) => (

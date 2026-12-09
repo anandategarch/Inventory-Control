@@ -21,7 +21,7 @@
 //  - fmtNum: grouped integer with id-ID locale, max 2 fractional digits
 //  - fmtPct: percentage with optional leading + sign (for growth column)
 //
-//  All three return '—' (em dash) for null / NaN / non-finite input —
+//  All three return '–' (em dash) for null / NaN / non-finite input —
 //  this is the "missing value" sentinel used throughout the Word export
 //  so empty cells don't render as "0" or "NaN" or "undefined".
 // ============================================================
@@ -29,7 +29,7 @@
 /**
  * Format an IDR currency value into a compact human-readable string.
  *
- *   - null / NaN / Infinity → '—'
+ *   - null / NaN / Infinity → '–'
  *   - abs >= 1B  → 'Rp 1.23 M'  (miliar / billion)
  *   - abs >= 1M  → 'Rp 4.56 Jt' (juta / million)
  *   - abs >= 1K  → 'Rp 7 Rb'    (ribu / thousand)
@@ -41,7 +41,7 @@
  *  Executive Summary table, Top Items tables, Variance table, Trend table.
  */
 export function fmtIDR(v: number | null | undefined): string {
-  if (v == null || isNaN(v) || !isFinite(v)) return '—';
+  if (v == null || isNaN(v) || !isFinite(v)) return '–';
   const abs = Math.abs(v);
   const sign = v < 0 ? '-' : '';
   if (abs >= 1_000_000_000) return `${sign}Rp ${(abs / 1_000_000_000).toFixed(2)} M`;
@@ -58,14 +58,14 @@ export function fmtIDR(v: number | null | undefined): string {
  *  QTY columns in the Executive Summary, Top Items, Breakdown tables.
  */
 export function fmtNum(v: number | null | undefined): string {
-  if (v == null || isNaN(v) || !isFinite(v)) return '—';
+  if (v == null || isNaN(v) || !isFinite(v)) return '–';
   return v.toLocaleString('id-ID', { maximumFractionDigits: 2 });
 }
 
 /**
  * Format a fraction (0..1) as a percentage string with 2 fractional digits.
  *
- *  - null / NaN / Infinity → '—'
+ *  - null / NaN / Infinity → '–'
  *  - withSign = true       → leading '+' for positive values (growth column)
  *  - withSign = false      → no sign (ratios / proportions column)
  *
@@ -74,7 +74,7 @@ export function fmtNum(v: number | null | undefined): string {
  *  the Breakdown composition table.
  */
 export function fmtPct(v: number | null | undefined, withSign = false): string {
-  if (v == null || isNaN(v) || !isFinite(v)) return '—';
+  if (v == null || isNaN(v) || !isFinite(v)) return '–';
   const pct = v * 100;
   const sign = withSign && pct > 0 ? '+' : '';
   return `${sign}${pct.toFixed(2)}%`;

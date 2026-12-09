@@ -37,7 +37,7 @@ interface JoinedRow extends WasteMonthlyRow {
 function zTone(z: number | null): string {
   if (z == null) return 'text-muted-foreground';
   if (z > 2) return 'text-red-600 dark:text-red-400 font-semibold';
-  if (z > 1) return 'text-amber-600 dark:text-amber-400 font-semibold';
+  if (z > 1) return 'text-amber-700 dark:text-amber-400 font-semibold';
   return 'text-foreground';
 }
 
@@ -147,7 +147,7 @@ export const WasteProfileCard = memo(function WasteProfileCard({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <Recycle className="h-3.5 w-3.5" />
           </span>
-          Profil Waste — Same-Week ({currentWeek})
+          Profil Waste: Same-Week ({currentWeek})
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           Deret waste <span className="font-medium text-foreground">{outletCode}</span> per bulan (maks. {DASHBOARD_LOOKBACK_MONTHS} bulan) + posisi vs resto
@@ -158,18 +158,18 @@ export const WasteProfileCard = memo(function WasteProfileCard({
           <div className="flex items-center gap-2 pt-2 flex-wrap ml-9">
             <Badge variant="secondary" className="text-xs tabular-nums font-medium">{zSummary.monthsTracked} bulan ber-band</Badge>
             {zSummary.avgZ != null && (
-              <Badge variant="outline" className={`text-[10px] font-normal h-5 tabular-nums ${zSummary.avgZ > 1 ? 'text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30' : 'text-muted-foreground'}`}>
+              <Badge variant="outline" className={`text-[11px] font-normal h-5 tabular-nums ${zSummary.avgZ > 1 ? 'text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30' : 'text-muted-foreground'}`}>
                 rata-rata z {fmtDecimal(zSummary.avgZ, 2)}
                 {/* FIX (BUGHUNT-R2 / VH-7): comma decimal — was avgZ.toFixed(2) → "2.08". */}
               </Badge>
             )}
             {zSummary.monthsHighestWaste > 0 && (
-              <Badge variant="outline" className="text-[10px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5">
+              <Badge variant="outline" className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5">
                 {zSummary.monthsHighestWaste}× waste tertinggi di band
               </Badge>
             )}
             {zSummary.paradox && (
-              <Badge variant="outline" className="text-[10px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5">
+              <Badge variant="outline" className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5">
                 Paradox: sales tumbuh {zSummary.salesGrowth != null ? fmtPct(zSummary.salesGrowth) : ''} + waste ekstrem
               </Badge>
             )}
@@ -210,28 +210,28 @@ export const WasteProfileCard = memo(function WasteProfileCard({
                     <TableCell className="text-xs font-medium">
                       {r.monthLabel}
                       {r.spike && (
-                        <Badge variant="outline" className="ml-1.5 text-[9px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-4 px-1.5">
+                        <Badge variant="outline" className="ml-1.5 text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-4 px-1.5">
                           2σ
                         </Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right text-xs tabular-nums">{fmtIDR(r.sales)}</TableCell>
-                    <TableCell className="text-right text-xs tabular-nums text-amber-600 dark:text-amber-400">{fmtIDR(r.waste)}</TableCell>
+                    <TableCell className="text-right text-xs tabular-nums text-amber-700 dark:text-amber-400">{fmtIDR(r.waste)}</TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(r.susut)}</TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(r.trial)}</TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-zinc-600 dark:text-zinc-300">{fmtIDR(r.residual)}</TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-red-600 dark:text-red-400">{fmtIDR(r.totalLoss)}</TableCell>
-                    <TableCell className={`text-right text-xs tabular-nums ${r.wasteToSales > 0.02 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}`}>
+                    <TableCell className={`text-right text-xs tabular-nums ${r.wasteToSales > 0.02 ? 'text-amber-700 dark:text-amber-400 font-semibold' : ''}`}>
                       {fmtPct(r.wasteToSales, false, 2)}
                     </TableCell>
                     <TableCell className="text-right text-xs tabular-nums">
                       {r.rankWasteToSales != null && r.bandSize != null
                         ? `${r.rankWasteToSales}/${r.bandSize}`
-                        : '—'}
+                        : '–'}
                     </TableCell>
                     <TableCell className={`text-right text-xs tabular-nums ${zTone(r.zScore)}`}>
                       {/* FIX (BUGHUNT-R2 / VH-7): comma decimal — was zScore.toFixed(2). */}
-                      {r.zScore != null ? fmtDecimal(r.zScore, 2) : '—'}
+                      {r.zScore != null ? fmtDecimal(r.zScore, 2) : '–'}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -244,23 +244,23 @@ export const WasteProfileCard = memo(function WasteProfileCard({
                     TOTAL / {totals.months} BULAN{totals.spikes > 0 ? ` · ${totals.spikes}× 2σ` : ''}
                   </TableCell>
                   <TableCell className="text-right text-xs tabular-nums">{fmtIDR(totals.sales)}</TableCell>
-                  <TableCell className="text-right text-xs tabular-nums text-amber-600 dark:text-amber-400">{fmtIDR(totals.waste)}</TableCell>
+                  <TableCell className="text-right text-xs tabular-nums text-amber-700 dark:text-amber-400">{fmtIDR(totals.waste)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(totals.susut)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(totals.trial)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-zinc-600 dark:text-zinc-300">{fmtIDR(totals.residual)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-red-600 dark:text-red-400">{fmtIDR(totals.totalLoss)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums">
-                    {totals.sales > 0 ? fmtPct(totals.waste / totals.sales, false, 2) : '—'}
+                    {totals.sales > 0 ? fmtPct(totals.waste / totals.sales, false, 2) : '–'}
                   </TableCell>
-                  <TableCell className="text-right text-xs text-muted-foreground">—</TableCell>
-                  <TableCell className="text-right text-xs text-muted-foreground">—</TableCell>
+                  <TableCell className="text-right text-xs text-muted-foreground">–</TableCell>
+                  <TableCell className="text-right text-xs text-muted-foreground">–</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
           </div>
         )}
         {profile && (
-          <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+          <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
             Window: sales {fmtIDR(profile.sales)} · waste {fmtIDR(profile.waste)} · residual {fmtIDR(profile.residual)}
             {profile.residualShare > 0 ? ` (${fmtPct(profile.residualShare, false, 0)} dari loss)` : ''}
             {profile.underRecording ? ' · waste/sales &lt; 0,1% (under-recording)' : ''}

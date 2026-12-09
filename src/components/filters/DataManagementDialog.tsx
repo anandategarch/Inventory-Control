@@ -20,7 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateAllData } from '@/lib/query-invalidation';
-import { Loader2, Trash2, AlertTriangle, FileSpreadsheet, CalendarRange, Bomb, ChevronDown, ChevronRight, Bug, Download } from 'lucide-react';
+import { Loader2, Trash2, AlertTriangle, FileSpreadsheet, CalendarRange, Bomb, ChevronDown, ChevronRight, Bug, Download, Wrench } from 'lucide-react';
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,7 +35,7 @@ const DQ_FIXES: Record<string, { title: string; action: string }> = {
   DUPLICATE: { title: 'Baris duplikat', action: 'Cek apakah ada baris dengan kombinasi Outlet+Item+Week+Akun yang sama. Hapus duplikat di Excel.' },
   BOM_POSITIVE: { title: 'QTY BOM positif', action: 'Konvensi: QTY BOM harus negatif (konsumsi). Cek tanda di Excel.' },
   ZERO_DEVIATION: { title: 'QTY DEVIASI = 0', action: 'Tidak ada deviasi (normal). Hanya info, tidak perlu tindakan.' },
-  OVER_EXPLAINED: { title: 'WASTE+SUSUT+TRIAL > DEVIASI', action: 'Cek pencatatan — kemungkinan double-counting waste/susut/trial atau salah input SPV.' },
+  OVER_EXPLAINED: { title: 'WASTE+SUSUT+TRIAL > DEVIASI', action: 'Cek pencatatan: kemungkinan double-counting waste/susut/trial atau salah input SPV.' },
 };
 
 // ------------------------------------------------------------
@@ -178,15 +178,15 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
     onSuccess: (d) => {
       if (d.success) {
         toast({
-          title: '✅ File dihapus',
+          title: 'File dihapus',
           description: `${d.deleted.sourceFiles} file · ${d.deleted.records.toLocaleString()} record · ${d.deleted.weeks} week`,
         });
       } else {
-        toast({ title: '❌ Gagal menghapus', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Gagal menghapus', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
       }
     },
     onError: (e: any) => {
-      toast({ title: '❌ Gagal menghapus', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
+      toast({ title: 'Gagal menghapus', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
     },
   });
 
@@ -198,16 +198,16 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
     onSuccess: (d) => {
       if (d.success) {
         toast({
-          title: '✅ Data bulan dihapus',
+          title: 'Data bulan dihapus',
           description: `${d.deleted.sourceFiles} file · ${d.deleted.records.toLocaleString()} record · ${d.deleted.weeks} week`,
         });
         setSelectedMonth('');
       } else {
-        toast({ title: '❌ Gagal menghapus', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Gagal menghapus', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
       }
     },
     onError: (e: any) => {
-      toast({ title: '❌ Gagal menghapus', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
+      toast({ title: 'Gagal menghapus', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
     },
   });
 
@@ -219,16 +219,16 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
     onSuccess: (d) => {
       if (d.success) {
         toast({
-          title: '✅ Semua data direset',
+          title: 'Semua data direset',
           description: `${d.deleted.sourceFiles} file · ${d.deleted.records.toLocaleString()} record · ${d.deleted.weeks} week dihapus`,
           variant: 'destructive',
         });
       } else {
-        toast({ title: '❌ Gagal reset', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Gagal reset', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
       }
     },
     onError: (e: any) => {
-      toast({ title: '❌ Gagal reset', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
+      toast({ title: 'Gagal reset', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
     },
   });
 
@@ -298,11 +298,11 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
       URL.revokeObjectURL(objectUrl);
       const count = Number(res.headers.get('X-Record-Count') ?? 0);
       toast({
-        title: '✅ Database diunduh',
+        title: 'Database diunduh',
         description: `${fileName}${count ? ` · ${count.toLocaleString()} record` : ''}`,
       });
     } catch (e) {
-      toast({ title: '❌ Gagal mengunduh', description: e instanceof Error ? e.message : 'Network error', variant: 'destructive' });
+      toast({ title: 'Gagal mengunduh', description: e instanceof Error ? e.message : 'Network error', variant: 'destructive' });
     } finally {
       setBusy(false);
     }
@@ -371,7 +371,7 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                   Unduh Database (Excel)
                 </div>
                 <p className="text-[11px] text-emerald-700/80 dark:text-emerald-300/70 leading-relaxed">
-                  Pilih periode lalu unduh seluruh record database sebagai file Excel — format kolom sama dengan file sumber, bisa di-import ulang kapan saja.
+                  Pilih periode lalu unduh seluruh record database sebagai file Excel: format kolom sama dengan file sumber, bisa di-import ulang kapan saja.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Select
@@ -386,7 +386,7 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                     </SelectTrigger>
                     <SelectContent>
                       {periods.length === 0 && !periodsLoading && (
-                        <div className="px-3 py-2 text-xs text-muted-foreground">Belum ada data — import file terlebih dahulu.</div>
+                        <div className="px-3 py-2 text-xs text-muted-foreground">Belum ada data, import file terlebih dahulu.</div>
                       )}
                       {periods.map((p) => (
                         <SelectItem key={p.monthKey} value={p.monthKey} className="text-xs">
@@ -405,7 +405,7 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="ALL" className="text-xs">
-                        Semua Week ({selectedPeriod ? selectedPeriod.totalRecords.toLocaleString() : '—'} baris)
+                        Semua Week ({selectedPeriod ? selectedPeriod.totalRecords.toLocaleString() : '–'} baris)
                       </SelectItem>
                       {selectedPeriod?.weeks.map((w) => (
                         <SelectItem key={w.weekLabel} value={w.weekLabel} className="text-xs">
@@ -552,7 +552,7 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-[11px]"
+                  className="h-8 text-[11px]"
                   onClick={() => refetch()}
                   disabled={isLoading}
                 >
@@ -600,10 +600,10 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                                   variant="outline"
                                   className={
                                     f.dqStatus === 'OK'
-                                      ? 'text-[10px] text-emerald-700 border-emerald-300 dark:text-emerald-300 dark:border-emerald-800'
+                                      ? 'text-[11px] text-emerald-700 border-emerald-300 dark:text-emerald-300 dark:border-emerald-800'
                                       : f.dqStatus === 'WARNING'
-                                        ? 'text-[10px] text-amber-700 border-amber-300 dark:text-amber-300 dark:border-amber-800'
-                                        : 'text-[10px] text-red-700 border-red-300 dark:text-red-300 dark:border-red-800'
+                                        ? 'text-[11px] text-amber-700 border-amber-300 dark:text-amber-300 dark:border-amber-800'
+                                        : 'text-[11px] text-red-700 border-red-300 dark:text-red-300 dark:border-red-800'
                                   }
                                 >
                                   {f.dqStatus}
@@ -621,7 +621,7 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 px-2 text-[11px] text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/30"
+                                  className="h-8 px-2 text-[11px] text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/30"
                                   disabled={downloadingFileId !== null || isDownloading || f.rowCount === 0}
                                   onClick={() => handleDownloadFile(f.id, f.fileName)}
                                   title={`Unduh database ${f.fileName} (${f.rowCount.toLocaleString()} baris)`}
@@ -636,7 +636,7 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 px-2 text-[11px] text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30"
+                                  className="h-8 px-2 text-[11px] text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30"
                                   disabled={deleteFileMutation.isPending}
                                   onClick={() => setPendingFile({ id: f.id, name: f.fileName })}
                                   title={`Hapus ${f.fileName}`}
@@ -660,10 +660,10 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                                   <div className="space-y-2">
                                     <p className="text-[11px] font-semibold flex items-center gap-1.5">
                                       <Bug className="h-3 w-3" />
-                                      Detail Data Quality — {f.fileName}
+                                      Detail Data Quality · {f.fileName}
                                     </p>
                                     {dqData.summary.length === 0 ? (
-                                      <p className="text-[11px] text-emerald-600">✅ Tidak ada DQ issues. Data bersih.</p>
+                                      <p className="text-[11px] text-emerald-700 dark:text-emerald-400">Tidak ada DQ issues. Data bersih.</p>
                                     ) : (
                                       <div className="space-y-1.5">
                                         {dqData.summary.map((s: any, i: number) => {
@@ -672,24 +672,27 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
                                             <div key={i} className={`rounded-md border p-2 ${s.severity === 'ERROR' ? 'border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900' : s.severity === 'WARNING' ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900' : 'border-sky-200 bg-sky-50 dark:bg-sky-950/20 dark:border-sky-900'}`}>
                                               <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2 min-w-0">
-                                                  <Badge variant="outline" className={`text-[9px] shrink-0 ${s.severity === 'ERROR' ? 'text-red-700 border-red-300' : s.severity === 'WARNING' ? 'text-amber-700 border-amber-300' : 'text-sky-700 border-sky-300'}`}>
+                                                  <Badge variant="outline" className={`text-[11px] shrink-0 ${s.severity === 'ERROR' ? 'text-red-700 border-red-300' : s.severity === 'WARNING' ? 'text-amber-700 border-amber-300' : 'text-sky-700 border-sky-300'}`}>
                                                     {s.severity}
                                                   </Badge>
                                                   <span className="text-[11px] font-medium truncate">{fix.title}</span>
-                                                  <span className="text-[10px] text-muted-foreground shrink-0">×{s.count}</span>
+                                                  <span className="text-[11px] text-muted-foreground shrink-0">×{s.count}</span>
                                                 </div>
                                               </div>
                                               <p className="text-[11px] text-muted-foreground mt-1">{s.message}</p>
                                               <div className="mt-1.5 flex items-start gap-1.5">
-                                                <span className="text-[10px] font-semibold text-foreground shrink-0">🔧 Tindakan:</span>
-                                                <span className="text-[10px] text-muted-foreground">{fix.action}</span>
+                                                <span className="text-[11px] font-semibold text-foreground shrink-0 inline-flex items-center gap-1">
+                                                  <Wrench className="h-3 w-3" aria-hidden />
+                                                  Tindakan:
+                                                </span>
+                                                <span className="text-[11px] text-muted-foreground">{fix.action}</span>
                                               </div>
                                             </div>
                                           );
                                         })}
                                         <div className="pt-1.5 border-t mt-1.5">
-                                          <p className="text-[10px] text-muted-foreground">
-                                            💡 Setelah memperbaiki Excel, hapus file ini lalu import ulang untuk update data.
+                                          <p className="text-[11px] text-muted-foreground">
+                                            Setelah memperbaiki Excel, hapus file ini lalu import ulang untuk update data.
                                           </p>
                                         </div>
                                       </div>

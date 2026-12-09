@@ -59,9 +59,9 @@ const RULE_ORDER: Array<{ code: keyof BomCorrelationCounts; label: string }> = [
 ];
 
 // FIX BUG-BOM-UI-06: format ratio with Indonesian comma decimal separator.
-// Returns "—" for null/NaN/Infinity. Suffix defaults to "×".
+// Returns "–" for null/NaN/Infinity. Suffix defaults to "×".
 function fmtRatio(v: number | null | undefined, suffix = '×'): string {
-  if (v == null || isNaN(v) || !isFinite(v)) return '—';
+  if (v == null || isNaN(v) || !isFinite(v)) return '–';
   return `${v.toFixed(1).replace('.', ',')}${suffix}`;
 }
 
@@ -139,7 +139,7 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
     if (!s) return [{ text: 'Data tidak tersedia', type: 'warning', key: 'no-data' }];
     if (bomGrowth == null) {
       return [{
-        text: 'Tidak ada data perbandingan — pilih week pembanding untuk mengevaluasi korelasi BOM',
+        text: 'Tidak ada data perbandingan: pilih week pembanding untuk mengevaluasi korelasi BOM',
         type: 'warning',
         key: 'no-compare',
       }];
@@ -162,17 +162,17 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
       }
     }
     if (bomDown && devGrowth != null && devGrowth > 0) {
-      result.push({ text: `BOM turun ${fmtPct(bomGrowth, false)} tapi deviasi naik ${fmtPct(devGrowth, false)} — tidak sejalan`, type: 'warning', key: 'bom-down-dev-up' });
+      result.push({ text: `BOM turun ${fmtPct(bomGrowth, false)} tapi deviasi naik ${fmtPct(devGrowth, false)}, tidak sejalan`, type: 'warning', key: 'bom-down-dev-up' });
     }
 
-    if (bomUp && wasteGrowth != null && wasteGrowth < 0) result.push({ text: `Waste turun ${fmtPct(wasteGrowth, false)} saat BOM naik ${fmtPct(bomGrowth, false)} — harusnya ikut naik`, type: 'warning', key: 'waste-mismatch-up' });
-    if (bomDown && wasteGrowth != null && wasteGrowth > 0) result.push({ text: `Waste naik ${fmtPct(wasteGrowth, false)} saat BOM turun ${fmtPct(bomGrowth, false)} — harusnya ikut turun`, type: 'warning', key: 'waste-mismatch-down' });
+    if (bomUp && wasteGrowth != null && wasteGrowth < 0) result.push({ text: `Waste turun ${fmtPct(wasteGrowth, false)} saat BOM naik ${fmtPct(bomGrowth, false)}, harusnya ikut naik`, type: 'warning', key: 'waste-mismatch-up' });
+    if (bomDown && wasteGrowth != null && wasteGrowth > 0) result.push({ text: `Waste naik ${fmtPct(wasteGrowth, false)} saat BOM turun ${fmtPct(bomGrowth, false)}, harusnya ikut turun`, type: 'warning', key: 'waste-mismatch-down' });
 
-    if (bomUp && susutGrowth != null && susutGrowth < 0) result.push({ text: `Susut turun ${fmtPct(susutGrowth, false)} saat BOM naik ${fmtPct(bomGrowth, false)} — harusnya ikut naik`, type: 'warning', key: 'susut-mismatch-up' });
-    if (bomDown && susutGrowth != null && susutGrowth > 0) result.push({ text: `Susut naik ${fmtPct(susutGrowth, false)} saat BOM turun ${fmtPct(bomGrowth, false)} — harusnya ikut turun`, type: 'warning', key: 'susut-mismatch-down' });
+    if (bomUp && susutGrowth != null && susutGrowth < 0) result.push({ text: `Susut turun ${fmtPct(susutGrowth, false)} saat BOM naik ${fmtPct(bomGrowth, false)}, harusnya ikut naik`, type: 'warning', key: 'susut-mismatch-up' });
+    if (bomDown && susutGrowth != null && susutGrowth > 0) result.push({ text: `Susut naik ${fmtPct(susutGrowth, false)} saat BOM turun ${fmtPct(bomGrowth, false)}, harusnya ikut turun`, type: 'warning', key: 'susut-mismatch-down' });
 
-    if (bomUp && trialGrowth != null && trialGrowth < 0) result.push({ text: `Trial turun ${fmtPct(trialGrowth, false)} saat BOM naik ${fmtPct(bomGrowth, false)} — harusnya ikut naik`, type: 'warning', key: 'trial-mismatch-up' });
-    if (bomDown && trialGrowth != null && trialGrowth > 0) result.push({ text: `Trial naik ${fmtPct(trialGrowth, false)} saat BOM turun ${fmtPct(bomGrowth, false)} — harusnya ikut turun`, type: 'warning', key: 'trial-mismatch-down' });
+    if (bomUp && trialGrowth != null && trialGrowth < 0) result.push({ text: `Trial turun ${fmtPct(trialGrowth, false)} saat BOM naik ${fmtPct(bomGrowth, false)}, harusnya ikut naik`, type: 'warning', key: 'trial-mismatch-up' });
+    if (bomDown && trialGrowth != null && trialGrowth > 0) result.push({ text: `Trial naik ${fmtPct(trialGrowth, false)} saat BOM turun ${fmtPct(bomGrowth, false)}, harusnya ikut turun`, type: 'warning', key: 'trial-mismatch-down' });
 
     if (result.length === 0) result.push({ text: 'Semua metrik sejalan dengan BOM', type: 'ok', key: 'all-aligned' });
     return result;
@@ -218,7 +218,7 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
             <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
               Anomali per Record
               {totalBomFlags > 0 && (
-                <span className="ml-1.5 text-amber-600 dark:text-amber-400">({totalBomFlags} record)</span>
+                <span className="ml-1.5 text-amber-700 dark:text-amber-400">({totalBomFlags} record)</span>
               )}
             </h4>
             {counts && totalBomFlags > 0 && (
@@ -230,7 +230,7 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
                     <Badge
                       key={code}
                       variant="outline"
-                      className="text-[10px] h-5 px-1.5 bg-amber-50/60 dark:bg-amber-950/20 border-amber-200/70 dark:border-amber-900/60 text-amber-700 dark:text-amber-400"
+                      className="text-[11px] h-5 px-1.5 bg-amber-50/60 dark:bg-amber-950/20 border-amber-200/70 dark:border-amber-900/60 text-amber-700 dark:text-amber-400"
                     >
                       {label}
                       <span className="font-semibold ml-1 tabular-nums">{c}</span>
@@ -257,7 +257,7 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
               <Table>
                 {/* BUG-BOM-UI-13: sr-only TableCaption for screen readers. */}
                 <TableCaption className="sr-only">
-                  Daftar record yang memicu aturan korelasi BOM — diurutkan berdasarkan prioritas (paling parah di atas)
+                  Daftar record yang memicu aturan korelasi BOM: diurutkan berdasarkan prioritas (paling parah di atas)
                 </TableCaption>
                 <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
                   <TableRow className="border-b hover:bg-transparent">
@@ -282,13 +282,13 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
                     >
                       <TableCell className="text-[11px] px-3 py-2 font-medium whitespace-normal" title={f.outletName}>
                         <div className="truncate">{f.outletName}</div>
-                        <div className="text-[10px] text-muted-foreground">ID: {f.outletId}</div>
+                        <div className="text-[11px] text-muted-foreground">ID: {f.outletId}</div>
                       </TableCell>
                       <TableCell className="text-[11px] px-3 py-2 whitespace-normal" title={f.itemName}>
                         {f.itemName}
                       </TableCell>
                       <TableCell className="text-[11px] px-3 py-2">
-                        <Badge variant="outline" className={`text-[10px] h-5 px-1.5 ${severityBadgeClass(f.severity)}`}>
+                        <Badge variant="outline" className={`text-[11px] h-5 px-1.5 ${severityBadgeClass(f.severity)}`}>
                           {RULE_LABELS[f.ruleCode] ?? f.ruleCode}
                         </Badge>
                       </TableCell>
@@ -298,10 +298,10 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
                           baseline (BUG-BOM-UI-04), so only this per-record cell
                           was painting up=red via growthColorClass. */}
                       <TableCell className={`text-[11px] px-3 py-2 text-right tabular-nums ${growthColor(f.bomGrowth)}`}>
-                        {f.bomGrowth != null ? fmtPct(f.bomGrowth, true) : '—'}
+                        {f.bomGrowth != null ? fmtPct(f.bomGrowth, true) : '–'}
                       </TableCell>
                       <TableCell className={`text-[11px] px-3 py-2 text-right tabular-nums ${growthColorClass(f.metricGrowth)}`}>
-                        {f.metricGrowth != null ? fmtPct(f.metricGrowth, true) : '—'}
+                        {f.metricGrowth != null ? fmtPct(f.metricGrowth, true) : '–'}
                       </TableCell>
                       <TableCell className="text-[11px] px-3 py-2 text-right tabular-nums text-muted-foreground">
                         {fmtRatio(f.deviationBomRatio)}
@@ -325,14 +325,14 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
             <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Agregasi Alignment
             </h4>
-            <p className="text-[10px] text-muted-foreground/70 mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               Arah growth vs week pembanding
             </p>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <TableCaption className="sr-only">
-                Tabel alignment aggregate — apakah growth Deviasi/Waste/Susut/Trial sejalan dengan arah BOM
+                Tabel alignment aggregate: apakah growth Deviasi/Waste/Susut/Trial sejalan dengan arah BOM
               </TableCaption>
               {/* NOTE: no sticky header here — the table is short (5 rows) and
                   there is no scroll container, so sticky would be dead code. */}
@@ -366,7 +366,7 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
                           ? 'text-muted-foreground'
                           : growthColorClass(row.growth)
                       }`}>
-                        {row.growth != null ? fmtPct(row.growth, true) : '—'}
+                        {row.growth != null ? fmtPct(row.growth, true) : '–'}
                       </TableCell>
                       <TableCell className="text-[11px] px-3 py-2 text-right tabular-nums text-muted-foreground">
                         {fmtNum(row.previous)}
@@ -374,17 +374,17 @@ function BomCorrelationCardInner({ data }: { data: AnalysisData }) {
                       <TableCell className="text-[11px] px-3 py-2 text-center">
                         {/* BUG-BOM-UI-02: distinguish baseline (BOM row, italic
                             "baseline" label) from unknown alignment (other rows
-                            with null aligned show plain "—"). */}
+                            with null aligned show plain "–"). */}
                         {row.isBaseline ? (
-                          <span className="text-muted-foreground text-[10px] italic">baseline</span>
+                          <span className="text-muted-foreground text-[11px] italic">baseline</span>
                         ) : row.aligned === null ? (
-                          <span className="text-muted-foreground text-[10px]">—</span>
+                          <span className="text-muted-foreground text-[11px]">–</span>
                         ) : row.aligned ? (
-                          <Badge variant="outline" className="text-[10px] h-4 px-1 border-emerald-300 text-emerald-700 bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:bg-emerald-950/30">
+                          <Badge variant="outline" className="text-[11px] h-4 px-1 border-emerald-300 text-emerald-700 bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:bg-emerald-950/30">
                             ✓ Ya
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[10px] h-4 px-1 border-red-300 text-red-700 bg-red-50 dark:border-red-800 dark:text-red-400 dark:bg-red-950/30">
+                          <Badge variant="outline" className="text-[11px] h-4 px-1 border-red-300 text-red-700 bg-red-50 dark:border-red-800 dark:text-red-400 dark:bg-red-950/30">
                             ⚠ Tidak
                           </Badge>
                         )}

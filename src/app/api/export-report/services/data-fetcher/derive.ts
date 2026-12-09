@@ -54,7 +54,7 @@ function buildExecSummaryFromSql(
     deviationToBom: c.qtyBom !== 0 ? c.qtyDeviasi / Math.abs(c.qtyBom) : null,
     residualLossQty: c.residualLossQty,
     residualLossPct: c.qtyDeviasiLoss > 0 ? c.residualLossQty / c.qtyDeviasiLoss : null,
-    // FIX: store prev values for the 6 metrics that previously showed '—' in the prev column.
+    // FIX: store prev values for the 6 metrics that previously showed '–' in the prev column.
     // These are computed from the same `prev` SQL row that already has sales, qtyBom, etc.
     _prevMetrics: prev ? {
       totalLoss: prev.totalLoss ?? null,

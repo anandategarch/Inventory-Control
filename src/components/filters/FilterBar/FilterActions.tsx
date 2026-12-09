@@ -86,7 +86,7 @@ export function FilterActions({ ingesting, onIngest, onOpenSettings, onOpenDataM
         className="h-8 gap-1.5 text-xs font-medium hover:bg-muted/50 press-scale"
         onClick={() => document.dispatchEvent(new CustomEvent('open-drive-dialog'))}
       >
-        <CloudDownload className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+        <CloudDownload className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
         <span className="inline">Import Drive</span>
       </Button>
       <Button
@@ -95,7 +95,7 @@ export function FilterActions({ ingesting, onIngest, onOpenSettings, onOpenDataM
         className="h-8 gap-1.5 text-xs font-medium hover:bg-muted/50 press-scale"
         onClick={() => document.dispatchEvent(new CustomEvent('open-upload-dialog'))}
       >
-        <Upload className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+        <Upload className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
         <span className="inline">Upload File</span>
       </Button>
       {/* VH-6 (Superset "Name with Purpose"): this button RE-SCANS the
@@ -121,7 +121,7 @@ export function FilterActions({ ingesting, onIngest, onOpenSettings, onOpenDataM
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-xs">
-          Baca ulang file Excel di folder server (re-ingest) — untuk data baru yang sudah diunggah ke server.
+          Baca ulang file Excel di folder server (re-ingest), untuk data baru yang sudah diunggah ke server.
           Untuk memperbarui tampilan, gunakan tombol Muat Ulang di header (⌘/Ctrl+R).
         </TooltipContent>
       </Tooltip>

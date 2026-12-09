@@ -84,7 +84,7 @@ export const ScatterPlotCard = memo(function ScatterPlotCard({
                 dataKey="x"
                 name={xLabel}
                 tickFormatter={(v: number) => formatX(v)}
-                tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                 stroke="var(--border)"
                 tickLine={false}
                 axisLine={false}
@@ -95,7 +95,7 @@ export const ScatterPlotCard = memo(function ScatterPlotCard({
                 name={yLabel}
                 unit={yUnit}
                 tickFormatter={(v: number) => formatY(v)}
-                tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                 stroke="var(--border)"
                 tickLine={false}
                 axisLine={false}
@@ -122,7 +122,7 @@ export const ScatterPlotCard = memo(function ScatterPlotCard({
                           className={`font-semibold mt-1 ${
                             colorMode === 'target-only'
                               ? 'text-red-600 dark:text-red-400'
-                              : 'text-amber-600 dark:text-amber-400'
+                              : 'text-amber-700 dark:text-amber-400'
                           }`}
                         >
                           TARGET
@@ -135,20 +135,23 @@ export const ScatterPlotCard = memo(function ScatterPlotCard({
               {/* PERF (AUDIT-FE): isAnimationActive={false} — ~1.5s entrance animation
                   replays on every Radix tab re-entry (tab content unmounts) and on every
                   period-change refetch; the double-fetch fix removed the second replay. */}
-              <Scatter data={points} isAnimationActive={false}>
-                {points.map((entry, i) => {
-                  let fill = '#71717a'; // gray-500 (NEUTRAL / Peer Tab peer default)
+              {/* Anti-slop audit-001 #18: non-finite coordinates are dropped
+                  before render — never emit NaN cx/cy SVG attributes. */}
+              <Scatter data={points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))} isAnimationActive={false}>
+                {points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)).map((entry, i) => {
+                  let fill = 'var(--chart-residual)'; // neutral (NEUTRAL / Peer Tab peer default)
                   let stroke = 'var(--background)';
                   let strokeWidth = 1;
                   if (colorMode === 'target-only') {
-                    fill = entry.isTarget ? 'var(--chart-loss)' : '#71717a';
+                    fill = entry.isTarget ? 'var(--chart-loss)' : 'var(--chart-residual)';
                   } else {
-                    // direction-based
-                    if (entry.direction === 'LOSS') fill = '#dc2626'; // red-600
-                    else if (entry.direction === 'SURPLUS') fill = '#10b981'; // emerald-500
-                    if (entry.isTarget) fill = '#f59e0b'; // amber-500
+                    // direction-based — tokens only (audit-001 #13b: no hex
+                    // duplicates of the --chart-* CSS tokens).
+                    if (entry.direction === 'LOSS') fill = 'var(--chart-loss)';
+                    else if (entry.direction === 'SURPLUS') fill = 'var(--chart-surplus)';
+                    if (entry.isTarget) fill = 'var(--chart-waste)';
                     if (entry.isTarget) {
-                      stroke = '#fbbf24'; // amber-400 (ring)
+                      stroke = 'var(--chart-warning)'; // ring distinct from the amber fill
                       strokeWidth = 2;
                     }
                   }

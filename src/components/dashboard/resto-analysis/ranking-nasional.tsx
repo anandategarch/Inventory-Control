@@ -85,7 +85,7 @@ export const RankingNasionalCard = memo(function RankingNasionalCard({
           {/* Phase 1 — Navigation Bridge hint */}
           <Badge
             variant="outline"
-            className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5 gap-1"
+            className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5 gap-1"
           >
             <TrendingUp className="h-3 w-3" />
             {/* FIX (BUG-HUNT C5/B2-09): the standalone "Trend Item" tab no longer
@@ -129,10 +129,10 @@ export const RankingNasionalCard = memo(function RankingNasionalCard({
                   {...clickableRowProps(() => handleRowClick(it.itemName))}
                 >
                   <TableCell className="text-center text-xs font-bold tabular-nums">{it.rankNominal}</TableCell>
-                  <TableCell className="text-center text-xs text-muted-foreground tabular-nums">{it.rankBom != null && it.rankBom > 0 ? it.rankBom : '—'}</TableCell>
+                  <TableCell className="text-center text-xs text-muted-foreground tabular-nums">{it.rankBom != null && it.rankBom > 0 ? it.rankBom : '–'}</TableCell>
                   <TableCell className="font-medium text-xs max-w-[150px] whitespace-normal" title={it.itemName}>{it.itemName}</TableCell>
                   <TableCell className="text-xs text-muted-foreground" title={it.outletCode}>{it.outletCode}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{it.pic || '—'}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{it.pic || '–'}</TableCell>
                   {/* P23 B7: signed VALUE column — numberColorNeg (minus-red only, PDF negColor). */}
                   <TableCell className={`text-right text-xs tabular-nums ${numberColorNeg(it.qtyDeviasi)}`}>{fmtNum(it.qtyDeviasi)}</TableCell>
                   {/* FIX (BUG-HUNT B11/B2-06): QTY Waste / QTY BOM are non-negative volume
@@ -145,11 +145,11 @@ export const RankingNasionalCard = memo(function RankingNasionalCard({
                   {/* pctLossSurplusToBom is always ≥0 (SQL uses ABS). Color by
                       nominalDeviasi sign (signed) — P23 B7: numberColorNeg (minus-red only). */}
                   <TableCell className={`text-right text-xs tabular-nums ${numberColorNeg(it.nominalDeviasi)}`}>
-                    {it.pctLossSurplusToBom != null ? `${fmtDecimal(Math.abs(it.pctLossSurplusToBom * 100), 2)}%` : '—'}
+                    {it.pctLossSurplusToBom != null ? `${fmtDecimal(Math.abs(it.pctLossSurplusToBom * 100), 2)}%` : '–'}
                   </TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtNum(it.qtyBom)}</TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground tabular-nums">
-                    {it.avgDeviasiByBom != null ? fmtNum(it.avgDeviasiByBom) : '—'}
+                    {it.avgDeviasiByBom != null ? fmtNum(it.avgDeviasiByBom) : '–'}
                   </TableCell>
                   {/* P23 B7: signed VALUE column — numberColorNeg (minus-red only). */}
                   <TableCell className={`text-right font-semibold text-xs tabular-nums ${numberColorNeg(it.nominalDeviasi)}`}>
@@ -159,7 +159,7 @@ export const RankingNasionalCard = memo(function RankingNasionalCard({
                       mini chart [0, avgDeviasiByBom, |qtyDeviasi|] so users
                       can see at a glance how the item compares to the peer
                       benchmark. Red for losses (qtyDeviasi<0), emerald for
-                      surpluses. Falls back to "—" when there's no peer
+                      surpluses. Falls back to "–" when there's no peer
                       baseline (avgDeviasiByBom is null). */}
                   <TableCell className="text-center py-1.5">
                     {it.avgDeviasiByBom != null ? (
@@ -175,7 +175,7 @@ export const RankingNasionalCard = memo(function RankingNasionalCard({
                         showDot
                       />
                     ) : (
-                      <span className="text-[10px] text-muted-foreground">—</span>
+                      <span className="text-[11px] text-muted-foreground">–</span>
                     )}
                   </TableCell>
                 </TableRow>

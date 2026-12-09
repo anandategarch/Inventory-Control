@@ -116,16 +116,16 @@ interface WasteRateLeagueResponse {
 function zTone(z: number | null): string {
   if (z == null) return 'text-muted-foreground';
   if (z > 2) return 'text-red-600 dark:text-red-400 font-semibold';
-  if (z > 1) return 'text-amber-600 dark:text-amber-400 font-semibold';
+  if (z > 1) return 'text-amber-700 dark:text-amber-400 font-semibold';
   return 'text-foreground';
 }
 
 /** Guard-reason copy (Indonesian, mirrors the server's reason codes). */
 function omittedReasonText(item: RateLeagueItem, minOutlets: number): string {
   if (item.leagueOmittedReason === 'NO_BOM_BASIS') {
-    return 'Liga dihilangkan: tidak ada outlet dengan basis BOM (pemakaian teoretis) untuk bahan ini di scope — waste tercatat tanpa pemakaian tidak bisa dinormalisasi.';
+    return 'Liga dihilangkan: tidak ada outlet dengan basis BOM (pemakaian teoretis) untuk bahan ini di scope, waste tercatat tanpa pemakaian tidak bisa dinormalisasi.';
   }
-  return `Liga dihilangkan: hanya ${item.outletsWithBom} outlet ber-BOM di scope (guard min. ${minOutlets}) — di bawah itu median/MAD/z adalah aritmetika, bukan bukti.`;
+  return `Liga dihilangkan: hanya ${item.outletsWithBom} outlet ber-BOM di scope (guard min. ${minOutlets}), di bawah itu median/MAD/z adalah aritmetika, bukan bukti.`;
 }
 
 // ------------------------------------------------------------
@@ -215,7 +215,7 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
     const parts: string[] = [];
     if (selected.outletsWithBom > 0) {
       parts.push(
-        `${selected.zeroWasteOutlets}/${selected.outletsWithBom} outlet ber-BOM tanpa waste tercatat — dibaca terpisah, bukan 0%`,
+        `${selected.zeroWasteOutlets}/${selected.outletsWithBom} outlet ber-BOM tanpa waste tercatat, dibaca terpisah, bukan 0%`,
       );
     }
     if (selected.orphanWasteOutlets > 0) {
@@ -248,15 +248,15 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
               INDIKASI (statistical pattern, not cause). */}
           <Badge
             variant="outline"
-            className="text-[10px] font-normal h-5 text-emerald-700 dark:text-emerald-400 border-emerald-300/70 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30"
-            title="Rate = Σ|qtyWaste| / Σ|qtyBom| dihitung langsung dari data window same-week — rasio terukur, bukan model."
+            className="text-[11px] font-normal h-5 text-emerald-700 dark:text-emerald-400 border-emerald-300/70 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30"
+            title="Rate = Σ|qtyWaste| / Σ|qtyBom| dihitung langsung dari data window same-week, rasio terukur, bukan model."
           >
             TERUKUR
           </Badge>
           <Badge
             variant="outline"
-            className="text-[10px] font-normal h-5 text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30"
-            title="Peringkat + robust-z = pola statistik (INDIKASI), bukan bukti penyebab — target audit, bukan tuduhan."
+            className="text-[11px] font-normal h-5 text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30"
+            title="Peringkat + robust-z = pola statistik (INDIKASI), bukan bukti penyebab, target audit, bukan tuduhan."
           >
             INDIKASI
           </Badge>
@@ -265,7 +265,7 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
           <FormulaInfo
             formula="rate = Σ|qtyWaste| / Σ|qtyBom| · robust-z = (rate − median) / (1,4826 × MAD)"
             description={
-              'UNTUK APA: perbandingan ADIL lintas outlet untuk bahan yang sama — waste dinormalisasi terhadap pemakaiannya (BOM), bukan nominal Rp yang bias ke outlet besar.\n' +
+              'UNTUK APA: perbandingan ADIL lintas outlet untuk bahan yang sama, waste dinormalisasi terhadap pemakaiannya (BOM), bukan nominal Rp yang bias ke outlet besar.\n' +
               'CARA BACA: rate 0,10 = 10% pemakaian teoretis terbuang di outlet itu; median/MAD dihitung atas seluruh outlet ber-BOM di scope; z > 2 merah (jauh di atas typical), z > 1 amber.\n' +
               'CONTOH: waste 10 kg / BOM 100 kg → rate 0,10; median populasi 0,03 & MAD 0,02 → z ≈ 2,36 (merah).\n' +
               'ACTION: outlet di puncak liga = target audit prep/portioning + verifikasi pencatatan (FEFO, ukuran batch).'
@@ -332,14 +332,14 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
                 <div className="mt-2 rounded-lg border bg-muted/30 dark:bg-zinc-800/30 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground space-y-1.5">
                   <p>
                     <span className="font-semibold text-foreground/80">UNTUK APA:</span> perbandingan adil lintas
-                    outlet untuk bahan yang sama — waste dinormalisasi terhadap pemakaiannya (BOM), bukan nominal Rp
+                    outlet untuk bahan yang sama, waste dinormalisasi terhadap pemakaiannya (BOM), bukan nominal Rp
                     yang bias ke outlet besar.
                   </p>
                   <p>
                     <span className="font-semibold text-foreground/80">CARA BACA:</span> rate 0,10 = 10% pemakaian
                     teoretis terbuang pada outlet itu untuk bahan terpilih. Median + MAD dihitung atas seluruh outlet
-                    ber-BOM di scope (termasuk outlet tanpa waste — rate 0); robust-z = (rate − median)/(1,4826 × MAD)
-                    — tahan outlier; z &gt; 2 merah, z &gt; 1 amber, MAD = 0 → z &ldquo;—&rdquo; (skala degenerate).
+                    ber-BOM di scope (termasuk outlet tanpa waste: rate 0); robust-z = (rate − median)/(1,4826 × MAD),
+                    tahan outlier; z &gt; 2 merah, z &gt; 1 amber, MAD = 0 → z &ldquo;–&rdquo; (skala degenerate).
                   </p>
                   <p>
                     <span className="font-semibold text-foreground/80">CONTOH:</span> waste 10 kg / BOM 100 kg → rate
@@ -348,7 +348,7 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
                   <p>
                     <span className="font-semibold text-foreground/80">ACTION:</span> outlet di puncak liga = target
                     audit prep/portioning + verifikasi pencatatan (FEFO, ukuran batch). Rate tinggi MERATA di banyak
-                    outlet = kandidat masalah resep/proses — cek kartu Kuadran Sistemik.
+                    outlet = kandidat masalah resep/proses, cek kartu Kuadran Sistemik.
                   </p>
                 </div>
               )}
@@ -374,10 +374,10 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
                         <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8 w-10">#</TableHead>
                         <TableHead scope="col" className="text-xs font-semibold uppercase tracking-wider h-8">Outlet</TableHead>
                         <TableHead scope="col" className="text-xs font-semibold uppercase tracking-wider h-8">Area</TableHead>
-                        <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Σ|qtyWaste| / Σ|qtyBom| — unitless: porsi pemakaian teoretis yang terbuang.">Rate</TableHead>
-                        <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="(rate − median) / (1,4826 × MAD) — outlier-resistant; > 2 merah, > 1 amber; '—' = MAD 0 (skala degenerate).">robust-z</TableHead>
+                        <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Σ|qtyWaste| / Σ|qtyBom| · unitless: porsi pemakaian teoretis yang terbuang.">Rate</TableHead>
+                        <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="(rate − median) / (1,4826 × MAD): outlier-resistant; > 2 merah, > 1 amber; '–' = MAD 0 (skala degenerate).">robust-z</TableHead>
                         <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title={`Σ|qtyWaste| window${selected.satuan ? ` (${selected.satuan})` : ''}.`}>QTY Waste</TableHead>
-                        <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Σ|qtyBom| window — pemakaian teoretis (proxy resep).">QTY BOM</TableHead>
+                        <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Σ|qtyBom| window: pemakaian teoretis (proxy resep).">QTY BOM</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -395,13 +395,13 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
                             </span>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">{r.area}</TableCell>
-                          <TableCell className={`text-right text-xs tabular-nums ${r.robustZ != null && r.robustZ > 2 ? 'text-red-600 dark:text-red-400 font-semibold' : r.robustZ != null && r.robustZ > 1 ? 'text-amber-600 dark:text-amber-400 font-medium' : ''}`}>
+                          <TableCell className={`text-right text-xs tabular-nums ${r.robustZ != null && r.robustZ > 2 ? 'text-red-600 dark:text-red-400 font-semibold' : r.robustZ != null && r.robustZ > 1 ? 'text-amber-700 dark:text-amber-400 font-medium' : ''}`}>
                             {fmtPct(r.rate, false, 2)}
                           </TableCell>
                           <TableCell className={`text-right text-xs tabular-nums ${zTone(r.robustZ)}`}>
-                            {r.robustZ != null ? fmtDecimal(r.robustZ, 2) : '—'}
+                            {r.robustZ != null ? fmtDecimal(r.robustZ, 2) : '–'}
                           </TableCell>
-                          <TableCell className="text-right text-xs tabular-nums text-amber-600 dark:text-amber-400">
+                          <TableCell className="text-right text-xs tabular-nums text-amber-700 dark:text-amber-400">
                             {/* FIX (UIUX-C S2): leading space in the unit arg — fmtNum fuses
                                 compact suffix + unit ("1,53JtGR" reads as milligram). */}
                             {fmtNum(r.wasteQty, selected.satuan ? ` ${selected.satuan}` : '')}
@@ -431,15 +431,15 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
               </p>
             )}
 
-            <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+            <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
               {/* WINDOW-SYNC-1 (BUGHUNT-COMPARE P3): dropped the stale
                   "(maks. 12)" — windowMonths is the ACTUAL server window
                   echoed from the response. */}
-              Window {windowMonths > 0 ? `${windowMonths} bulan` : '—'} same-week — minggu bersifat
+              Window {windowMonths > 0 ? `${windowMonths} bulan` : '–'} same-week, minggu bersifat
               kumulatif, perbandingan antar bulan hanya valid pada minggu yang sama. Basis BOM = pemakaian teoretis
               (proxy resep), bukan pemakaian aktual (POS); rate 0,10 = 10% pemakaian teoretis terbuang. Liga =
-              outlet dengan waste &gt; 0 (≥ {minOutlets} outlet ber-BOM); satuan per bahan: {selected.satuan || '—'}.
-              Peringkat + z = INDIKASI — validasi sebelum aksi.
+              outlet dengan waste &gt; 0 (≥ {minOutlets} outlet ber-BOM); satuan per bahan: {selected.satuan || '–'}.
+              Peringkat + z = INDIKASI, validasi sebelum aksi.
             </p>
           </>
         ) : null}

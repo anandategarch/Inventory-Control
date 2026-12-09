@@ -33,7 +33,7 @@ export function FlipRankingHeader({ data, itemCount, summary }: FlipRankingHeade
         <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-chart-2/10 dark:bg-chart-2/20 text-chart-2 shrink-0">
           <Shuffle className="h-3.5 w-3.5" />
         </span>
-        Flip Ranking — Cross-Item
+        Flip Ranking: Cross-Item
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="cursor-help text-muted-foreground/60 text-xs">ⓘ</span>
@@ -41,7 +41,7 @@ export function FlipRankingHeader({ data, itemCount, summary }: FlipRankingHeade
           <TooltipContent side="bottom" className="max-w-sm text-xs p-3">
             <p className="font-semibold mb-1">Flip Pattern Detection</p>
             <p className="text-muted-foreground">
-              Mendeteksi item dengan pola &ldquo;balanced reversal&rdquo; — deviasi flip arah antar same-week period
+              Mendeteksi item dengan pola &ldquo;balanced reversal&rdquo;: deviasi flip arah antar same-week period
               (W4 Jul vs W4 Agu). Flip &ldquo;sempurna&rdquo; (disparity &lt;10%) adalah pola suspicious yang mungkin
               menandakan: adjustment periodik, stock opname cutoff, atau operational pattern (over-order lalu return).
             </p>
@@ -49,17 +49,17 @@ export function FlipRankingHeader({ data, itemCount, summary }: FlipRankingHeade
               Disparity = |net| / MAX(|P1|, |P2|). 0% = flip sempurna balanced.
             </p>
             <p className="text-muted-foreground mt-1">
-              💡 Klik ikon <ChevronRight className="h-3 w-3 inline" /> di kolom &ldquo;Top Flip Pair&rdquo; untuk lihat per-outlet breakdown.
+              Klik ikon <ChevronRight className="h-3 w-3 inline" /> di kolom &ldquo;Top Flip Pair&rdquo; untuk lihat per-outlet breakdown.
             </p>
           </TooltipContent>
         </Tooltip>
         {data?.cached && (
-          <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5">
             cache
           </Badge>
         )}
         {data?.stale && (
-          <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
             stale
           </Badge>
         )}
@@ -76,13 +76,13 @@ export function FlipRankingHeader({ data, itemCount, summary }: FlipRankingHeade
             {summary.highCount} risiko TINGGI
           </span>
           <span>·</span>
-          <span className="text-amber-600 dark:text-amber-400 font-medium tabular-nums">
+          <span className="text-amber-700 dark:text-amber-400 font-medium tabular-nums">
             {summary.moderateCount} sedang
           </span>
           <span>·</span>
           <span className="tabular-nums">{summary.totalFlips} total flip</span>
           <span>·</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">
+          <span className="text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">
             {summary.totalSempurna} sempurna
           </span>
         </p>

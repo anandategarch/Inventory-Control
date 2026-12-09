@@ -28,7 +28,7 @@ export function MetricSelector({ metric, setMetric }: MetricSelectorProps) {
           onClick={() => setMetric(m.value)}
           className={`text-[11px] px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
             metric === m.value
-              ? 'bg-amber-600 text-white shadow-sm'
+              ? 'bg-amber-700 text-white shadow-sm'
               : 'text-muted-foreground hover:bg-muted/60'
           }`}
           aria-pressed={metric === m.value}

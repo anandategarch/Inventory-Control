@@ -32,7 +32,7 @@ export const COLUMNS: MetricDef[] = [
  *
  * - Empty string when there are no peers (peerCount === 0).
  * - `text-muted-foreground` when target ≈ avg (within 0.001 absolute).
- * - `text-emerald-600 dark:text-emerald-400 font-semibold` when target is *better* than avg.
+ * - `text-emerald-700 dark:text-emerald-400 font-semibold` when target is *better* than avg.
  * - `text-red-600 dark:text-red-400 font-semibold` when target is *worse* than avg.
  *
  * P23 A1: MAGNITUDE comparison — compare |target| vs |avg|, not signed
@@ -61,6 +61,6 @@ export function colorCell(
   const isBetter = higherIsBetter ? diff > 0 : diff < 0;
   // P23 A1: dark: variants were missing on both semantic classes.
   return isBetter
-    ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+    ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
     : 'text-red-600 dark:text-red-400 font-semibold';
 }

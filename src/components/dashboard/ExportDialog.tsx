@@ -74,11 +74,11 @@ import {
 // export-sections.ts). Parent sections that enumerate their content via
 // sub rows carry a one-line summary instead of the old full inventory.
 const SECTION_DESCRIPTIONS: Record<string, string> = {
-  exec: 'Kartu KPI + tabel metrik: Nominal Deviasi, QTY, rasio — dengan growth vs pembanding (nominal penjualan disembunyikan)',
+  exec: 'Kartu KPI + tabel metrik: Nominal Deviasi, QTY, rasio, dengan growth vs pembanding (nominal penjualan disembunyikan)',
   growth:
     'Perubahan tiap metrik vs periode pembanding (nominal penjualan disembunyikan)',
   topItems:
-    'Enam ranking penyimpangan terbesar — QTY prev, rata-rata per bulan, rata-rata area + vs rata-rata area',
+    'Enam ranking penyimpangan terbesar: QTY prev, rata-rata per bulan, rata-rata area + vs rata-rata area',
   variance:
     'Item dengan perubahan selisih nominal terbesar vs periode pembanding (memburuk / membaik)',
   waste:
@@ -92,11 +92,11 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   peer: 'Resto lain dengan total penjualan kurang lebih sama: nominal deviasi yang dihasilkan + breakdown per item (kuantitas, % to BOM)',
   flip: 'Item yang QTY deviasinya berbalik arah (plus menjadi minus / sebaliknya) antar periode sejenis',
   outletLeague:
-    'Semua resto dalam scope filter SATU BARIS PER RESTO (satu per satu), peringkat dari nominal deviasi terbesar — resto terpilih di-highlight; nominal penjualan disembunyikan',
+    'Semua resto dalam scope filter SATU BARIS PER RESTO (satu per satu), peringkat dari nominal deviasi terbesar, resto terpilih di-highlight; nominal penjualan disembunyikan',
   areaCompare:
     'Semua area berdampingan satu per satu: jumlah resto, nominal deviasi, % Dev/BOM, % Loss to Sales + grafik per area',
   customCompare:
-    'Resto fokus vs PEMBANDING PILIHAN SENDIRI: beberapa resto tertentu (mis. mlgpar vs bdgsek) dan/atau seluruh resto per area — tabel KPI, grafik, dan breakdown per item; pilih pembanding di panel di bawah',
+    'Resto fokus vs PEMBANDING PILIHAN SENDIRI: beberapa resto tertentu (mis. mlgpar vs bdgsek) dan/atau seluruh resto per area: tabel KPI, grafik, dan breakdown per item; pilih pembanding di panel di bawah',
 };
 
 /** Every selectable token: leaf bare keys + every parent's sub tokens. */
@@ -316,11 +316,11 @@ export function ExportDialog({
                 comes only from the Resto tab's "Filter Resto" picker (focusOutlet).
                 VERSUS-2R: two report modes — Standar (sections 1-12 = resto
                 fokus vs area/populasi) or Versus (1 resto vs 1 resto). */}
-            Pilih mode laporan + section yang ingin di-export — sub-section di
+            Pilih mode laporan + section yang ingin di-export: sub-section di
             bawah tiap section juga bisa dicentang sendiri. Laporan PDF dengan
             desain penuh dan grafik. Filter resto mengikuti Filter Resto di tab
             Resto Analysis. Mode <b>Versus</b> menjadikan section 1–12 laporan
-            duel kiri-kanan (PDF landscape — resto fokus di kiri, pembanding di
+            duel kiri-kanan (PDF landscape: resto fokus di kiri, pembanding di
             kanan); section 13 tetap membandingkan resto fokus dengan pembanding
             pilihan sendiri.
           </DialogDescription>
@@ -354,7 +354,7 @@ export function ExportDialog({
             <p className="text-xs font-medium flex items-center gap-1.5">
               <Globe2 className="h-3.5 w-3.5 shrink-0" /> Standar
             </p>
-            <p className="text-[10px] leading-tight text-muted-foreground mt-0.5">
+            <p className="text-[11px] leading-tight text-muted-foreground mt-0.5">
               Section 1–12: resto fokus vs area / resto lain yang banyak (perilaku biasa)
             </p>
           </button>
@@ -370,10 +370,10 @@ export function ExportDialog({
             }`}
           >
             <p className="text-xs font-medium flex items-center gap-1.5">
-              <Swords className="h-3.5 w-3.5 shrink-0" /> Versus — 1 Resto vs 1 Resto
+              <Swords className="h-3.5 w-3.5 shrink-0" /> Versus: 1 Resto vs 1 Resto
             </p>
-            <p className="text-[10px] leading-tight text-muted-foreground mt-0.5">
-              Section 1–12 jadi laporan versus kiri-kanan (mis. BKSGOL vs CKGPAH, PDF landscape) — pilih 1 resto pembanding
+            <p className="text-[11px] leading-tight text-muted-foreground mt-0.5">
+              Section 1–12 jadi laporan versus kiri-kanan (mis. BKSGOL vs CKGPAH, PDF landscape), pilih 1 resto pembanding
             </p>
           </button>
         </div>
@@ -394,7 +394,7 @@ export function ExportDialog({
             />
             {versusMissingFocus && (
               <p className="text-[11px] text-destructive leading-tight px-1" role="alert">
-                Mode Versus butuh resto fokus — pilih Filter Resto di tab Resto
+                Mode Versus butuh resto fokus: pilih Filter Resto di tab Resto
                 Analysis dulu, lalu buka dialog Export lagi.
               </p>
             )}
@@ -461,7 +461,7 @@ export function ExportDialog({
                     </p>
                   </div>
                   {hasSubs && (
-                    <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground mt-0.5 shrink-0">
+                    <span className="flex items-center gap-0.5 text-[11px] text-muted-foreground mt-0.5 shrink-0">
                       <ChevronRight className="h-3 w-3 rotate-90" />
                       {section.subs?.length} sub
                     </span>
@@ -471,16 +471,16 @@ export function ExportDialog({
                     so "Pilih Semua" silently skipping section 13 is no
                     longer a surprise — the 12/13 badge was the only hint. */}
                 {section.key === 'customCompare' && !customCompareActive && !versusMode && (
-                  <p className="text-[10px] leading-tight text-muted-foreground/80 ml-7 mr-1 -mt-0.5">
-                    Opt-in — tidak ikut &quot;Pilih Semua&quot;: centang dulu, lalu pilih
+                  <p className="text-[11px] leading-tight text-muted-foreground/80 ml-7 mr-1 -mt-0.5">
+                    Opt-in: tidak ikut &quot;Pilih Semua&quot;, centang dulu, lalu pilih
                     resto/area pembanding sebelum export.
                   </p>
                 )}
                 {/* VERSUS-2R: in versus mode section 13 compares against the
                     VERSUS resto automatically (no own picker needed). */}
                 {section.key === 'customCompare' && !customCompareActive && versusMode && (
-                  <p className="text-[10px] leading-tight text-muted-foreground/80 ml-7 mr-1 -mt-0.5">
-                    Opt-in — di Mode Versus section ini otomatis membandingkan
+                  <p className="text-[11px] leading-tight text-muted-foreground/80 ml-7 mr-1 -mt-0.5">
+                    Opt-in: di Mode Versus section ini otomatis membandingkan
                     {focusOutletName ? ` ${focusOutletName}` : ' resto fokus'} vs
                     {versusPickName ? ` ${versusPickName}` : ' resto pembanding versus'}
                     (pembanding mengikuti pilihan Mode Versus di atas).
@@ -539,7 +539,7 @@ export function ExportDialog({
                         role="alert"
                       >
                         Pilih minimal satu resto atau area pembanding untuk
-                        section 13 — atau batalkan centangnya.
+                        section 13, atau batalkan centangnya.
                       </p>
                     )}
                   </div>
@@ -549,11 +549,11 @@ export function ExportDialog({
                     no picker). */}
                 {section.key === 'customCompare' && customCompareActive && versusMode && (
                   <div className="ml-6 mr-1">
-                    <p className="text-[10px] leading-tight text-muted-foreground px-1">
+                    <p className="text-[11px] leading-tight text-muted-foreground px-1">
                       Section 13 di Mode Versus otomatis membandingkan
                       {focusOutletName ? ` ${focusOutletName}` : ' resto fokus'} vs
                       {versusPickName ? ` ${versusPickName}` : ' resto pembanding versus'}
-                      — tabel KPI, grafik, dan breakdown per item kepala-kepala
+                      : tabel KPI, grafik, dan breakdown per item kepala-kepala
                       (pembanding = pilihan Mode Versus di atas).
                     </p>
                   </div>

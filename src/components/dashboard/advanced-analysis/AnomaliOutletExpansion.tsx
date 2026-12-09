@@ -95,9 +95,9 @@ export function AnomaliOutletExpansion({
       <TableCell colSpan={8} className="p-0">
         <div className="bg-amber-50/40 dark:bg-amber-950/10 border-t border-amber-200/60 dark:border-amber-900/40 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
             <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-              {outlets.length} Outlet {direction} (Anomali — berbeda dari mayoritas)
+              {outlets.length} Outlet {direction} (Anomali: berbeda dari mayoritas)
             </span>
           </div>
           {isLoading ? (
@@ -113,12 +113,12 @@ export function AnomaliOutletExpansion({
               <Table className="min-w-[600px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-[10px] h-7">Outlet</TableHead>
-                    <TableHead className="text-[10px] h-7">Area</TableHead>
-                    <TableHead className="text-[10px] h-7">PIC</TableHead>
-                    <TableHead className="text-right text-[10px] h-7">QTY Dev</TableHead>
-                    <TableHead className="text-right text-[10px] h-7">Nominal</TableHead>
-                    <TableHead className="text-center text-[10px] h-7">Dir</TableHead>
+                    <TableHead className="text-[11px] h-7">Outlet</TableHead>
+                    <TableHead className="text-[11px] h-7">Area</TableHead>
+                    <TableHead className="text-[11px] h-7">PIC</TableHead>
+                    <TableHead className="text-right text-[11px] h-7">QTY Dev</TableHead>
+                    <TableHead className="text-right text-[11px] h-7">Nominal</TableHead>
+                    <TableHead className="text-center text-[11px] h-7">Dir</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -133,11 +133,11 @@ export function AnomaliOutletExpansion({
                         <TableCell className="py-1.5">
                           <div className="flex flex-col leading-tight">
                             <span className="text-[11px] font-medium tabular-nums">{o.outletCode}</span>
-                            <span className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={o.outletName}>{o.outletName}</span>
+                            <span className="text-[11px] text-muted-foreground truncate max-w-[120px]" title={o.outletName}>{o.outletName}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-[10px] text-muted-foreground py-1.5">{o.area || '—'}</TableCell>
-                        <TableCell className="text-[10px] text-muted-foreground py-1.5">{o.pic || '—'}</TableCell>
+                        <TableCell className="text-[11px] text-muted-foreground py-1.5">{o.area || '–'}</TableCell>
+                        <TableCell className="text-[11px] text-muted-foreground py-1.5">{o.pic || '–'}</TableCell>
                         {/* P23 B9: signed VALUE columns — numberColorNeg (minus-red only,
                             PDF negColor; dark: variants built in — were missing). */}
                         <TableCell className={`text-right text-[11px] py-1.5 tabular-nums font-medium ${numberColorNeg(o.qtyDeviasi)}`}>
@@ -147,7 +147,7 @@ export function AnomaliOutletExpansion({
                           {fmtIDR(o.nominalDeviasi)}
                         </TableCell>
                         <TableCell className="text-center py-1.5">
-                          <Badge variant="outline" className={`text-[9px] h-4 px-1 font-medium ${o.direction === 'LOSS' ? 'text-red-700 bg-red-100 border-red-300 dark:bg-red-950/30 dark:text-red-400' : 'text-emerald-700 bg-emerald-100 border-emerald-300 dark:bg-emerald-950/30 dark:text-emerald-400'}`}>
+                          <Badge variant="outline" className={`text-[11px] h-4 px-1 font-medium ${o.direction === 'LOSS' ? 'text-red-700 bg-red-100 border-red-300 dark:bg-red-950/30 dark:text-red-400' : 'text-emerald-700 bg-emerald-100 border-emerald-300 dark:bg-emerald-950/30 dark:text-emerald-400'}`}>
                             {o.direction}
                           </Badge>
                         </TableCell>
@@ -157,7 +157,7 @@ export function AnomaliOutletExpansion({
               </Table>
             </div>
           )}
-          <p className="text-[10px] text-muted-foreground mt-1">💡 Klik outlet untuk deep dive ke Resto Analysis.</p>
+          <p className="text-[11px] text-muted-foreground mt-1">Klik outlet untuk deep dive ke Resto Analysis.</p>
         </div>
       </TableCell>
     </TableRow>

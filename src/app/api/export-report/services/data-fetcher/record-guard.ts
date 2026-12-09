@@ -36,7 +36,7 @@ export async function ensureRecordsExist(ctx: FetcherContext): Promise<void> {
           'q-variance',
           // REFINE-2: sv forks a fresh cache namespace — the row shape gained
           // `satuan` (tables 4.1/4.2's new "Satuan" column); cached rows from
-          // the previous deploy lack it and would render '—' for a TTL cycle.
+          // the previous deploy lack it and would render '–' for a TTL cycle.
           // VAR10: sv 2 → 3 — the query now returns top-10 + top-10 (was
           // top-5 + top-5); cached rows from the previous deploy hold only
           // 5 rows per side and would keep rendering 5-item tables 4.1/4.2

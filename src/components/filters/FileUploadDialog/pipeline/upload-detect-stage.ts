@@ -42,7 +42,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
   cancelRequestedRef.current = false;
   setUploading(true);
   setProgress(0);
-  setStatusLog([`⏳ Mengupload ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB)...`]);
+  setStatusLog([`Mengupload ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB)...`]);
   setError(null);
   setResult(null);
   setDetectData(null);
@@ -60,7 +60,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
     const CHUNK_SIZE = 4 * 1024 * 1024; // 4MB
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
 
-    setStatusLog(prev => [...prev, `📦 File dipecah jadi ${totalChunks} chunk (4MB per chunk)`]);
+    setStatusLog(prev => [...prev, `File dipecah jadi ${totalChunks} chunk (4MB per chunk)`]);
 
     let uploadResult: any = null;
 
@@ -122,7 +122,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
         while (!uploadFailed) {
           const i = nextIndex++;
           if (i >= bodyCount) break;
-          setStatusLog(prev => [...prev, `📦 Upload chunk ${i + 1}/${totalChunks}...`]);
+          setStatusLog(prev => [...prev, `Upload chunk ${i + 1}/${totalChunks}...`]);
           try {
             await uploadSingleChunk(i);
           } catch (err) {
@@ -137,7 +137,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
     // Send the LAST chunk strictly after all others — the server treats the
     // last chunk as "upload complete" and runs the count + total-size checks.
     if (totalChunks > 0) {
-      setStatusLog(prev => [...prev, `📦 Upload chunk ${totalChunks}/${totalChunks}...`]);
+      setStatusLog(prev => [...prev, `Upload chunk ${totalChunks}/${totalChunks}...`]);
       uploadResult = await uploadSingleChunk(totalChunks - 1);
     }
 
@@ -157,7 +157,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
     // ===== PHASE 2: Detect weeks (parse Excel, 1 request) =====
     phaseTimeoutMs = DETECT_TIMEOUT_MS;
     setProgress(50);
-    setStatusLog(prev => [...prev, '🔍 Parsing Excel, mendeteksi week...']);
+    setStatusLog(prev => [...prev, 'Parsing Excel, mendeteksi week...']);
 
     const detectRes = await fetchWithTimeout('/api/ingest-process', {
       method: 'POST',
@@ -189,16 +189,16 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
     const monthLabel: string = detectDataResp.monthLabel || '';
 
     setProgress(55);
-    setStatusLog(prev => [...prev, `📅 Bulan: ${monthLabel}`]);
-    setStatusLog(prev => [...prev, `📊 Week di file: ${(detectDataResp.weeksInFile || []).join(', ')}`]);
+    setStatusLog(prev => [...prev, `Bulan: ${monthLabel}`]);
+    setStatusLog(prev => [...prev, `Week di file: ${(detectDataResp.weeksInFile || []).join(', ')}`]);
 
     if ((detectDataResp.existingWeeks || []).length > 0) {
-      setStatusLog(prev => [...prev, `ℹ️ Week sudah ada di DB: ${(detectDataResp.existingWeeks || []).join(', ')}`]);
+      setStatusLog(prev => [...prev, `Week sudah ada di DB: ${(detectDataResp.existingWeeks || []).join(', ')}`]);
     }
 
     // If nothing to import, short-circuit (same as before)
     if ((detectDataResp.weeksToImport || []).length === 0) {
-      setStatusLog(prev => [...prev, `✅ Semua week sudah ada. Tidak ada yang diimport.`]);
+      setStatusLog(prev => [...prev, `Semua week sudah ada. Tidak ada yang diimport.`]);
       setProgress(100);
       await fetch('/api/ingest-process', {
         method: 'DELETE',
@@ -206,7 +206,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
         body: JSON.stringify({ fileHash }),
       }).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ['status'] });
-      toast({ title: 'ℹ️ Tidak ada import', description: 'Semua week sudah ada di DB.' });
+      toast({ title: 'Tidak ada import', description: 'Semua week sudah ada di DB.' });
       setUploading(false);
       return;
     }
@@ -223,7 +223,7 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
       rowCountPerWeek: detectDataResp.rowCountPerWeek || {},
       message: detectDataResp.message,
     });
-    setStatusLog(prev => [...prev, '⏸️ Konfirmasi nama & week sebelum import.']);
+    setStatusLog(prev => [...prev, 'Konfirmasi nama & week sebelum import.']);
     setUploading(false);
     // Keep progress at 55% — import will fill 60-100%
   } catch (e: unknown) {
@@ -236,12 +236,12 @@ export async function runUploadAndDetect(deps: PipelineDeps): Promise<void> {
     // FIX (BUG-3-b B3): timeout abort → friendly message, not
     // "The user aborted a request".
     const msg = isAbortError(e)
-      ? `Timeout — server tidak merespons dalam ${phaseTimeoutMs / 1000}s. Coba lagi.`
+      ? `Timeout: server tidak merespons dalam ${phaseTimeoutMs / 1000}s. Coba lagi.`
       : (e instanceof Error ? e.message : 'Upload gagal');
     setError(msg);
-    setStatusLog(prev => [...prev, `❌ Error: ${msg}`]);
+    setStatusLog(prev => [...prev, `Error: ${msg}`]);
     toast({
-      title: '❌ Upload gagal',
+      title: 'Upload gagal',
       description: msg,
       variant: 'destructive',
     });

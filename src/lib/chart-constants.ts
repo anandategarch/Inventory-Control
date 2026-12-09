@@ -2,32 +2,24 @@
 //  Shared chart constants — semantic color palette using CSS variables.
 //  Fix #7: Replaces hard-coded hex colors across dashboard components.
 //  Supports dark mode via CSS variable overrides in globals.css.
+//
+//  Anti-slop audit-001 #13b: COLORS now references the --chart-* tokens in
+//  globals.css (single source of truth — the .dark block there flips the
+//  values automatically). The previous static hex list had already drifted
+//  from the tokens (susut/trial). Recharts accepts var(--…) strings in SVG
+//  fill/stroke attributes, and every COLORS consumer uses it exactly there.
+//  The dead *Dark hex entries (zero consumers) were removed with the list.
 // ============================================================
 
-// FILTERDROP-1 dead-code audit: CHART_COLORS (the cssVar()-backed dynamic
-// variant) REMOVED — zero consumers repo-wide; every chart imports the
-// static COLORS / getTooltipStyle below (Recharts needs plain hex values).
-
-// Static versions for Recharts (which needs actual hex values, not functions)
-// These are evaluated at render time and will pick up dark mode if class is set
 export const COLORS = {
-  loss: '#dc2626',
-  surplus: '#10b981',
-  waste: '#f59e0b',
-  susut: '#7c3aed',
-  trial: '#65a30d',
-  residual: '#71717a',
-  neutral: '#64748b',
-  warning: '#eab308',
-  // Dark mode variants (brighter)
-  lossDark: '#f87171',
-  surplusDark: '#34d399',
-  wasteDark: '#fbbf24',
-  susutDark: '#a78bfa',
-  trialDark: '#84cc16',
-  residualDark: '#a1a1aa',
-  neutralDark: '#94a3b8',
-  warningDark: '#facc15',
+  loss: 'var(--chart-loss)',
+  surplus: 'var(--chart-surplus)',
+  waste: 'var(--chart-waste)',
+  susut: 'var(--chart-susut)',
+  trial: 'var(--chart-trial)',
+  residual: 'var(--chart-residual)',
+  neutral: 'var(--chart-neutral)',
+  warning: 'var(--chart-warning)',
 };
 
 // Shared tooltip style for all Recharts components

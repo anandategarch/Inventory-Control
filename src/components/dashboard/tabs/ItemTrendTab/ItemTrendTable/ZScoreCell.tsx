@@ -44,7 +44,7 @@ export function ZScoreCell({ period: p, metric, status }: ZScoreCellProps) {
                 />
               </div>
             )}
-            {z == null ? '—' : z > 0 ? `+${fmtDecimal(z, 2)}` : fmtDecimal(z, 2)}
+            {z == null ? '–' : z > 0 ? `+${fmtDecimal(z, 2)}` : fmtDecimal(z, 2)}
           </div>
         </TooltipTrigger>
         <TooltipContent side="left" className="text-xs p-3 max-w-xs">

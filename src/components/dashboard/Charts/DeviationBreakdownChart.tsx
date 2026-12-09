@@ -62,7 +62,7 @@ export const DeviationBreakdownChart = memo(function DeviationBreakdownChart({ d
           Deviation Breakdown
           <FormulaInfo
             formula="QTY Deviasi = |Waste| + |Susut| + |Trial| + |Residual|"
-            description="Dekomposisi total deviation. Residual = |QTY Deviasi| - |Waste + Susut + Trial|. Residual tinggi (>50%) = sebagian besar deviation tidak terjelaskan oleh Waste/Susut/Trial. Klik bar/badge untuk lihat Pareto 80% — item penyebab terbesar."
+            description="Dekomposisi total deviation. Residual = |QTY Deviasi| - |Waste + Susut + Trial|. Residual tinggi (>50%) = sebagian besar deviation tidak terjelaskan oleh Waste/Susut/Trial. Klik bar/badge untuk lihat Pareto 80%: item penyebab terbesar."
             example="Deviasi 60K = Waste 8K + Susut 6K + Trial 4K + Residual 42K (70%)"
             side="bottom"
           />
@@ -76,7 +76,7 @@ export const DeviationBreakdownChart = memo(function DeviationBreakdownChart({ d
         {/* SPEC-1 (§21): question-first subtitle — anti-pattern #12 (generic
             chart title) fixed: the title names the lens, this line states
             the ONE question the visual answers. */}
-        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Apa yang membentuk deviasi?</span> — klik kategori untuk detail Pareto 80%</p>
+        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Apa yang membentuk deviasi?</span>, klik kategori untuk detail Pareto 80%</p>
       </CardHeader>
       <CardContent>
         <div className="h-48">
@@ -128,7 +128,7 @@ export const DeviationBreakdownChart = memo(function DeviationBreakdownChart({ d
                     </Badge>
                   </span>
                 ) : (
-                  <span className="text-muted-foreground/50">—</span>
+                  <span className="text-muted-foreground/50">–</span>
                 )}
               </button>
             );
@@ -139,7 +139,7 @@ export const DeviationBreakdownChart = memo(function DeviationBreakdownChart({ d
         {b.residual / total > 0.5 && (
           <div className="mt-2">
             <Badge variant="destructive" className="text-xs h-5 font-medium">
-              Residual {fmtPct(b.residual / total, false, 0)} — sebagian besar deviation tidak terjelaskan
+              Residual {fmtPct(b.residual / total, false, 0)}: sebagian besar deviation tidak terjelaskan
             </Badge>
           </div>
         )}
@@ -156,7 +156,7 @@ export const DeviationBreakdownChart = memo(function DeviationBreakdownChart({ d
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm" style={{ background: catColor }} />
-                  {cd.label} — {catRow ? formatQty(catRow.value) : '—'}
+                  {cd.label}: {catRow ? formatQty(catRow.value) : '–'}
                   <span className="text-muted-foreground font-normal tabular-nums">
                     ({catRow ? fmtPct(catRow.pct / 100, false, 1) : '0'} dari total)
                   </span>

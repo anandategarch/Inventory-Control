@@ -73,7 +73,7 @@ export interface ItemTrendTableProps {
   drillPeriod?: { month: string; week: string } | null;
   /** Flip analyses for the item (Phase A+B / FLIP-FE). Each row looks
    *  up its flip pair (vs same-week predecessor) via getFlipForPeriod.
-   *  Optional — when omitted, the Flip column renders muted "—" cells. */
+   *  Optional — when omitted, the Flip column renders muted "–" cells. */
   flips?: FlipAnalysis[];
   /** FIX (SATUAN-BUG): item's unit of measure (e.g. "KG", "PCS", "LTR").
    *  Used in Flip column tooltips to display the correct unit. Was hardcoded
@@ -136,12 +136,12 @@ export function ItemTrendTable({
               >
                 <TableCell className="text-xs px-3 py-2">
                   <div className="font-medium leading-tight">{periodShortLabel(p)}</div>
-                  <div className="text-[10px] text-muted-foreground">{p.monthLabel} · {p.weekLabel}</div>
+                  <div className="text-[11px] text-muted-foreground">{p.monthLabel} · {p.weekLabel}</div>
                 </TableCell>
                 <TableCell className="text-xs px-3 py-2 text-right tabular-nums">
                   {fmtNum(p.qtyBom)}
                 </TableCell>
-                <TableCell className={`text-xs px-3 py-2 text-right tabular-nums font-medium ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <TableCell className={`text-xs px-3 py-2 text-right tabular-nums font-medium ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                   {p.qtyDeviasiSigned.toLocaleString('id-ID', { maximumFractionDigits: 1 })}
                 </TableCell>
                 {/* Z-Score with tooltip — SIGNED coloring */}
@@ -156,10 +156,9 @@ export function ItemTrendTable({
                 <TableCell className="text-xs px-3 py-2 text-center">
                   <Badge
                     variant="outline"
-                    className={`text-[10px] h-5 px-1.5 font-medium gap-0.5 ${pattern.className}`}
-                    title={`${pattern.label} — ${p.outletCount} outlet terdampak`}
+                    className={`text-[11px] h-5 px-1.5 font-medium gap-0.5 ${pattern.className}`}
+                    title={`${pattern.label}: ${p.outletCount} outlet terdampak`}
                   >
-                    <span aria-hidden>{pattern.emoji}</span>
                     <span>{pattern.label}</span>
                   </Badge>
                 </TableCell>

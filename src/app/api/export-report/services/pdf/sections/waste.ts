@@ -67,7 +67,7 @@ export function drawWasteSection(env: SectionEnv): void {
   rpt.sectionHeader(5, 'Analisis Waste');
   const wa = data.wasteAttribution;
   if (!wa || wa.attribution.totalLoss <= 0) {
-    rpt.noteBox('Tidak ada loss pada scope window waste ini — atribusi loss W/S/T vs residual tidak dapat dihitung.');
+    rpt.noteBox('Tidak ada loss pada scope window waste ini, atribusi loss W/S/T vs residual tidak dapat dihitung.');
     return;
   }
   const a = wa.attribution;

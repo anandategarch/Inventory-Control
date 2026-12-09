@@ -33,7 +33,7 @@ export const TopItemsByDevBom = memo(function TopItemsByDevBom({ data }: { data:
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <Percent className="h-3.5 w-3.5" />
           </span>
           Top 10 by Deviation/BOM
@@ -105,7 +105,7 @@ export const TopItemsByDevBom = memo(function TopItemsByDevBom({ data }: { data:
                     {/* ITEM-HL-B: sel Outlet ikut menonjol saat barisnya ter-highlight. */}
                     <TableCell className={`text-xs ${focused ? 'text-foreground font-medium' : 'text-muted-foreground'}`} title={it.outletCode}>{it.outletCode}</TableCell>
                     <TableCell className={`text-right font-semibold text-xs tabular-nums ${breach ? 'text-red-600 dark:text-red-400' : ''}`}>{fmtPctAbs(it.devBom)}</TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground tabular-nums">{it.tolerance != null ? fmtPctAbs(it.tolerance) : '—'}</TableCell>
+                    <TableCell className="text-right text-xs text-muted-foreground tabular-nums">{it.tolerance != null ? fmtPctAbs(it.tolerance) : '–'}</TableCell>
                   </TableRow>
                 );
               })}

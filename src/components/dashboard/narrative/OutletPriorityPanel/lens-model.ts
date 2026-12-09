@@ -51,7 +51,7 @@ export function recurrenceTitle(h: RecommendationHistory): string {
 
 export function levelValueCls(level: RestoRecommendation['priorityLevel']): string {
   if (level === 'TINGGI') return 'text-red-600 dark:text-red-400';
-  if (level === 'SEDANG') return 'text-amber-600 dark:text-amber-400';
+  if (level === 'SEDANG') return 'text-amber-700 dark:text-amber-400';
   return 'text-zinc-500 dark:text-zinc-400';
 }
 

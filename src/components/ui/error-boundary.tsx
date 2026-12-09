@@ -52,7 +52,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       return (
         <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-          <AlertTriangle className="h-8 w-8 text-amber-500 mb-3" />
+          <AlertTriangle className="h-8 w-8 text-amber-600 dark:text-amber-400 mb-3" />
           <p className="text-sm font-medium text-foreground">
             {this.props.label ? `${this.props.label} gagal dimuat` : 'Komponen gagal dimuat'}
           </p>

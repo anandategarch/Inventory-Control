@@ -18,9 +18,8 @@ export function NoOutletCard() {
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardContent className="py-16 text-center">
         <div className="flex flex-col items-center">
-          <div className="relative mb-4">
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-200/30 to-emerald-200/30 dark:from-amber-900/20 dark:to-emerald-900/20 blur-xl" aria-hidden />
-            <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground/50">
+          <div className="mb-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground/50">
               <Users className="h-7 w-7" />
             </div>
           </div>

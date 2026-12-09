@@ -44,7 +44,7 @@ export const MultiPeriodComparisonCard = memo(function MultiPeriodComparisonCard
               carry the sign. Jt suffix now matches the format.ts convention. */}
           <FormulaInfo
             formula="Trend per periode: Sales vs BOM vs Deviasi + Growth %"
-            description={'UNTUK APA: Membandingkan metric kunci (Sales, BOM, Deviasi) lintas beberapa periode untuk lihat pola trend.\nCARA BACA: Bar Sales & BOM = nilai absolut per periode. Bar Deviasi = nilai signed — tampil dengan tandanya (minus = loss, positif = surplus). Line = growth %. Trend deviasi naik (loss melebar) sementara Sales flat = memburuk.\nCONTOH: W1 Dev -10Jt, W2 Dev -15Jt, W3 Dev -25Jt → loss melebar meski Sales stabil.\nACTION: Trend deviasi naik konsisten → evaluasi perubahan proses bertahap.'}
+            description={'UNTUK APA: Membandingkan metric kunci (Sales, BOM, Deviasi) lintas beberapa periode untuk lihat pola trend.\nCARA BACA: Bar Sales & BOM = nilai absolut per periode. Bar Deviasi = nilai signed, tampil dengan tandanya (minus = loss, positif = surplus). Line = growth %. Trend deviasi naik (loss melebar) sementara Sales flat = memburuk.\nCONTOH: W1 Dev -10Jt, W2 Dev -15Jt, W3 Dev -25Jt → loss melebar meski Sales stabil.\nACTION: Trend deviasi naik konsisten → evaluasi perubahan proses bertahap.'}
             example="W1 → W2 → W3: Deviasi 30Jt → 25Jt → 40Jt (growth +60% di W3)"
             side="bottom"
           />
@@ -58,7 +58,7 @@ export const MultiPeriodComparisonCard = memo(function MultiPeriodComparisonCard
               <Calendar className="h-6 w-6" />
             </div>
             <p className="text-sm font-medium text-muted-foreground">Tidak ada data multi-periode</p>
-            <p className="text-xs text-muted-foreground/70 mt-1">Pilih minimal 2 periode pembanding untuk melihat trend</p>
+            <p className="text-xs text-muted-foreground mt-1">Pilih minimal 2 periode pembanding untuk melihat trend</p>
           </div>
         ) : (
           <div className="h-72">
@@ -89,7 +89,7 @@ export const MultiPeriodComparisonCard = memo(function MultiPeriodComparisonCard
                       : null
                   }
                 />
-                <Legend wrapperStyle={{ fontSize: 10 }} iconType="circle" />
+                <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
                 {/* PERF (AUDIT-FE): isAnimationActive={false} — ~1.5s entrance animation
                     replays on every Radix tab re-entry (tab content unmounts) and on every
                     period-change refetch; the double-fetch fix removed the second replay. */}

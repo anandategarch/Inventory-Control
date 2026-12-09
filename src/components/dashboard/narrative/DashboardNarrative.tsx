@@ -79,7 +79,7 @@ export const DashboardNarrative = memo(function DashboardNarrative({ data, onRef
 
       {/* ====== L3 — PRIORITY ACTIONS (where) ====== */}
       <section id="l3-attention" aria-labelledby="l3-header" className="space-y-4">
-        <LayerHeader number="02" title="PRIORITY ACTIONS" id="l3-header" description="Di mana harus bertindak lebih dulu? Resto dan item prioritas berdasarkan dampak." />
+        <LayerHeader number="02" title="PRIORITY ACTIONS" id="l3-header" description="Resto dan item prioritas berdasarkan dampak terbesar." />
         {/* LAYOUT-2 (better-layout — "hold structure until it breaks"): was
             a fixed grid-cols-2 — 128px panels at 320px squeezed the lens
             toggle to 94px (22px buttons, every label clipped) and left the
@@ -110,7 +110,7 @@ export const DashboardNarrative = memo(function DashboardNarrative({ data, onRef
 
       {/* ====== L4 — KEY FINDINGS (certainty-aware why) ====== */}
       <section id="l4-why" aria-labelledby="l4-header" className="space-y-4">
-        <LayerHeader number="03" title="KEY FINDINGS" id="l4-header" description="Temuan apa yang paling penting? Diurut berdasarkan kepastian — TERUKUR (kalkulasi terverifikasi) dan INDIKASI (pola kuat, perlu validasi)." />
+        <LayerHeader number="03" title="KEY FINDINGS" id="l4-header" description="Temuan diurut berdasarkan kepastian: TERUKUR (kalkulasi terverifikasi) dan INDIKASI (pola kuat, perlu validasi)." />
         <ErrorBoundary label="Insights Panel">
           <InsightsPanel data={data} />
         </ErrorBoundary>
@@ -118,7 +118,7 @@ export const DashboardNarrative = memo(function DashboardNarrative({ data, onRef
 
       {/* ====== L5 — DIAGNOSTIC EVIDENCE (measured why) ====== */}
       <section id="l5-diagnosis" aria-labelledby="l5-header" className="space-y-4">
-        <LayerHeader number="04" title="DIAGNOSTIC EVIDENCE" id="l5-header" description="Bukti terukur apa yang menjelaskan kondisi ini? Dekomposisi deviasi + efek harga (bukti primer); konteks pertumbuhan (pendukung)." />
+        <LayerHeader number="04" title="DIAGNOSTIC EVIDENCE" id="l5-header" description="Dekomposisi deviasi + efek harga (bukti primer); konteks pertumbuhan (pendukung)." />
         {/* SPEC-1 (§7.3): PRIMARY EVIDENCE — the two lenses that decompose
             the deviation itself get the 2-col top row and the strongest
             visual weight. Growth context moves DOWN to supporting. */}

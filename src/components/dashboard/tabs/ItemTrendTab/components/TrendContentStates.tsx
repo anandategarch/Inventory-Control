@@ -34,7 +34,7 @@ export function TrendEmptyState() {
     <EmptyState
       icon={TrendingUp}
       // FIX (BUG-SHADCN-01): restore amber icon theme (was muted gray after migration).
-      iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+      iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
       title="Pilih item untuk melihat trend"
       description="Cari item di kotak pencarian di atas. Tren menampilkan QTY lintas semua periode dengan Z-Score historis (baseline same-week)."
       className="py-12"
@@ -47,7 +47,7 @@ export function TrendEmptyState() {
           className="max-w-md text-left"
         >
           <p>
-            Baseline menggunakan weekLabel yang sama di bulan berbeda (W4 vs W4). Item dengan sedikit periode akan menampilkan Z-Score <code className="font-mono">—</code> (tidak cukup data).
+            Baseline menggunakan weekLabel yang sama di bulan berbeda (W4 vs W4). Item dengan sedikit periode akan menampilkan Z-Score <code className="font-mono">–</code> (tidak cukup data).
           </p>
         </Callout>
       }
@@ -88,7 +88,7 @@ export function TrendLoadingState() {
   return (
     // FIX (UI-02): standardized loading state padding to py-12.
     <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+      <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
       <span className="ml-2 text-xs text-muted-foreground">Memuat trend...</span>
     </div>
   );

@@ -30,7 +30,7 @@ import { buildSqlFilters, withStatementTimeout, type SqlFilterOpts } from '../..
 //  printed "+100%"-style inflation in the export's fmtVsHist cells
 //  (tables 3.3-3.6). The row-level qty!=0 filter is kept verbatim so the
 //  map's membership semantics (periods with only zero-qty rows still
-//  contribute no group → histAvg stays null → '—') are unchanged; for
+//  contribute no group → histAvg stays null → '–') are unchanged; for
 //  mixed periods, zero rows add 0 to the SUM either way.
 // ============================================================
 export async function queryHistoricalCategoryAvg(

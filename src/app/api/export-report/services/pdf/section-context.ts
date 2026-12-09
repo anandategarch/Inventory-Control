@@ -35,7 +35,7 @@ export interface SectionEnv {
   currLabel: string;
   /** Current period, column-header form ("SEP 26 W1"). */
   currCol: string;
-  /** Comparator period, column-header form ("—" when absent). */
+  /** Comparator period, column-header form ("–" when absent). */
   prevCol: string;
   /** Comparator period, full title form ("Agustus 2026 Week 1" | null). */
   cmpFull: string | null;

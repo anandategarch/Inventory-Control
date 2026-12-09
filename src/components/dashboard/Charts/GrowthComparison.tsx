@@ -30,7 +30,7 @@ import { usePriceEffect, type PriceEffectItem } from '@/hooks/usePriceEffect';
 
 /** Color for a price-growth value: up = amber (price pressure), down = emerald. */
 function priceGrowthCls(v: number): string {
-  return v > 0 ? 'text-amber-600 dark:text-amber-500' : v < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground';
+  return v > 0 ? 'text-amber-700 dark:text-amber-500' : v < 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground';
 }
 
 export const GrowthComparison = memo(function GrowthComparison({ data }: { data: AnalysisData }) {
@@ -134,7 +134,7 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
     <div
       key={m.item}
       className="flex items-center gap-2 text-xs cursor-pointer rounded-md -mx-1 px-1 py-0.5 transition-colors hover:bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-      title={`${m.item} · harga implisit ${m.pricePrev != null ? fmtIDR(m.pricePrev) : '—'} → ${m.priceCurr != null ? fmtIDR(m.priceCurr) : '—'}${m.priceSharePct != null ? ` · ${fmtPct(m.priceSharePct / 100, false, 0)} dari efek item ini adalah harga` : ''}`}
+      title={`${m.item} · harga implisit ${m.pricePrev != null ? fmtIDR(m.pricePrev) : '–'} → ${m.priceCurr != null ? fmtIDR(m.priceCurr) : '–'}${m.priceSharePct != null ? ` · ${fmtPct(m.priceSharePct / 100, false, 0)} dari efek item ini adalah harga` : ''}`}
       {...clickableRowProps(() => setDeepDiveItem({ itemName: m.item, outletCode: null }))}
     >
       <span className="w-4 text-muted-foreground">{i + 1}.</span>
@@ -143,9 +143,9 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
         <div className="h-full bg-amber-500" style={{ width: `${barMax > 0 ? Math.min(100, (Math.abs(m.priceEffect) / barMax) * 100) : 0}%` }} />
       </div>
       <span className={`w-12 text-right tabular-nums font-medium shrink-0 ${priceGrowthCls(m.priceGrowth ?? 0)}`}>
-        {m.priceGrowth != null ? fmtPct(m.priceGrowth, true, 1) : '—'}
+        {m.priceGrowth != null ? fmtPct(m.priceGrowth, true, 1) : '–'}
       </span>
-      <span className={`w-24 text-right tabular-nums shrink-0 ${m.priceEffect > 0 ? 'text-red-600 dark:text-red-400' : m.priceEffect < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+      <span className={`w-24 text-right tabular-nums shrink-0 ${m.priceEffect > 0 ? 'text-red-600 dark:text-red-400' : m.priceEffect < 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
         {fmtIDR(m.priceEffect)}
       </span>
     </div>
@@ -164,7 +164,7 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
               process \n escapes (JSXText), the expression form does. */}
           <FormulaInfo
             formula="Growth = (Current − Previous) / |Previous| · Harga implisit = |Nominal Deviasi| / |QTY Deviasi|"
-            description={'UNTUK APA: melihat seberapa cepat Sales, BOM, dan deviasi berubah dibanding periode pembanding — termasuk pergerakan harga rata-rata (Harga AVG). Naik pada Sales/BOM = pertumbuhan bisnis; naik pada deviasi atau harga = masalah membengkak.\nCARA BACA: klik metric untuk detail — Sales/BOM/Deviasi menampilkan Pareto 80% (penyebab terbesar), Harga menampilkan item yang harganya naik.\nCONTOH: Sales: (5.98B − 3.88B) / 3.88B = +54%'}
+            description={'UNTUK APA: melihat seberapa cepat Sales, BOM, dan deviasi berubah dibanding periode pembanding, termasuk pergerakan harga rata-rata (Harga AVG). Naik pada Sales/BOM = pertumbuhan bisnis; naik pada deviasi atau harga = masalah membengkak.\nCARA BACA: klik metric untuk detail: Sales/BOM/Deviasi menampilkan Pareto 80% (penyebab terbesar), Harga menampilkan item yang harganya naik.\nCONTOH: Sales: (5.98B − 3.88B) / 3.88B = +54%'}
             side="bottom"
           />
           <QuickSettings
@@ -175,11 +175,11 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
           />
         </CardTitle>
         {/* SPEC-1 (§21): question-first subtitle (anti-pattern #12). */}
-        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Seberapa cepat masalah berubah?</span> — pertumbuhan |Dev/BOM| vs periode pembanding</p>
+        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Seberapa cepat masalah berubah?</span>: pertumbuhan |Dev/BOM| vs periode pembanding</p>
         <p className="text-xs text-muted-foreground ml-9 tabular-nums">
           Current vs {data.period.comparisonWeek
             ? `${data.period.comparisonWeek}${data.period.comparisonMonth && data.period.comparisonMonth !== data.period.monthLabel ? ` ${data.period.comparisonMonth}` : ''}`
-            : 'previous'} period — klik metric untuk detail
+            : 'previous'} period, klik metric untuk detail
         </p>
       </CardHeader>
       <CardContent>
@@ -269,7 +269,7 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                         </Badge>
                       </span>
                     ) : (
-                      <span className="text-muted-foreground/50">—</span>
+                      <span className="text-muted-foreground/50">–</span>
                     )}
                   </button>
                 );
@@ -299,8 +299,8 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
               <div id="growth-pareto-price" role="region" aria-label="Detail item dengan perubahan harga" className="mt-3 rounded-lg border p-3 space-y-3 bg-muted/20">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold flex items-center gap-1.5">
-                    <Tags className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                    Harga (AVG) — {priceGrowthRatio != null ? fmtPct(priceGrowthRatio, true, 1) : '—'}
+                    <Tags className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+                    Harga (AVG): {priceGrowthRatio != null ? fmtPct(priceGrowthRatio, true, 1) : '–'}
                   </p>
                   <button onClick={() => setExpanded(null)} aria-label="Tutup panel harga" className="text-xs text-muted-foreground hover:text-foreground">
                     ✕ Tutup
@@ -313,16 +313,16 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                   <>
                     {/* Harga NAIK — the headline answer */}
                     <div>
-                      <p className="text-xs font-medium text-amber-600 dark:text-amber-400 mb-1 flex items-center gap-1">
-                        <TrendingUp className="h-3 w-3" /> Harga naik — {priceUp.length} item
+                      <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1">
+                        <TrendingUp className="h-3 w-3" /> Harga naik: {priceUp.length} item
                       </p>
                       <div className="space-y-1">
                         {priceUp.length > 0 ? priceUp.map((m, i) => renderPriceRow(m, i, priceUpMax)) : (
-                          <p className="text-xs text-muted-foreground/70 pl-6">Tidak ada item dengan harga naik.</p>
+                          <p className="text-xs text-muted-foreground pl-6">Tidak ada item dengan harga naik.</p>
                         )}
                         {priceSummary.itemsPriceUp > priceUp.length && (
                           <p className="text-[11px] text-muted-foreground/60 pl-6">
-                            Menampilkan {priceUp.length} dari {priceSummary.itemsPriceUp} item naik — yang berdampak finansial terbesar.
+                            Menampilkan {priceUp.length} dari {priceSummary.itemsPriceUp} item naik, yang berdampak finansial terbesar.
                           </p>
                         )}
                       </div>
@@ -331,8 +331,8 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                     {/* Harga TURUN */}
                     {priceDown.length > 0 && (
                       <div>
-                        <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-1">
-                          <TrendingDown className="h-3 w-3" /> Harga turun — {priceDown.length} item
+                        <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-1 flex items-center gap-1">
+                          <TrendingDown className="h-3 w-3" /> Harga turun: {priceDown.length} item
                         </p>
                         <div className="space-y-1">
                           {priceDown.slice(0, 5).map((m, i) => renderPriceRow(m, i, Math.max(...priceDown.map((x) => Math.abs(x.priceEffect)), 1)))}
@@ -345,8 +345,8 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                       </div>
                     )}
 
-                    <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
-                      Harga implisit per item = |Nominal Deviasi| / |QTY Deviasi| (nasional, dirata-ratakan). Kenaikan harga ≠ pemborosan — pisahkan efek harga sebelum menyimpulkan masalah operasional. Klik baris untuk detail item.
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      Harga implisit per item = |Nominal Deviasi| / |QTY Deviasi| (nasional, dirata-ratakan). Kenaikan harga ≠ pemborosan, pisahkan efek harga sebelum menyimpulkan masalah operasional. Klik baris untuk detail item.
                     </p>
                   </>
                 )}
@@ -370,7 +370,7 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                 <div id={panelId} role="region" aria-label={`${md.label} Pareto 80% detail`} className="mt-3 rounded-lg border p-3 space-y-3 bg-muted/20">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-semibold">
-                      {md.label} — {growthVal != null ? fmtPct(growthVal, true, 1) : '—'}
+                      {md.label}: {growthVal != null ? fmtPct(growthVal, true, 1) : '–'}
                     </p>
                     <button onClick={() => setExpanded(null)} aria-label="Tutup panel Pareto" className="text-xs text-muted-foreground hover:text-foreground">
                       ✕ Tutup
@@ -380,8 +380,8 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                   {/* Up drivers */}
                   {md.up.drivers.length > 0 && (
                     <div>
-                      <p className={`text-xs font-medium mb-1 flex items-center gap-1 ${badWhenUp ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                        <TrendingUp className="h-3 w-3" /> Naik — 80% Pareto ({md.up.drivers.length} item)
+                      <p className={`text-xs font-medium mb-1 flex items-center gap-1 ${badWhenUp ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                        <TrendingUp className="h-3 w-3" /> Naik: 80% Pareto ({md.up.drivers.length} item)
                       </p>
                       <div className="space-y-1">
                         {md.up.drivers.map((d, i) => (
@@ -391,7 +391,7 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                             <div className="w-20 h-2 rounded-full bg-muted overflow-hidden shrink-0">
                               <div className={`h-full ${badWhenUp ? 'bg-red-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, d.sharePct)}%` }} />
                             </div>
-                            <span className={`w-14 text-right tabular-nums font-medium shrink-0 ${badWhenUp ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            <span className={`w-14 text-right tabular-nums font-medium shrink-0 ${badWhenUp ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                               +{formatDelta(d.delta)}
                             </span>
                             <span className="w-9 text-right tabular-nums text-muted-foreground">{fmtPct(d.sharePct / 100, false, 0)}</span>
@@ -410,8 +410,8 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                   {/* Down drivers */}
                   {md.down.drivers.length > 0 && (
                     <div>
-                      <p className={`text-xs font-medium mb-1 flex items-center gap-1 ${badWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                        <TrendingDown className="h-3 w-3" /> Turun — 80% Pareto ({md.down.drivers.length} item)
+                      <p className={`text-xs font-medium mb-1 flex items-center gap-1 ${badWhenUp ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                        <TrendingDown className="h-3 w-3" /> Turun: 80% Pareto ({md.down.drivers.length} item)
                       </p>
                       <div className="space-y-1">
                         {md.down.drivers.map((d, i) => (
@@ -421,7 +421,7 @@ export const GrowthComparison = memo(function GrowthComparison({ data }: { data:
                             <div className="w-20 h-2 rounded-full bg-muted overflow-hidden shrink-0">
                               <div className={`h-full ${badWhenUp ? 'bg-emerald-500' : 'bg-red-500'}`} style={{ width: `${Math.min(100, d.sharePct)}%` }} />
                             </div>
-                            <span className={`w-14 text-right tabular-nums font-medium shrink-0 ${badWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                            <span className={`w-14 text-right tabular-nums font-medium shrink-0 ${badWhenUp ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                               {formatDelta(d.delta)}
                             </span>
                             <span className="w-9 text-right tabular-nums text-muted-foreground">{fmtPct(d.sharePct / 100, false, 0)}</span>

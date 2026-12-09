@@ -17,7 +17,7 @@
 //    - FOCUS side   = sums over rows with absNominalDeviasi > 0
 //      (9.2's `target_top_items` WHERE clause verbatim — zero-dev rows
 //      used to dilute the % Dev/BOM denominator and surface all-zero-dev
-//      items as {0,0,0} instead of the '—' blind-spot display)
+//      items as {0,0,0} instead of the '–' blind-spot display)
 //    - COMPARATOR side = sums over ALL rows (9.2's peer side — unchanged)
 //    - qtyDeviasi  = SUM(ABS(qtyDeviasi))    (magnitude, per outlet-item)
 //    - devBom      = SUM(ABS(qtyDeviasi)) / SUM(ABS(qtyBom)) per outlet
@@ -106,7 +106,7 @@ export async function queryCustomCompareItems(
       -- the un-suffixed columns keep 9.2's peer/ALL-rows population for
       -- the comparator side. SUM(...) FILTER over zero matching rows is
       -- NULL (not 0), so a focus item with only zero-dev records maps
-      -- to target = null (the '—' blind-spot display) exactly like 9.2's
+      -- to target = null (the '–' blind-spot display) exactly like 9.2's
       -- exclusion semantics.
       SELECT
         ir."outletId",
@@ -153,7 +153,7 @@ export async function queryCustomCompareItems(
       MAX(oi."satuan") as "satuan",
       -- focus side (null when the focus outlet has no records of the item;
       -- CC-PARITY-1: the *Dev population = 9.2's target CTE, so an item
-      -- with only zero-dev focus records also maps to null → the '—'
+      -- with only zero-dev focus records also maps to null → the '–'
       -- blind-spot display, 9.2's exclusion semantics)
       MAX(CASE WHEN s."isFocus" THEN oi."qtyDeviasiDev" END) as "targetQty",
       MAX(CASE WHEN s."isFocus" THEN oi."devBomDev" END) as "targetDevBom",

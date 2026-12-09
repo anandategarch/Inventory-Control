@@ -164,7 +164,7 @@ export const TopGrowthCard = memo(function TopGrowthCard({
   // InfoTooltip side by side) in simple "ini buat apa" language.
   const formulaText = 'ΔNominal Deviasi = Σ nominal deviasi (periode ini) − Σ nominal deviasi (pembanding)';
   const descriptionText =
-    'UNTUK APA: melihat resto / barang dengan pergerakan NOMINAL DEVIASI (Rp) terbesar vs periode pembanding — negatif = LOSS (pemakaian melebihi BOM), positif = SURPLUS.\n' +
+    'UNTUK APA: melihat resto / barang dengan pergerakan NOMINAL DEVIASI (Rp) terbesar vs periode pembanding: negatif = LOSS (pemakaian melebihi BOM), positif = SURPLUS.\n' +
     'CARA BACA: ranking berdasar |Δ|; Δ negatif = LOSS memburuk (merah), Δ positif = bergerak ke arah SURPLUS (hijau). Perubahan < Rp1.000 disaring sebagai noise.\n' +
     `DRILL-DOWN: klik baris untuk membuka ${childNoun} penyumbang terbesar di ${grainNoun} itu.\n` +
     'CONTOH: Σ nominal deviasi −500rb → −900rb: Δ = −400rb (LOSS memburuk, merah).';
@@ -184,7 +184,7 @@ export const TopGrowthCard = memo(function TopGrowthCard({
           />
         </CardTitle>
         {/* SPEC-1 (§21): question-first subtitle (anti-pattern #12). */}
-        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Siapa yang berubah paling besar?</span> — per resto dan per barang vs periode pembanding</p>
+        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Siapa yang berubah paling besar?</span>: per resto dan per barang vs periode pembanding</p>
         {/* TASK H-5: explicit compared-periods legend — "growth dari periode
             apa aja" answered visually, including HOW the compare period was
             chosen (otomatis/dipilih badge). */}

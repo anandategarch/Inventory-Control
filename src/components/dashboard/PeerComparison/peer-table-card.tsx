@@ -55,7 +55,7 @@ export interface PeerTableCardProps {
 /** Direction letter color — same convention as the Dir column above. */
 function dirColor(direction: string | undefined): string {
   if (direction === 'LOSS') return 'text-red-600 dark:text-red-400';
-  if (direction === 'SURPLUS') return 'text-emerald-600 dark:text-emerald-400';
+  if (direction === 'SURPLUS') return 'text-emerald-700 dark:text-emerald-400';
   return 'text-muted-foreground';
 }
 
@@ -108,7 +108,7 @@ export function PeerTableCard({
       <CardContent className="p-0">
         {mainLoading ? (
           <div className="py-12 flex items-center justify-center">
-            <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
           </div>
         ) : !mainData && !mainError ? (
           // FIX FE-1: When query is disabled (e.g., no outlet selected), show
@@ -154,17 +154,17 @@ export function PeerTableCard({
                 {/* Peer Average Row */}
                 {otherPeers.length > 0 && (
                   <TableRow className="border-b-2 border-foreground/20 bg-muted/50 dark:bg-zinc-900/50 font-medium">
-                    <TableCell className="text-xs font-bold sticky left-0 bg-muted/50 dark:bg-zinc-900/50 z-10">📊 Peer Avg</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">—</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">—</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">—</TableCell>
+                    <TableCell className="text-xs font-bold sticky left-0 bg-muted/50 dark:bg-zinc-900/50 z-10"><BarChart3 className="h-3 w-3 inline" aria-hidden /> Peer Avg</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">–</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">–</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">–</TableCell>
                     {columns.map(col => (
                       <TableCell key={col.key} className="text-xs text-right text-muted-foreground font-mono tabular-nums">
                         {col.format(peerAverages[col.key] as number)}
                       </TableCell>
                     ))}
-                    <TableCell className="text-xs text-center text-muted-foreground">—</TableCell>
-                    <TableCell className="text-xs text-center text-muted-foreground">—</TableCell>
+                    <TableCell className="text-xs text-center text-muted-foreground">–</TableCell>
+                    <TableCell className="text-xs text-center text-muted-foreground">–</TableCell>
                   </TableRow>
                 )}
                 {/* Outlet Rows */}
@@ -209,12 +209,12 @@ export function PeerTableCard({
                         {p.isTarget && <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />}
                         <span className="truncate" title={p.outletName}>{p.outletName}</span>
                       </div>
-                      {p.isTarget && <Badge variant="default" className="text-[11px] ml-3 h-4 bg-amber-600 hover:bg-amber-600 text-white">TARGET</Badge>}
+                      {p.isTarget && <Badge variant="default" className="text-[11px] ml-3 h-4 bg-amber-700 hover:bg-amber-700 text-white">TARGET</Badge>}
                       <div className="text-xs text-muted-foreground">{p.outletCode}</div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{p.area}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{p.pic || '—'}</TableCell>
-                    <TableCell className="text-xs max-w-[160px] truncate" title={p.topItem || ''}>{p.topItem || '—'}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{p.pic || '–'}</TableCell>
+                    <TableCell className="text-xs max-w-[160px] truncate" title={p.topItem || ''}>{p.topItem || '–'}</TableCell>
                     {columns.map(col => {
                       const val = p[col.key] as number;
                       // P23 A3: target row keeps the peer-avg comparison color
@@ -231,8 +231,8 @@ export function PeerTableCard({
                         </TableCell>
                       );
                     })}
-                    <TableCell className={`text-xs text-center font-bold ${p.direction === 'LOSS' ? 'text-red-600 dark:text-red-400' : p.direction === 'SURPLUS' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
-                      {p.direction?.[0] || '—'}
+                    <TableCell className={`text-xs text-center font-bold ${p.direction === 'LOSS' ? 'text-red-600 dark:text-red-400' : p.direction === 'SURPLUS' ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+                      {p.direction?.[0] || '–'}
                     </TableCell>
                     <TableCell className="text-xs text-center">
                       <AnomalyFlags flags={computePeerAnomalyFlags(p, peerAverages)} textSize="11px" />
@@ -259,7 +259,7 @@ export function PeerTableCard({
           </div>
         )}
         <div className="p-3 text-xs text-muted-foreground border-t bg-muted/20 dark:bg-zinc-900/20">
-          💡 Klik baris untuk deep dive ke Resto Analysis. <span className="text-emerald-600 dark:text-emerald-400 font-medium">Hijau</span> = lebih baik dari peer avg, <span className="text-red-600 dark:text-red-400 font-medium">Merah</span> = lebih buruk.
+          Klik baris untuk deep dive ke Resto Analysis. <span className="text-emerald-700 dark:text-emerald-400 font-medium">Hijau</span> = lebih baik dari peer avg, <span className="text-red-600 dark:text-red-400 font-medium">Merah</span> = lebih buruk.
           Sales range: ±10% dari <span className="font-medium tabular-nums">{targetRow ? fmtIDR(targetRow.sales) : 'target'}</span>.
           Klik ▸/▾ di baris untuk lihat top item resto tersebut.
         </div>
@@ -302,7 +302,7 @@ const PeerTopItemsExpansion = memo(function PeerTopItemsExpansion({
             <span className="shrink-0 text-right font-mono tabular-nums">{fmtIDR(it.absNominal)}</span>
             <span className="w-16 shrink-0 text-right font-mono tabular-nums text-muted-foreground">{fmtPct(it.devBom, false)}</span>
             <span className={`w-4 shrink-0 text-center font-bold ${dirColor(it.direction)}`}>
-              {it.direction?.[0] || '—'}
+              {it.direction?.[0] || '–'}
             </span>
           </div>
         ))}

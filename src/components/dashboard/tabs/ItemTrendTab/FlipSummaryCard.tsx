@@ -23,6 +23,7 @@
 //    risk=low      → emerald border + emerald "LOW" badge
 // ============================================================
 
+import { Shuffle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { ItemFlipScore } from './flipHelpers';
 
@@ -60,29 +61,29 @@ export function FlipSummaryCard({ score }: FlipSummaryCardProps) {
   const riskBadgeClass = flipRiskBadgeClass(score.riskLevel);
   const riskLabel = score.riskLevel.toUpperCase();
   // Hide parts that have zero counts to keep the summary tight.
-  const parts: Array<{ emoji: string; label: string; count: number; cls: string }> = [
-    { emoji: '🟢', label: 'Sempurna', count: score.sempurnaCount, cls: 'text-emerald-700 dark:text-emerald-400' },
-    { emoji: '🟡', label: 'Dominan', count: score.dominanCount, cls: 'text-amber-700 dark:text-amber-400' },
-    { emoji: '🔴', label: 'Parsial', count: score.parsialCount, cls: 'text-red-700 dark:text-red-400' },
-    { emoji: '⚪', label: 'Konsisten', count: score.konsistenCount, cls: 'text-muted-foreground' },
+  const parts: Array<{ dot: string; label: string; count: number; cls: string }> = [
+    { dot: 'h-2 w-2 rounded-full bg-emerald-500', label: 'Sempurna', count: score.sempurnaCount, cls: 'text-emerald-700 dark:text-emerald-400' },
+    { dot: 'h-2 w-2 rounded-full bg-amber-500', label: 'Dominan', count: score.dominanCount, cls: 'text-amber-700 dark:text-amber-400' },
+    { dot: 'h-2 w-2 rounded-full bg-red-500', label: 'Parsial', count: score.parsialCount, cls: 'text-red-700 dark:text-red-400' },
+    { dot: 'h-2 w-2 rounded-full bg-zinc-400 dark:bg-zinc-600', label: 'Konsisten', count: score.konsistenCount, cls: 'text-muted-foreground' },
   ].filter(p => p.count > 0);
 
   return (
     <div className={`mt-2 rounded-lg border px-3 py-2 ${riskClass}`} data-testid="flip-summary-card">
       <div className="flex items-center gap-1.5 text-xs font-semibold">
-        <span aria-hidden>🔀</span>
+        <Shuffle className="h-3 w-3" aria-hidden />
         <span>Flip Pattern Analysis</span>
       </div>
       <div className="mt-1 flex items-center gap-1.5 flex-wrap text-[11px] leading-tight">
         <span className="font-medium tabular-nums">{score.totalPairs}</span>
         <span className="text-muted-foreground">pasangan minggu sama:</span>
         {parts.length === 0 ? (
-          <span className="text-muted-foreground">—</span>
+          <span className="text-muted-foreground">–</span>
         ) : (
           parts.map((p, i) => (
             <span key={p.label} className="flex items-center gap-1">
               {i > 0 && <span className="text-muted-foreground/60">·</span>}
-              <span aria-hidden>{p.emoji}</span>
+              <span aria-hidden className={p.dot} />
               <span className="tabular-nums">{p.count}</span>
               <span className={p.cls}>{p.label}</span>
             </span>
@@ -95,11 +96,11 @@ export function FlipSummaryCard({ score }: FlipSummaryCardProps) {
         </span>
         <span className="text-muted-foreground/60">·</span>
         <span className="text-muted-foreground">Risiko:</span>
-        <Badge variant="outline" className={`text-[10px] h-5 px-1.5 font-semibold ${riskBadgeClass}`}>
+        <Badge variant="outline" className={`text-[11px] h-5 px-1.5 font-semibold ${riskBadgeClass}`}>
           {riskLabel}
         </Badge>
         {score.riskScore > 0 && (
-          <span className="text-muted-foreground/70 tabular-nums">({score.riskScore}/100)</span>
+          <span className="text-muted-foreground tabular-nums">({score.riskScore}/100)</span>
         )}
       </div>
     </div>

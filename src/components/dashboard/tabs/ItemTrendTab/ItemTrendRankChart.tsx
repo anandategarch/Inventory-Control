@@ -127,7 +127,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
             #{row.rank} dari {row.totalItems} item
           </span>
         ) : (
-          <span className="font-medium text-muted-foreground">— belum terdeviasi</span>
+          <span className="font-medium text-muted-foreground">– belum terdeviasi</span>
         )}
       </div>
       <div className="flex justify-between gap-4">
@@ -199,7 +199,7 @@ export const ItemTrendRankChart = memo(function ItemTrendRankChart({ periods, on
   if (data.length === 1) {
     return (
       <div className="text-center text-muted-foreground text-[11px] py-2">
-        Hanya 1 periode — butuh minimal 2 periode untuk menampilkan tren rank
+        Hanya 1 periode: butuh minimal 2 periode untuk menampilkan tren rank
       </div>
     );
   }
@@ -221,7 +221,7 @@ export const ItemTrendRankChart = memo(function ItemTrendRankChart({ periods, on
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" className="opacity-60" />
             <XAxis
               dataKey="period"
-              fontSize={10}
+              fontSize={11}
               stroke="var(--muted-foreground)"
               tickLine={false}
               axisLine={false}
@@ -238,7 +238,7 @@ export const ItemTrendRankChart = memo(function ItemTrendRankChart({ periods, on
               domain={[1, maxRank]}
               allowDataOverflow
               tickFormatter={(v: number) => `#${v}`}
-              fontSize={10}
+              fontSize={11}
               stroke="var(--muted-foreground)"
               tickLine={false}
               axisLine={false}

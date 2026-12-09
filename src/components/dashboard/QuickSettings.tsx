@@ -107,7 +107,7 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
       if (data.success) {
         const count = Object.keys(savedValues).length;
         toast({
-          title: '✅ Pengaturan tersimpan',
+          title: 'Pengaturan tersimpan',
           description: count > 0 ? `${count} pengaturan diperbarui` : 'Tidak ada perubahan',
         });
         // Only clear keys whose current local value matches what we just saved.
@@ -131,7 +131,7 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
         queryClient.invalidateQueries({ queryKey: ['recommendations'] }); // FIX INT-2
       } else {
         toast({
-          title: '❌ Gagal menyimpan',
+          title: 'Gagal menyimpan',
           description: data.error || 'Error tidak diketahui',
           variant: 'destructive',
         });
@@ -139,7 +139,7 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
     },
     onError: (e: unknown) => {
       toast({
-        title: '❌ Gagal menyimpan',
+        title: 'Gagal menyimpan',
         description: e instanceof Error ? e.message : 'Network error',
         variant: 'destructive',
       });
@@ -213,7 +213,7 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
 
   // Format display value
   function formatDisplay(s: QuickSettingItem, valStr: string | undefined): string {
-    if (valStr == null || valStr === '') return '—';
+    if (valStr == null || valStr === '') return '–';
     const n = Number(valStr);
     if (isNaN(n)) return valStr;
     if (s.dataType === 'percent') return `${(n * 100).toFixed(0)}%`;
@@ -276,7 +276,7 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
                       </Label>
                       <span
                         className={`text-[11px] font-semibold tabular-nums ${
-                          isDirty ? 'text-amber-600' : ''
+                          isDirty ? 'text-amber-700 dark:text-amber-400' : ''
                         }`}
                       >
                         {formatDisplay(s, valStr)}
@@ -334,7 +334,7 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
           )}
 
           <p className="text-xs text-muted-foreground pt-1.5 border-t leading-relaxed">
-            ✅ Perubahan disimpan permanen di database. Chart diperbarui otomatis. Pengaturan tetap ada saat buka aplikasi lagi.
+            Perubahan disimpan permanen di database. Chart diperbarui otomatis. Pengaturan tetap ada saat buka aplikasi lagi.
           </p>
         </div>
       </PopoverContent>

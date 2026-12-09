@@ -69,10 +69,10 @@ export const ParetoDevBomCard = memo(function ParetoDevBomCard({ data }: { data:
               <AlertTriangle className="h-3.5 w-3.5" />
             </span>
             Pareto Item Abnormal (|Dev/BOM| &gt; {(pareto?.thresholdPct ?? 0.50) * 100}%)
-            <InfoTooltip content={`Item dengan |Dev/BOM| > ${(pareto?.thresholdPct ?? 0.50) * 100}% — diabsolute-kan dulu, lalu dibuat Pareto 80/20 berdasarkan |nominal deviasi|. Klik item untuk expand outlet.`} />
+            <InfoTooltip content={`Item dengan |Dev/BOM| > ${(pareto?.thresholdPct ?? 0.50) * 100}%: diabsolute-kan dulu, lalu dibuat Pareto 80/20 berdasarkan |nominal deviasi|. Klik item untuk expand outlet.`} />
           </CardTitle>
           {pareto && pareto.totalCount > 0 && (
-            <Badge variant="secondary" className="text-[10px]">{drivers.length} item · {pareto.totalCount} total</Badge>
+            <Badge variant="secondary" className="text-[11px]">{drivers.length} item · {pareto.totalCount} total</Badge>
           )}
         </div>
       </CardHeader>
@@ -114,7 +114,7 @@ export const ParetoDevBomCard = memo(function ParetoDevBomCard({ data }: { data:
                           <span className="flex items-center gap-1.5 min-w-0">
                             {isExpanded ? <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
                             <span className="truncate font-medium" title={item.itemName}>{item.itemName}</span>
-                            <span className="text-[10px] text-muted-foreground shrink-0">{item.outletCount} out</span>
+                            <span className="text-[11px] text-muted-foreground shrink-0">{item.outletCount} out</span>
                           </span>
                         </TableCell>
                         <TableCell className="text-xs px-3 py-2 text-right font-bold tabular-nums text-red-600 dark:text-red-400">{(item.devBomAbs * 100).toFixed(0)}%</TableCell>

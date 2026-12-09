@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
     if (manualFileName && successful.length > 1) {
       return NextResponse.json({
         success: false,
-        error: `Rename Manual hanya untuk import 1 file (tab "File Drive" atau "Google Sheets"). Folder import mengunduh ${successful.length} file — nama manual tidak bisa diterapkan ke semua. Hapus nama manual atau gunakan tab File/Sheets.`,
+        error: `Rename Manual hanya untuk import 1 file (tab "File Drive" atau "Google Sheets"). Folder import mengunduh ${successful.length} file, nama manual tidak bisa diterapkan ke semua. Hapus nama manual atau gunakan tab File/Sheets.`,
       }, { status: 400 });
     }
 

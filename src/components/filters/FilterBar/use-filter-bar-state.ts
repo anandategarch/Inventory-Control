@@ -103,7 +103,7 @@ export function useFilterBarState() {
         // windows visible).
         if (m.label === monthLabel) continue;
         allComparePeriods.push({
-          label: `${w} — ${m.label}`,
+          label: `${w} · ${m.label}`,
           monthLabel: m.label,
           weekLabel: w,
           sortKey: `${m.key}|${String(parseInt(w.replace(/\D/g, '')) || 0).padStart(2, '0')}`,

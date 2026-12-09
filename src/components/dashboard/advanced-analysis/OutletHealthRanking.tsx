@@ -93,11 +93,11 @@ export const OutletHealthRanking = memo(function OutletHealthRanking({ data }: {
                   <TableCell className="text-xs px-3 py-2 text-right font-semibold tabular-nums">
                     {/* FIX: display SIGNED nominalDeviasi (negative=LOSS=red; positive neutral — P23) */}
                     {/* FIX (AUDIT-CALC-FRONTEND P1-3): was fallback to o.absNominal (always ≥0) when
-                        nominalDeviasi is null → worst-ranking outlets colored green. Now show '—' if null. */}
+                        nominalDeviasi is null → worst-ranking outlets colored green. Now show '–' if null. */}
                     {/* P23 B8: numberColorNeg — minus-red only (PDF negColor parity);
                         null/NaN → muted (the helper's own null branch replaces the ternary). */}
                     <span className={numberColorNeg(o.nominalDeviasi)}>
-                      {o.nominalDeviasi != null ? fmtIDR(o.nominalDeviasi) : '—'}
+                      {o.nominalDeviasi != null ? fmtIDR(o.nominalDeviasi) : '–'}
                     </span>
                   </TableCell>
                 </TableRow>

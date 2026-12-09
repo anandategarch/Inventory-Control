@@ -104,7 +104,7 @@ export function ItemTrendSearchBar({
           ) : (
             <>
               <p className="text-[11px] text-muted-foreground px-3 pt-2 pb-1 border-b">
-                {acResults.length} item — klik untuk lihat tren
+                {acResults.length} item, klik untuk lihat tren
               </p>
               {acResults.map((r) => (
                 <button

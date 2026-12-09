@@ -128,7 +128,7 @@ export function DrillDownDrawer() {
         // records belong to the old filter set, so discard them (the new
         // first-page query + effect above repopulates allRecords).
         if (filterSigRef.current !== filterSig) {
-          logger.debug('[drilldown] Load More discarded — filter changed mid-fetch', {
+          logger.debug('[drilldown] Load More discarded: filter changed mid-fetch', {
             filterSig,
             currentSig: filterSigRef.current,
           });
@@ -196,7 +196,7 @@ export function DrillDownDrawer() {
             <div className="flex items-center gap-3 p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
               {/* P23 B10: EN fallback prefix translated (VH-7/i18n sweep). */}
               <p className="text-sm text-red-600 dark:text-red-400 flex-1">Gagal memuat: {drill.error.message}</p>
-              <Button variant="outline" size="sm" className="h-7 text-xs shrink-0" onClick={() => drill.refetch()}>
+              <Button variant="outline" size="sm" className="h-9 text-xs shrink-0" onClick={() => drill.refetch()}>
                 Coba Lagi
               </Button>
             </div>
@@ -206,7 +206,7 @@ export function DrillDownDrawer() {
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="outline" className="text-xs">{allRecords.length} record</Badge>
                 {nextCursor && (
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-[11px]">
                     {allRecords.length} dimuat · masih ada lagi
                   </Badge>
                 )}
@@ -268,13 +268,13 @@ export function DrillDownDrawer() {
                     const r = allRecords[0];
                     return (
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div><span className="text-muted-foreground">Direction:</span> <span className={`font-semibold ${directionColor(r.derived?.direction ?? null)}`}>{r.derived?.direction ?? '—'}</span></div>
+                        <div><span className="text-muted-foreground">Direction:</span> <span className={`font-semibold ${directionColor(r.derived?.direction ?? null)}`}>{r.derived?.direction ?? '–'}</span></div>
                         <div><span className="text-muted-foreground">Residual Qty:</span> <span className="font-medium">{fmtNum(r.derived?.residualQty ?? null)}</span></div>
                         <div><span className="text-muted-foreground">Residual Ratio:</span> <span className="font-medium">{fmtPctAbs(r.derived?.residualRatio ?? null)}</span></div>
                         <div><span className="text-muted-foreground">Avg Price:</span> <span className="font-medium">{fmtIDR(r.derived?.avgPrice ?? null)}</span></div>
                         <div><span className="text-muted-foreground">Tolerance:</span> <span className="font-medium">{r.derived?.tolerancePct != null ? fmtPctAbs(r.derived.tolerancePct) : 'Tidak disetel'}</span></div>
                         <div><span className="text-muted-foreground">Abs Nominal:</span> <span className="font-medium">{fmtIDR(r.derived?.absNominalDeviasi ?? null)}</span></div>
-                        <div className="col-span-2"><span className="text-muted-foreground">Source File:</span> <span className="font-medium">{r.source?.fileName ?? '—'}</span></div>
+                        <div className="col-span-2"><span className="text-muted-foreground">Source File:</span> <span className="font-medium">{r.source?.fileName ?? '–'}</span></div>
                       </div>
                     );
                   })()}
@@ -334,17 +334,17 @@ function VirtualizedDrawerTable({ records }: { records: DrilldownRecord[] }) {
               <tr key={r.id} ref={rowVirtualizer.measureElement} data-index={virtualRow.index}
                   className="border-b hover:bg-muted/40">
                 <td className="p-2">
-                  <div className="font-medium">{r.outlet?.name ?? '—'}</div>
-                  <div className="text-[11px] text-muted-foreground">{r.outlet?.code ?? '—'}</div>
+                  <div className="font-medium">{r.outlet?.name ?? '–'}</div>
+                  <div className="text-[11px] text-muted-foreground">{r.outlet?.code ?? '–'}</div>
                 </td>
-                <td className="p-2 font-medium">{r.item?.name ?? '—'}</td>
+                <td className="p-2 font-medium">{r.item?.name ?? '–'}</td>
                 {/* P23 B10: QTY BOM = non-negative volume → neutral; QTY Dev / Nom Dev =
                     signed → minus-red only (PDF negColor). */}
                 <td className={`p-2 text-right ${numberColorNeg(r.qty?.bom ?? null)}`}>{fmtNum(r.qty?.bom ?? null)}</td>
                 <td className={`p-2 text-right ${numberColorNeg(r.qty?.deviasi ?? null)}`}>{fmtNum(r.qty?.deviasi ?? null)}</td>
                 <td className={`p-2 text-right font-semibold ${numberColorNeg(r.nominal?.deviasi ?? null)}`}>{fmtIDR(r.nominal?.deviasi ?? null)}</td>
                 <td className="p-2 text-right">{fmtPctAbs(r.derived?.pctQtyDeviasiToBom ?? null)}</td>
-                <td className={`p-2 text-center font-semibold ${directionColor(r.derived?.direction ?? null)}`}>{r.derived?.direction?.[0] ?? '—'}</td>
+                <td className={`p-2 text-center font-semibold ${directionColor(r.derived?.direction ?? null)}`}>{r.derived?.direction?.[0] ?? '–'}</td>
               </tr>
             );
           })}

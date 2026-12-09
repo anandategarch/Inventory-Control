@@ -15,7 +15,7 @@ export function ItemPeerLoadingState() {
   return (
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardContent className="flex items-center justify-center py-12">
-        <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+        <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
         <span className="ml-2 text-xs text-muted-foreground">Memuat peer comparison...</span>
       </CardContent>
     </Card>
@@ -31,7 +31,7 @@ export function ItemPeerErrorState({ message, onRetry }: ItemPeerErrorStateProps
   return (
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-        <AlertCircle className="h-6 w-6 text-red-500 mb-2" />
+        <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 mb-2" />
         <p className="text-sm text-red-600 dark:text-red-400">Gagal memuat peer comparison</p>
         <p className="text-xs text-muted-foreground mt-1">{message}</p>
         {/* FIX (BUG-HUNT C20/B2-13): retry affordance — parity with the peer
@@ -73,7 +73,7 @@ export function ItemPeerNoDataState({ itemName, month, week, noTarget }: ItemPee
       <CardContent className="flex flex-col items-center justify-center py-12 text-center">
         <Info className="h-6 w-6 text-muted-foreground mb-2" />
         <p className="text-sm text-muted-foreground">Tidak ada data peer comparison</p>
-        <p className="text-xs text-muted-foreground/70 mt-1">{reason}</p>
+        <p className="text-xs text-muted-foreground mt-1">{reason}</p>
         {noTarget && (
           <p className="text-[11px] text-muted-foreground/60 mt-1">
             Kemungkinan: item tidak memiliki deviasi di periode ini, atau filter area/kelompok/PIC tidak cocok.

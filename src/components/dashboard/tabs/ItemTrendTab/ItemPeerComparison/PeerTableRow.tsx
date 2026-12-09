@@ -69,12 +69,12 @@ export const PeerTableRow = memo(function PeerTableRow({
             {/* FIX (UI-06): added max-w-[180px] so truncate has an explicit
                 max-width — without it, truncate never kicks in on flex children. */}
             <div className="font-medium leading-tight truncate max-w-[180px]" title={row.outletName}>{row.outletName}</div>
-            <div className="text-[10px] text-muted-foreground">{row.outletCode}</div>
+            <div className="text-[11px] text-muted-foreground">{row.outletCode}</div>
           </div>
         </div>
       </TableCell>
       <TableCell className="text-xs px-3 py-2 text-muted-foreground">{row.area}</TableCell>
-      <TableCell className="text-xs px-3 py-2 text-muted-foreground">{row.pic || '—'}</TableCell>
+      <TableCell className="text-xs px-3 py-2 text-muted-foreground">{row.pic || '–'}</TableCell>
       <TableCell className="text-xs px-3 py-2 text-right tabular-nums">{fmtNum(row.qtyBom)}</TableCell>
       {/* P23 A8: color by the cell value's OWN sign — qtyDeviasi is a SIGNED
           sum (item-peer-comparison.ts SUM(qtyDeviasi)); row.direction is the
@@ -89,15 +89,15 @@ export const PeerTableRow = memo(function PeerTableRow({
       {/* P23 A8: Dev/BOM is a magnitude ratio (not inherently bad) — render
           neutral/muted instead of inheriting the row's NET direction color. */}
       <TableCell className="text-xs px-3 py-2 text-right tabular-nums text-muted-foreground">
-        {row.devBom != null ? fmtPctAbs(row.devBom) : '—'}
+        {row.devBom != null ? fmtPctAbs(row.devBom) : '–'}
       </TableCell>
-      <TableCell className={`text-xs px-3 py-2 text-right tabular-nums font-medium ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+      <TableCell className={`text-xs px-3 py-2 text-right tabular-nums font-medium ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
         {fmtIDR(row.nominalDeviasi)}
       </TableCell>
       <TableCell className="text-xs px-3 py-2 text-center">
         <Badge
           variant="outline"
-          className={`text-[10px] h-5 px-1.5 font-medium ${
+          className={`text-[11px] h-5 px-1.5 font-medium ${
             row.direction === 'LOSS'
               ? 'text-red-700 dark:text-red-400 border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/30'
               : row.direction === 'SURPLUS'

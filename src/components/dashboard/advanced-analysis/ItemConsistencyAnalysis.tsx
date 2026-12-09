@@ -14,7 +14,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 // `<TableRow><TableCell colSpan={8}>` wrapper to preserve valid table
 // HTML (a bare <div> in <tbody> would be invalid).
 import { EmptyState } from '@/components/ui/empty-state';
-import { Link2, ChevronRight, ChevronDown } from 'lucide-react';
+import { AlertTriangle, Link2, ChevronRight, ChevronDown } from 'lucide-react';
 import { FormulaInfo } from '@/components/dashboard/FormulaInfo';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useShallow } from 'zustand/shallow';
@@ -131,7 +131,7 @@ export const ItemConsistencyAnalysis = memo(function ItemConsistencyAnalysis({ d
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <Link2 className="h-3.5 w-3.5" />
           </span>
           Analisis Pola Item
@@ -143,7 +143,7 @@ export const ItemConsistencyAnalysis = memo(function ItemConsistencyAnalysis({ d
           />
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
-          <span className="font-medium text-red-600 dark:text-red-400 tabular-nums">{systemicCount} massal</span> · <span className="font-medium text-amber-600 dark:text-amber-400 tabular-nums">{widespreadCount} regional</span> · <span className="font-medium tabular-nums">{isolatedCount} lokal</span>
+          <span className="font-medium text-red-600 dark:text-red-400 tabular-nums">{systemicCount} massal</span> · <span className="font-medium text-amber-700 dark:text-amber-400 tabular-nums">{widespreadCount} regional</span> · <span className="font-medium tabular-nums">{isolatedCount} lokal</span>
         </p>
       </CardHeader>
       <CardContent className="p-0">
@@ -156,7 +156,7 @@ export const ItemConsistencyAnalysis = memo(function ItemConsistencyAnalysis({ d
                 <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-right">Outlets</TableHead>
                 <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-right">LOSS</TableHead>
                 <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-right">SURPLUS</TableHead>
-                <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-center">⚠️ Anomali</TableHead>
+                <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-center"><AlertTriangle className="h-3 w-3 inline" aria-hidden /> Anomali</TableHead>
                 <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-right">|NOMINAL DEVIASI|</TableHead>
                 <TableHead className="text-xs font-semibold uppercase tracking-wider h-8 px-3 text-right">Rata-rata % DEV TO BOM</TableHead>
               </TableRow>
@@ -190,15 +190,15 @@ export const ItemConsistencyAnalysis = memo(function ItemConsistencyAnalysis({ d
                       </TableCell>
                       <TableCell className="text-xs px-3 py-2 text-right font-semibold tabular-nums">{row.outletCount}</TableCell>
                       <TableCell className="text-xs px-3 py-2 text-right text-red-600 dark:text-red-400 font-medium tabular-nums">{row.lossOutlets}</TableCell>
-                      <TableCell className="text-xs px-3 py-2 text-right text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">{row.surplusOutlets}</TableCell>
+                      <TableCell className="text-xs px-3 py-2 text-right text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">{row.surplusOutlets}</TableCell>
                       <TableCell className="text-xs px-3 py-2 text-center">
                         {anomaliCount > 0 ? (
-                          <Badge variant="outline" className="text-[10px] h-5 px-1.5 gap-0.5 cursor-pointer text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
+                          <Badge variant="outline" className="text-[11px] h-5 px-1.5 gap-0.5 cursor-pointer text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
                             {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
                             {anomaliCount} {minorityDirection === 'LOSS' ? 'L' : 'S'}
                           </Badge>
                         ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
+                          <span className="text-xs text-muted-foreground">–</span>
                         )}
                       </TableCell>
                       <TableCell className="text-xs px-3 py-2 text-right font-semibold tabular-nums">{fmtIDR(row.absNominal)}</TableCell>

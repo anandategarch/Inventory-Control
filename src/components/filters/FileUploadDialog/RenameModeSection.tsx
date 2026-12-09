@@ -101,10 +101,10 @@ export function RenameModeSection({
             autoComplete="off"
           />
           {manualFileName && (
-            <p className={`text-xs ${manualValidation.ok ? 'text-emerald-600' : 'text-amber-600'}`}>
+            <p className={`text-xs ${manualValidation.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
               {manualValidation.ok
                 ? `✓ Akan disimpan sebagai: ${manualValidation.cleaned}`
-                : `⚠ ${manualValidation.error}`}
+                : `${manualValidation.error}`}
             </p>
           )}
         </div>
@@ -112,7 +112,7 @@ export function RenameModeSection({
 
       {renameMode === 'auto' && (
         <p className="text-xs text-muted-foreground">
-          ℹ️ Jika nama file adalah placeholder (mis. &quot;Loading Google Sheet&quot;), sistem otomatis extract bulan dari data Excel. Jika gagal, switch ke &quot;Rename Manual&quot;.
+          Jika nama file adalah placeholder (mis. &quot;Loading Google Sheet&quot;), sistem otomatis extract bulan dari data Excel. Jika gagal, switch ke &quot;Rename Manual&quot;.
         </p>
       )}
 
@@ -132,7 +132,7 @@ export function RenameModeSection({
           </SelectContent>
         </Select>
         <p className="text-[11px] text-muted-foreground">
-          File .xlsx tidak terpengaruh (Excel sudah parse angka). Hanya relevan untuk .csv — pilih sesuai format angka di file.
+          File .xlsx tidak terpengaruh (Excel sudah parse angka). Hanya relevan untuk .csv, pilih sesuai format angka di file.
         </p>
       </div>
     </div>

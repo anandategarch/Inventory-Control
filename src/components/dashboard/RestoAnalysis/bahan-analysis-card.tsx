@@ -44,7 +44,7 @@ export function BahanAnalysisCard({
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <AlertTriangle className="h-3.5 w-3.5" />
           </span>
             Bahan Analysis
@@ -104,11 +104,11 @@ export function BahanAnalysisCard({
                         <TableCell className={`text-xs py-1.5 text-right font-mono font-semibold tabular-nums ${numberColorNeg(r.devBom)}`}>{fmtPct(r.devBom)}</TableCell>
                         <TableCell className="text-xs py-1.5 text-right font-mono tabular-nums">{fmtIDR(r.nominalLossSurplus)}</TableCell>
                         <TableCell className={`text-xs py-1.5 text-center font-bold ${directionColor(r.direction)}`}>{r.direction === 'LOSS' ? 'L' : r.direction === 'SURPLUS' ? 'S' : '-'}</TableCell>
-                        <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground tabular-nums">{r.qtyWaste > 0 ? fmtNum(r.qtyWaste) : '—'}</TableCell>
-                        <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground tabular-nums">{r.qtySusut > 0 ? fmtNum(r.qtySusut) : '—'}</TableCell>
-                        <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground tabular-nums">{r.qtyTrial > 0 ? fmtNum(r.qtyTrial) : '—'}</TableCell>
-                        <TableCell className="text-xs py-1.5 text-right font-mono tabular-nums">{r.residualRatio != null ? fmtPct(r.residualRatio) : '—'}</TableCell>
-                        <TableCell className={`text-xs py-1.5 text-center font-bold ${r.historicalTrend === '↑' ? 'text-red-600 dark:text-red-400' : r.historicalTrend === '↓' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>{r.historicalTrend}</TableCell>
+                        <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground tabular-nums">{r.qtyWaste > 0 ? fmtNum(r.qtyWaste) : '–'}</TableCell>
+                        <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground tabular-nums">{r.qtySusut > 0 ? fmtNum(r.qtySusut) : '–'}</TableCell>
+                        <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground tabular-nums">{r.qtyTrial > 0 ? fmtNum(r.qtyTrial) : '–'}</TableCell>
+                        <TableCell className="text-xs py-1.5 text-right font-mono tabular-nums">{r.residualRatio != null ? fmtPct(r.residualRatio) : '–'}</TableCell>
+                        <TableCell className={`text-xs py-1.5 text-center font-bold ${r.historicalTrend === '↑' ? 'text-red-600 dark:text-red-400' : r.historicalTrend === '↓' ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>{r.historicalTrend}</TableCell>
                         <TableCell className="text-xs py-1.5 text-right font-mono tabular-nums">
                           {r.areaMultiplier != null ? (
                             <span className={r.areaMultiplier > 1.5 ? 'text-red-600 dark:text-red-400 font-semibold' : ''}>
@@ -117,7 +117,7 @@ export function BahanAnalysisCard({
                                   one metric, one separator (SEDANG-1 convention). */}
                               {fmtDecimal(r.areaMultiplier, 1)}×
                             </span>
-                          ) : '—'}
+                          ) : '–'}
                         </TableCell>
                         <TableCell className={`text-xs py-1.5 text-center font-bold ${priorityColor(r.priority)}`}>{r.priority}</TableCell>
                       </TableRow>

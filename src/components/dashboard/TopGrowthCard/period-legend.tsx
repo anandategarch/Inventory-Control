@@ -42,7 +42,7 @@ export function PeriodLegend({ data }: { data: AnalysisData }) {
           </span>
           <Badge
             variant="outline"
-            className="h-4 shrink-0 px-1 text-[9px] font-medium leading-none border-border/60 text-muted-foreground"
+            className="h-4 shrink-0 px-1 text-[11px] font-medium leading-none border-border/60 text-muted-foreground"
             title={
               comparisonAuto
                 ? 'Periode pembanding otomatis: minggu yang sama di bulan sebelumnya'
@@ -53,7 +53,7 @@ export function PeriodLegend({ data }: { data: AnalysisData }) {
           </Badge>
         </span>
       ) : (
-        <span className="text-muted-foreground/60 italic">belum ada — upload minggu di bulan sebelumnya</span>
+        <span className="text-muted-foreground/60 italic">belum ada: upload minggu di bulan sebelumnya</span>
       )}
     </div>
   );

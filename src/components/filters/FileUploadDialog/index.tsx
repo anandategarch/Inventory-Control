@@ -20,7 +20,7 @@
 import { useRef, type Dispatch } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Upload, AlertCircle, Loader2, ArrowRight, XCircle } from 'lucide-react';
+import { Upload, AlertCircle, Loader2, ArrowRight, XCircle, ClipboardList } from 'lucide-react';
 import { useUploadPipeline } from './use-upload-pipeline';
 import { FileDropZone } from './FileDropZone';
 import { RenameModeSection } from './RenameModeSection';
@@ -161,7 +161,7 @@ export function FileUploadDialog({ open, onOpenChange }: FileUploadDialogProps) 
           {/* Info */}
           {!file && !result && !showConfirm && (
             <div className="text-xs text-muted-foreground space-y-1">
-              <p>📋 <strong>Cara kerja:</strong></p>
+              <p className="inline-flex items-center gap-1.5"><ClipboardList className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /><strong>Cara kerja:</strong></p>
               <p>1. Pilih file Excel (.xlsx) dari komputer</p>
               <p>2. Pilih mode: Auto-Detect (otomatis) atau Rename Manual</p>
               <p>3. Upload + sistem deteksi week yang belum ada</p>

@@ -142,7 +142,7 @@ export const BarList = memo(function BarList({
             </div>
             {/* Optional metadata (right, fixed width) */}
             {item.metadata && (
-              <div className="w-20 shrink-0 text-right text-[10px] text-muted-foreground pl-2 truncate" title={item.metadata}>
+              <div className="w-20 shrink-0 text-right text-[11px] text-muted-foreground pl-2 truncate" title={item.metadata}>
                 {item.metadata}
               </div>
             )}

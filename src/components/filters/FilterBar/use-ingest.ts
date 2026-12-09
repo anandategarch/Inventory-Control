@@ -59,7 +59,7 @@ export function useIngest() {
       // FIX (BUG-3-b B11): AbortError → friendly Indonesian message instead
       // of "The user aborted a request".
       if (e instanceof Error && e.name === 'AbortError') {
-        setIngestMsg('Error: Server timeout (120s) — server tidak merespons. Coba lagi nanti.');
+        setIngestMsg('Error: Server timeout (120s), server tidak merespons. Coba lagi nanti.');
       } else {
         setIngestMsg(`Error: ${(e instanceof Error ? e.message : String(e))}`);
       }

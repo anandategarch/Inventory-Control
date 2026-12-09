@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CloudDownload, Loader2, CheckCircle2, XCircle, Folder, FileSpreadsheet, Pencil } from 'lucide-react';
+import { CloudDownload, Loader2, CheckCircle2, XCircle, Folder, FileSpreadsheet, Pencil, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 // FIX: replaced direct import of invalidateAnalysisCache (server-only,
 // pulls pg+dns into client bundle causing build error) with API call
@@ -155,7 +155,7 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
         // keys stale in keep-alive tabs after a Drive import.
         invalidateAllData(queryClient);
         onImported?.();
-        toast({ title: '✅ Import berhasil', description: `${ingestResults.filter((r: DriveImportResult) => r.status === 'INGESTED').length} file diimpor` });
+        toast({ title: 'Import berhasil', description: `${ingestResults.filter((r: DriveImportResult) => r.status === 'INGESTED').length} file diimpor` });
       }
     } catch (e: unknown) {
       // FIX (UIUX-B S7): AbortError → non-destructive Indonesian toast (user
@@ -164,12 +164,12 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
       if (isAbortError(e)) {
         toast({
           title: timedOutRef.current
-            ? `Import dibatalkan — waktu tunggu ${IMPORT_TIMEOUT_MS / 60_000} menit habis`
-            : '⏹ Import dibatalkan',
+            ? `Import dibatalkan: waktu tunggu ${IMPORT_TIMEOUT_MS / 60_000} menit habis`
+            : 'Import dibatalkan',
         });
       } else {
         // P23 D5: 'Unknown error' fallback → Indonesian.
-        toast({ title: '❌ Import gagal', description: e instanceof Error ? e.message : 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Import gagal', description: e instanceof Error ? e.message : 'Error tidak diketahui', variant: 'destructive' });
       }
     } finally {
       // FIX (UIUX-B S7): clear the timeout, drop the controller, unlock the
@@ -205,9 +205,9 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
         <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 space-y-4">
           <Tabs defaultValue="file">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="file" className="text-xs gap-1.5"><FileSpreadsheet className="h-3.5 w-3.5" /> File</TabsTrigger>
-              <TabsTrigger value="folder" className="text-xs gap-1.5"><Folder className="h-3.5 w-3.5" /> Folder</TabsTrigger>
-              <TabsTrigger value="sheets" className="text-xs gap-1.5"><FileSpreadsheet className="h-3.5 w-3.5" /> Sheets</TabsTrigger>
+              <TabsTrigger value="file" className="text-xs gap-1.5"><FileSpreadsheet className="h-4 w-4" /> File</TabsTrigger>
+              <TabsTrigger value="folder" className="text-xs gap-1.5"><Folder className="h-4 w-4" /> Folder</TabsTrigger>
+              <TabsTrigger value="sheets" className="text-xs gap-1.5"><FileSpreadsheet className="h-4 w-4" /> Sheets</TabsTrigger>
             </TabsList>
             <TabsContent value="file" className="space-y-3 mt-3">
               <div className="space-y-2">
@@ -248,21 +248,21 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
           <div className="space-y-2">
             <Label className="text-xs">Mode Rename</Label>
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+              <label className="flex items-center gap-1.5 text-xs cursor-pointer py-2">
                 <input
                   type="radio"
                   checked={driveRenameMode === 'auto'}
                   onChange={() => setDriveRenameMode('auto')}
-                  className="h-3.5 w-3.5"
+                  className="h-4 w-4"
                 />
                 Auto (dari nama file)
               </label>
-              <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+              <label className="flex items-center gap-1.5 text-xs cursor-pointer py-2">
                 <input
                   type="radio"
                   checked={driveRenameMode === 'manual'}
                   onChange={() => setDriveRenameMode('manual')}
-                  className="h-3.5 w-3.5"
+                  className="h-4 w-4"
                 />
                 Manual
               </label>
@@ -281,21 +281,21 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
           <div className="space-y-2">
             <Label className="text-xs">Format Angka</Label>
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+              <label className="flex items-center gap-1.5 text-xs cursor-pointer py-2">
                 <input
                   type="radio"
                   checked={driveNumberLocale === 'us'}
                   onChange={() => setDriveNumberLocale('us')}
-                  className="h-3.5 w-3.5"
+                  className="h-4 w-4"
                 />
                 US (1,234.56)
               </label>
-              <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+              <label className="flex items-center gap-1.5 text-xs cursor-pointer py-2">
                 <input
                   type="radio"
                   checked={driveNumberLocale === 'id'}
                   onChange={() => setDriveNumberLocale('id')}
-                  className="h-3.5 w-3.5"
+                  className="h-4 w-4"
                 />
                 ID (1.234,56)
               </label>
@@ -319,9 +319,9 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
                   className="flex items-start gap-1.5 rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-2 py-1.5 text-[11px] text-amber-800 dark:text-amber-400"
                   title={failedDownloads.map((f) => `${f.fileName}: ${f.error ?? 'unknown'}`).join('; ') || undefined}
                 >
-                  <span className="shrink-0" aria-hidden="true">⚠️</span>
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden />
                   <span className="min-w-0">
-                    {downloadSummary.failed} file gagal diunduh — cek permission share folder
+                    {downloadSummary.failed} file gagal diunduh, cek permission share folder
                     {failedDownloads.length > 0 && (
                       <span className="block truncate">{failedDownloads.map((f) => f.fileName).join(', ')}</span>
                     )}
@@ -330,11 +330,11 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
               )}
               <div className="flex items-center gap-2 text-sm font-medium">
                 {driveResult.every(r => r.status === 'INGESTED') ? (
-                  <><CheckCircle2 className="h-4 w-4 text-emerald-600" /> Semua file berhasil diimpor</>
+                  <><CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" /> Semua file berhasil diimpor</>
                 ) : driveResult.some(r => r.status === 'ERROR') ? (
                   <><XCircle className="h-4 w-4 text-red-600" /> Beberapa file gagal</>
                 ) : (
-                  <><CheckCircle2 className="h-4 w-4 text-amber-500" /> Import selesai dengan warning</>
+                  <><CheckCircle2 className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Import selesai dengan warning</>
                 )}
               </div>
               <div className="space-y-1 max-h-48 overflow-y-auto overscroll-contain">
@@ -347,7 +347,7 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
                     <div className="flex flex-col gap-0.5 min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
                         {r.status === 'INGESTED' ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                         ) : r.status === 'SKIPPED' ? (
                           <span className="text-muted-foreground text-xs shrink-0">≡</span>
                         ) : (
@@ -356,14 +356,14 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
                         <span className="truncate font-medium">{r.fileName}</span>
                       </div>
                       {r.status === 'ERROR' && r.error && (
-                        <p className="text-[10px] text-red-600 dark:text-red-400 truncate" title={r.error}>
+                        <p className="text-[11px] text-red-600 dark:text-red-400 truncate" title={r.error}>
                           {r.error}
                         </p>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      {r.rowCount > 0 && <Badge variant="secondary" className="text-[10px]">{r.rowCount.toLocaleString()} rows</Badge>}
-                      {r.dqStatus && <Badge variant={r.dqStatus === 'ERROR' ? 'destructive' : 'secondary'} className="text-[10px]">{r.dqStatus}</Badge>}
+                      {r.rowCount > 0 && <Badge variant="secondary" className="text-[11px]">{r.rowCount.toLocaleString()} rows</Badge>}
+                      {r.dqStatus && <Badge variant={r.dqStatus === 'ERROR' ? 'destructive' : 'secondary'} className="text-[11px]">{r.dqStatus}</Badge>}
                     </div>
                   </div>
                 ))}
@@ -385,7 +385,7 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
               className="gap-1.5 text-destructive hover:text-destructive"
               onClick={() => abortRef.current?.abort()}
             >
-              <XCircle className="h-3.5 w-3.5" /> Batalkan Import
+              <XCircle className="h-4 w-4" /> Batalkan Import
             </Button>
           ) : (
             <Button variant="outline" size="sm" onClick={handleCloseDialog}>
@@ -401,7 +401,7 @@ export function DriveImportDialog({ open, onOpenChange, onImported }: DriveImpor
             {driveImporting ? (
               <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Importing...</>
             ) : (
-              <><CloudDownload className="h-3.5 w-3.5" /> Import</>
+              <><CloudDownload className="h-4 w-4" /> Import</>
             )}
           </Button>
         </div>

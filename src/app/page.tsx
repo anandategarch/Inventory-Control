@@ -89,7 +89,7 @@ import {
 
 // ItemDeepDive — lazy-loaded (heavy). Custom spinner fallback.
 const ItemDeepDive = dynamic(() => import('@/components/dashboard/ItemDeepDive').then(m => m.ItemDeepDive), { ssr: false, loading: () => (
-  <div className="flex items-center justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-amber-500" /></div>
+  <div className="flex items-center justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" /></div>
 ) });
 
 // PERF-FASE5: Tab skeleton fallback for Suspense boundaries.
@@ -303,7 +303,7 @@ export default function DashboardPage() {
                 header (59px of the #l6-deep target hidden under docked
                 chrome) and over-covered the 141px desktop one. */}
             <section id="l6-deep" aria-labelledby="l6-header" className="scroll-mt-12">
-              <LayerHeader number="05" title="DEEP ANALYSIS" id="l6-header" description="Butuh menggali lebih dalam? Eksplorasi penuh per area, resto, item, peer, pareto, historis, dan waste." />
+              <LayerHeader number="05" title="DEEP ANALYSIS" id="l6-header" description="Eksplorasi penuh per area, resto, item, peer, pareto, historis, dan waste." />
               <div className="-mx-6 px-6 border-t-2 border-border bg-muted/25 mt-4 pt-2 pb-4">
                 {/* PERF-FE (PAKET A): forceMount + data-[state=inactive]:hidden
                     = keep-alive tabs. Previously Radix unmounted every tab on

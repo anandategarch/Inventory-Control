@@ -317,52 +317,45 @@ export function formatDisparity(flip: FlipAnalysis): string {
 /**
  * Get badge config for a flip category.
  *
- * Returns the emoji + short label + Tailwind className for a badge.
- * `first` returns muted "—" styling (caller usually renders "—" text
+ * Returns the short label + Tailwind className for a badge.
+ * `first` returns muted "–" styling (caller usually renders "–" text
  * directly instead of a badge).
  */
-export function flipBadge(category: FlipAnalysis['category']): { emoji: string; label: string; className: string } {
+export function flipBadge(category: FlipAnalysis['category']): { label: string; className: string } {
   switch (category) {
     case 'sempurna':
       return {
-        emoji: '🟢',
         label: 'Sempurna',
         className: 'text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30',
       };
     case 'dominan':
       return {
-        emoji: '🟡',
         label: 'Dominan',
         className: 'text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30',
       };
     case 'parsial':
       return {
-        emoji: '🔴',
         label: 'Parsial',
         className: 'text-red-700 dark:text-red-400 border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/30',
       };
     case 'konsisten-naik':
       return {
-        emoji: '⬆',
         label: 'Konsisten',
         className: 'text-muted-foreground border-border bg-muted/40',
       };
     case 'konsisten-turun':
       return {
-        emoji: '⬇',
         label: 'Konsisten',
         className: 'text-muted-foreground border-border bg-muted/40',
       };
     case 'stagnan':
       return {
-        emoji: '⚪',
         label: 'Stagnan',
         className: 'text-muted-foreground border-border bg-muted/40',
       };
     case 'first':
     default:
       return {
-        emoji: '—',
         label: '',
         className: 'text-muted-foreground/50 border-transparent',
       };

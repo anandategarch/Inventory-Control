@@ -33,7 +33,7 @@ export function ConcentrationStrip({
   // FIX (BUG-2-a #6): with fewer than 5 drivers the CR5 the level is computed
   // from is the LAST driver's cumPct (≈100% whenever the whole dimension
   // fits inside the 80% cut), so the chip would read TINGGI trivially and
-  // carry no signal. Show "—" instead; the CR3/CR5 numbers above still tell
+  // carry no signal. Show "–" instead; the CR3/CR5 numbers above still tell
   // the actual concentration story.
   const levelKnown = data.drivers.length >= 5;
 
@@ -52,7 +52,7 @@ export function ConcentrationStrip({
         Konsentrasi masalah
         <span className="font-normal text-muted-foreground">· {DIM_LABELS[dimension]}</span>
         <InfoTooltip
-          content={`Seberapa besar masalah terpusat di sedikit entitas — Top ${stats.cr3Count} ${dimLabel} menyumbang ${cr3Text} dari total deviasi. Klasifikasi dari Top 5: TINGGI bila ≥ 70% · SEDANG ≥ 50% · RENDAH di bawahnya.`}
+          content={`Seberapa besar masalah terpusat di sedikit entitas: Top ${stats.cr3Count} ${dimLabel} menyumbang ${cr3Text} dari total deviasi. Klasifikasi dari Top 5: TINGGI bila ≥ 70% · SEDANG ≥ 50% · RENDAH di bawahnya.`}
         />
       </span>
       <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs tabular-nums text-muted-foreground">
@@ -71,17 +71,17 @@ export function ConcentrationStrip({
       {levelKnown ? (
         <Badge
           variant="outline"
-          className={`ml-auto text-[10px] font-semibold ${CONCENTRATION_LEVEL_STYLE[stats.level]}`}
+          className={`ml-auto text-[11px] font-semibold ${CONCENTRATION_LEVEL_STYLE[stats.level]}`}
         >
           {stats.level}
         </Badge>
       ) : (
         <Badge
           variant="outline"
-          title="Level konsentrasi belum bisa ditentukan — dimensi ini memiliki kurang dari 5 entitas"
-          className="ml-auto text-[10px] font-semibold text-muted-foreground bg-muted/40"
+          title="Level konsentrasi belum bisa ditentukan: dimensi ini memiliki kurang dari 5 entitas"
+          className="ml-auto text-[11px] font-semibold text-muted-foreground bg-muted/40"
         >
-          —
+          –
         </Badge>
       )}
     </div>

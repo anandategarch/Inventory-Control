@@ -107,7 +107,7 @@ export function drawTrendSection(env: SectionEnv): void {
     // BUG-HUNT: reserve subhead (≈14.5) + chart (140) — the old 150 let
     // the chart's bottom edge spill ~4.5pt into the bottom margin.
     rpt.ensure(160);
-    rpt.subhead(`Komposisi Deviasi per Minggu — ${titleCase(data.period.monthLabel)} (Rp)`, { size: 8.5, gapAfter: 2 });
+    rpt.subhead(`Komposisi Deviasi per Minggu: ${titleCase(data.period.monthLabel)} (Rp)`, { size: 8.5, gapAfter: 2 });
     stackedBarChartV(doc, {
       x: rpt.leftX, y: rpt.y, w: rpt.contentW, h: 140,
       labels: wc.map((r) => `W${r.weekNo}`),
@@ -144,7 +144,7 @@ export function drawTrendSection(env: SectionEnv): void {
     const cum = wc.map((r) => { acc += r.nominalDeviasi; return acc; });
     const cumLabels = wc.map((_r, j) => 'W' + wc.slice(0, j + 1).map((r) => r.weekNo).join('+'));
     rpt.ensure(160);
-    rpt.subhead('Akumulasi Mingguan — Total Deviasi (Rp)', { size: 8.5, gapAfter: 2 });
+    rpt.subhead('Akumulasi Mingguan: Total Deviasi (Rp)', { size: 8.5, gapAfter: 2 });
     barChartV(doc, {
       x: rpt.leftX, y: rpt.y, w: rpt.contentW, h: 140,
       labels: cumLabels,

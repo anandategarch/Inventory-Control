@@ -50,7 +50,7 @@ export function LayerHeader({ number, title, id, description }: LayerHeaderProps
         <span className="h-px flex-1 bg-border" aria-hidden="true" />
       </h2>
       {description && (
-        <p className="mt-1 text-[11px] leading-snug text-muted-foreground/70">
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
           {description}
         </p>
       )}

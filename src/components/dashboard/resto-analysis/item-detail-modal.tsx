@@ -67,7 +67,7 @@ export function ItemDetailModal({ outletCode, itemName, month, week, onClose }: 
           <DialogTitle className="flex items-center gap-2 text-base">
             <AlertTriangle className="h-5 w-5" />
             {itemName}
-            {data?.outlet && <span className="text-muted-foreground text-sm">— {data.outlet.name} ({data.outlet.code})</span>}
+            {data?.outlet && <span className="text-muted-foreground text-sm">· {data.outlet.name} ({data.outlet.code})</span>}
             {data?.priority && (
               <Badge variant="outline" className={`text-xs ${priorityColor(data.priority)} border-current`}>
                 {data.priority}
@@ -105,7 +105,7 @@ export function ItemDetailModal({ outletCode, itemName, month, week, onClose }: 
               <SummaryCard label="Dev/BOM" value={fmtPct(data.current?.devBom)} sub={data.historical?.zScore != null ? `zScore: ${fmtDecimal(data.historical.zScore, 2)}` : ''} color={data.current?.devBom != null && Math.abs(data.current.devBom) > 0.10 ? 'text-red-600 dark:text-red-400' : ''} />
               <SummaryCard label="Nominal" value={fmtIDR(data.current?.nominalLossSurplus)} color={directionColor(data.current?.direction || '')} />
               <SummaryCard label="Residual%" value={fmtPct(data.current?.residualRatio)} sub={data.current?.residualRatio != null && data.current.residualRatio > 0.5 ? 'TINGGI' : ''} color={data.current?.residualRatio != null && data.current.residualRatio > 0.5 ? 'text-red-600 dark:text-red-400' : ''} />
-              <SummaryCard label="Trend" value={data.historical?.trend || '—'} color={data.historical?.trend === 'DETERIORATING' ? 'text-red-600 dark:text-red-400' : data.historical?.trend === 'IMPROVING' ? 'text-emerald-600 dark:text-emerald-400' : ''} />
+              <SummaryCard label="Trend" value={data.historical?.trend || '–'} color={data.historical?.trend === 'DETERIORATING' ? 'text-red-600 dark:text-red-400' : data.historical?.trend === 'IMPROVING' ? 'text-emerald-700 dark:text-emerald-400' : ''} />
             </div>
 
             {/* Benchmark */}
@@ -116,8 +116,8 @@ export function ItemDetailModal({ outletCode, itemName, month, week, onClose }: 
                 <Row label="Area Avg Dev/BOM" value={fmtPct(data.benchmark?.areaAvgDevBom)} />
                 <Row label="Semua Resto Avg" value={fmtPct(data.benchmark?.allRestoAvgDevBom)} />
                 <Row label="Best Outlet" value={fmtPct(data.benchmark?.bestDevBom)} />
-                <Row label="Area Multiplier" value={data.benchmark?.areaMultiplier != null ? `${fmtDecimal(data.benchmark.areaMultiplier, 2)}×` : '—'} />
-                <Row label="Semua Resto Multiplier" value={data.benchmark?.allRestoMultiplier != null ? `${fmtDecimal(data.benchmark.allRestoMultiplier, 2)}×` : '—'} />
+                <Row label="Area Multiplier" value={data.benchmark?.areaMultiplier != null ? `${fmtDecimal(data.benchmark.areaMultiplier, 2)}×` : '–'} />
+                <Row label="Semua Resto Multiplier" value={data.benchmark?.allRestoMultiplier != null ? `${fmtDecimal(data.benchmark.allRestoMultiplier, 2)}×` : '–'} />
                 <Row label="Area Outlets" value={String(data.benchmark?.areaOutletCount ?? 0)} />
                 <Row label="Total Resto" value={String(data.benchmark?.allRestoOutletCount ?? 0)} />
               </CardContent>
@@ -166,9 +166,9 @@ export function ItemDetailModal({ outletCode, itemName, month, week, onClose }: 
                           <TableCell className={`text-xs py-1.5 text-right font-mono ${numberColorNeg(t.devBom)}`}>{fmtPct(t.devBom)}</TableCell>
                           <TableCell className="text-xs py-1.5 text-right font-mono">{fmtIDR(t.nominalLossSurplus)}</TableCell>
                           <TableCell className={`text-xs py-1.5 text-center ${directionColor(t.direction)}`}>{t.direction === 'LOSS' ? 'L' : t.direction === 'SURPLUS' ? 'S' : '-'}</TableCell>
-                          <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground">{t.qtyWaste > 0 ? fmtNum(t.qtyWaste) : '—'}</TableCell>
-                          <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground">{t.qtySusut > 0 ? fmtNum(t.qtySusut) : '—'}</TableCell>
-                          <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground">{t.qtyTrial > 0 ? fmtNum(t.qtyTrial) : '—'}</TableCell>
+                          <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground">{t.qtyWaste > 0 ? fmtNum(t.qtyWaste) : '–'}</TableCell>
+                          <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground">{t.qtySusut > 0 ? fmtNum(t.qtySusut) : '–'}</TableCell>
+                          <TableCell className="text-xs py-1.5 text-right font-mono text-muted-foreground">{t.qtyTrial > 0 ? fmtNum(t.qtyTrial) : '–'}</TableCell>
                           <TableCell className="text-xs py-1.5 text-right font-mono">{fmtPct(t.residualRatio)}</TableCell>
                         </TableRow>
                       ))}
@@ -176,7 +176,7 @@ export function ItemDetailModal({ outletCode, itemName, month, week, onClose }: 
                   </Table>
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Historical mean: {fmtPct(data.historical?.mean)} · StdDev: {fmtPct(data.historical?.stdDev)} · zScore: {data.historical?.zScore != null ? fmtDecimal(data.historical.zScore, 2) : '—'} · Sample: {data.historical?.sampleSize || 0} periods
+                  Historical mean: {fmtPct(data.historical?.mean)} · StdDev: {fmtPct(data.historical?.stdDev)} · zScore: {data.historical?.zScore != null ? fmtDecimal(data.historical.zScore, 2) : '–'} · Sample: {data.historical?.sampleSize || 0} periods
                 </p>
               </CardContent>
             </Card>
@@ -198,7 +198,7 @@ export function ItemDetailModal({ outletCode, itemName, month, week, onClose }: 
                   <li>Cek stock opname timing</li>
                 </ol>
                 <p className="text-xs text-muted-foreground mt-2 italic">
-                  ⚠ "Possible Investigation" bukan "Root Cause" — sistem belum melakukan observasi fisik.
+                  ⚠ &quot;Possible Investigation&quot; bukan &quot;Root Cause&quot;, sistem belum melakukan observasi fisik.
                 </p>
               </CardContent>
             </Card>

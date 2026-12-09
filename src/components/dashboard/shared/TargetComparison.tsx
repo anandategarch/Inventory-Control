@@ -96,7 +96,7 @@ function isGoodChange(delta: number, downIsGood: boolean): 'good' | 'bad' | 'neu
 function colorClass(assessment: 'good' | 'bad' | 'neutral'): string {
   switch (assessment) {
     case 'good':
-      return 'text-emerald-600 dark:text-emerald-400';
+      return 'text-emerald-700 dark:text-emerald-400';
     case 'bad':
       return 'text-red-600 dark:text-red-400';
     case 'neutral':
@@ -121,7 +121,7 @@ export const TargetComparison = memo(function TargetComparison({
     return (
       <div className={size === 'sm' ? 'inline-flex items-center gap-1 text-xs' : 'rounded-lg border bg-muted/20 p-2.5'}>
         {label && <span className="text-[11px] text-muted-foreground">{label}: </span>}
-        <span className="text-muted-foreground">—</span>
+        <span className="text-muted-foreground">–</span>
       </div>
     );
   }
@@ -178,7 +178,7 @@ export const TargetComparison = memo(function TargetComparison({
           </span>
         )}
         {showBaseline && displayType !== 'compared_value' && (
-          <span className="text-muted-foreground text-[10px]">vs {baselineDisplay}</span>
+          <span className="text-muted-foreground text-[11px]">vs {baselineDisplay}</span>
         )}
       </span>
     );
@@ -202,10 +202,10 @@ export const TargetComparison = memo(function TargetComparison({
         )}
       </div>
       {sublabel && (
-        <p className="text-[10px] text-muted-foreground mt-0.5">{sublabel}</p>
+        <p className="text-[11px] text-muted-foreground mt-0.5">{sublabel}</p>
       )}
       {showBaseline && displayType !== 'compared_value' && !sublabel && (
-        <p className="text-[10px] text-muted-foreground mt-0.5">
+        <p className="text-[11px] text-muted-foreground mt-0.5">
           vs baseline {baselineDisplay}
         </p>
       )}
@@ -286,10 +286,10 @@ export function classifyDelta(
  * change" from "big change" at a glance.
  */
 export function deltaTypeColor(deltaType: DeltaType, downIsGood: boolean): string {
-  const goodColors = 'text-emerald-600 dark:text-emerald-400';
+  const goodColors = 'text-emerald-700 dark:text-emerald-400';
   const badColors = 'text-red-600 dark:text-red-400';
-  const moderateGoodColors = 'text-emerald-500 dark:text-emerald-500';
-  const moderateBadColors = 'text-amber-600 dark:text-amber-400';
+  const moderateGoodColors = 'text-emerald-700 dark:text-emerald-400';
+  const moderateBadColors = 'text-amber-700 dark:text-amber-400';
   const neutralColors = 'text-muted-foreground';
 
   const isGood = (dt: DeltaType) => dt === 'increase' || dt === 'moderateIncrease';

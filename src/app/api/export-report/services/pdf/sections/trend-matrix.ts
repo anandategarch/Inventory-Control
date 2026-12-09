@@ -85,7 +85,7 @@ export function drawTrendMatrixSection(env: SectionEnv): void {
   // BUG-HUNT: the % is anchored to the CURRENT month — the old code used
   // the item's LAST APPEARING month, so an item missing from the current
   // period showed an old-period % that read as this period's trend. Such
-  // items now show '—' (their current-month cell is '—' too).
+  // items now show '–' (their current-month cell is '–' too).
   // REFINE-4: the Trend % stays on the ABSOLUTE magnitude ((|cur| − |prev|)
   // / |prev|) so the ▲/▼ marker and red/green color remain accurate when a
   // signed cell crosses zero (a +5.000 → −7.500 swing IS a magnitude GROWTH

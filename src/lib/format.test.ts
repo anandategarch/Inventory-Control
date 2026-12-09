@@ -36,12 +36,12 @@ describe('toNum', () => {
 });
 
 describe('fmtIDR', () => {
-  it('returns "—" for null/undefined/NaN/Infinity', () => {
-    expect(fmtIDR(null)).toBe('—');
-    expect(fmtIDR(undefined)).toBe('—');
-    expect(fmtIDR(NaN)).toBe('—');
-    expect(fmtIDR(Infinity)).toBe('—');
-    expect(fmtIDR(-Infinity)).toBe('—');
+  it('returns "–" for null/undefined/NaN/Infinity', () => {
+    expect(fmtIDR(null)).toBe('–');
+    expect(fmtIDR(undefined)).toBe('–');
+    expect(fmtIDR(NaN)).toBe('–');
+    expect(fmtIDR(Infinity)).toBe('–');
+    expect(fmtIDR(-Infinity)).toBe('–');
   });
 
   it('formats with Indonesian abbreviations (compact)', () => {
@@ -72,10 +72,10 @@ describe('fmtIDR', () => {
 });
 
 describe('fmtNum', () => {
-  it('returns "—" for null/undefined/NaN', () => {
-    expect(fmtNum(null)).toBe('—');
-    expect(fmtNum(undefined)).toBe('—');
-    expect(fmtNum(NaN)).toBe('—');
+  it('returns "–" for null/undefined/NaN', () => {
+    expect(fmtNum(null)).toBe('–');
+    expect(fmtNum(undefined)).toBe('–');
+    expect(fmtNum(NaN)).toBe('–');
   });
 
   it('formats with compact abbreviations', () => {
@@ -91,10 +91,10 @@ describe('fmtNum', () => {
 });
 
 describe('fmtPct', () => {
-  it('returns "—" for null/undefined/NaN', () => {
-    expect(fmtPct(null)).toBe('—');
-    expect(fmtPct(undefined)).toBe('—');
-    expect(fmtPct(NaN)).toBe('—');
+  it('returns "–" for null/undefined/NaN', () => {
+    expect(fmtPct(null)).toBe('–');
+    expect(fmtPct(undefined)).toBe('–');
+    expect(fmtPct(NaN)).toBe('–');
   });
 
   it('formats decimal as percentage', () => {
@@ -105,9 +105,9 @@ describe('fmtPct', () => {
 });
 
 describe('fmtPctAbs', () => {
-  it('returns "—" for null/undefined', () => {
-    expect(fmtPctAbs(null)).toBe('—');
-    expect(fmtPctAbs(undefined)).toBe('—');
+  it('returns "–" for null/undefined', () => {
+    expect(fmtPctAbs(null)).toBe('–');
+    expect(fmtPctAbs(undefined)).toBe('–');
   });
 
   it('takes absolute value before formatting', () => {
@@ -122,7 +122,7 @@ describe('directionColor', () => {
   });
 
   it('returns emerald for SURPLUS', () => {
-    expect(directionColor('SURPLUS')).toBe('text-emerald-600 dark:text-emerald-400');
+    expect(directionColor('SURPLUS')).toBe('text-emerald-700 dark:text-emerald-400');
   });
 
   it('returns muted for null/undefined/NEUTRAL', () => {
@@ -143,7 +143,7 @@ describe('numberColor', () => {
   });
 
   it('returns emerald for positive', () => {
-    expect(numberColor(5)).toBe('text-emerald-600 dark:text-emerald-400');
+    expect(numberColor(5)).toBe('text-emerald-700 dark:text-emerald-400');
   });
 
   it('returns muted for zero', () => {

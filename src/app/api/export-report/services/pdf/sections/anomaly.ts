@@ -174,7 +174,7 @@ export function drawAnomalySection(env: SectionEnv): void {
     const regional = ic.filter((r) => r.consistency === 'WIDESPREAD').length;
     const lokal = ic.filter((r) => r.consistency === 'ISOLATED').length;
     const top = ic.slice(0, 15);
-    rpt.para(`${massal} massal · ${regional} regional · ${lokal} lokal — Top ${top.length} dari ${ic.length} item berdasarkan |Nominal Deviasi|.`, { size: 7.5, color: C.faint });
+    rpt.para(`${massal} massal · ${regional} regional · ${lokal} lokal: Top ${top.length} dari ${ic.length} item berdasarkan |Nominal Deviasi|.`, { size: 7.5, color: C.faint });
     rpt.table({
       cols: [
         { header: '#', align: 'center' },

@@ -164,7 +164,7 @@ export function useUploadPipeline({ onOpenChange }: { onOpenChange: (open: boole
     if (detectData?.fileName) {
       setManualFileName(detectData.fileName);
     }
-    setStatusLog(prev => [...prev, '✏️ Mode rename manual aktif. Perbaiki nama lalu upload ulang.']);
+    setStatusLog(prev => [...prev, 'Mode rename manual aktif. Perbaiki nama lalu upload ulang.']);
   };
 
   // "Ganti file" from the drop zone: drop the selected file + its

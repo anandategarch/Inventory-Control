@@ -88,7 +88,7 @@ export function CompactRowView({
                   before the field was added). */}
               {r.history && r.history.periodCount > 0 && r.history.classification !== 'STABIL' && (
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-medium leading-4 ${
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-px text-[11px] font-medium leading-4 ${
                     r.history.classification === 'REKUREN'
                       ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400'
                       : 'border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400'
@@ -104,7 +104,7 @@ export function CompactRowView({
                   signals.trendDeteriorating field (no API change). */}
               {r.trendDeteriorating && (
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-300 px-1.5 py-px text-[10px] font-medium leading-4 text-red-600 dark:border-red-800 dark:text-red-400"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-300 px-1.5 py-px text-[11px] font-medium leading-4 text-red-600 dark:border-red-800 dark:text-red-400"
                   title="Nominal deviasi naik >20% dibanding periode sebelumnya atau rata-rata historis (same-week)"
                 >
                   ↗ Memburuk
@@ -113,7 +113,7 @@ export function CompactRowView({
               {/* CHANGE-1 chips (Perubahan lens only). */}
               {r.status === 'ANOMALI' && (
                 <span
-                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-red-300 bg-red-50 px-1.5 py-px text-[10px] font-medium leading-4 text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400"
+                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-red-300 bg-red-50 px-1.5 py-px text-[11px] font-medium leading-4 text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400"
                   title="Bergerak jauh di atas kebiasaannya sendiri (rasio di atas ambang anomali)"
                 >
                   ANOMALI
@@ -121,15 +121,15 @@ export function CompactRowView({
               )}
               {r.status === 'BARU_BERGERAK' && (
                 <span
-                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[10px] font-medium leading-4 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400"
-                  title="Riwayat geraknya datar — periode ini mulai bergerak"
+                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[11px] font-medium leading-4 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400"
+                  title="Riwayat geraknya datar, periode ini mulai bergerak"
                 >
                   BARU GERAK
                 </span>
               )}
               {r.isFlip && (
                 <span
-                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-zinc-300 bg-zinc-100 px-1.5 py-px text-[10px] font-medium leading-4 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-zinc-300 bg-zinc-100 px-1.5 py-px text-[11px] font-medium leading-4 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
                   title="Arah deviasi berbalik (LOSS ↔ SURPLUS) dari periode lalu"
                 >
                   ↺
@@ -137,10 +137,12 @@ export function CompactRowView({
               )}
             </div>
           </div>
-          {/* Main number + lens-specific sub-caption. */}
-          <div className="shrink-0 text-right">
+          {/* Main number + lens-specific sub-caption. Anti-slop audit-001 #11:
+              financial sub-caption no longer truncates (no ellipsis on money
+              values); it wraps within its own box instead (min-w-0 + wrap). */}
+          <div className="min-w-0 max-w-[60%] text-right">
             <span className={`text-sm font-bold tabular-nums ${r.valueCls}`}>{r.valueLabel}</span>
-            <p className="text-[10px] text-muted-foreground tabular-nums truncate max-w-[150px]" title={r.subLabel}>{r.subLabel}</p>
+            <p className="text-[11px] text-muted-foreground tabular-nums leading-snug break-words" title={r.subLabel}>{r.subLabel}</p>
           </div>
           {/* CHANGE-1: expand affordance (Perubahan lens). */}
           {lens === 'perubahan' && (

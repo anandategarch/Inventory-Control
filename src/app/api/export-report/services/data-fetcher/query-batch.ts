@@ -169,7 +169,7 @@ export async function runSectionQueryBatch(ctx: FetcherContext): Promise<void> {
           'q-top-nominal',
           // REFINE-1: sv forks a fresh cache namespace — the query's row shape
           // gained `devBom` (3.1's new column) and cached pre-deploy rows lack
-          // it, which would render '—' in the new column for up to a TTL
+          // it, which would render '–' in the new column for up to a TTL
           // cycle after deploy.
           { month, week, filters: filterOpts, extra: { limit: topNItems, sv: 2 } },
           () => queryTopItemsByNominal(week, month, filterOpts, topNItems),
@@ -211,7 +211,7 @@ export async function runSectionQueryBatch(ctx: FetcherContext): Promise<void> {
     //   - Limit: kept at 100, NOT topNItems. The prev rows build a LOOKUP
     //     map for the CURRENT period's top-N items — an item ranked #10 now
     //     may rank #11-#100 in the prev period, so a topNItems limit would
-    //     turn real prev quantities into '—' in the "QTY <prev>" column
+    //     turn real prev quantities into '–' in the "QTY <prev>" column
     //     (correctness regression); 100 gives the lookup rank headroom.
     //     extra.limit=100 keeps the cache key distinct from the
     //     current-period q-topcat row (extra.limit=topNItems).

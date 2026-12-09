@@ -10,9 +10,9 @@
 // ============================================================
 export function healthScoreColor(score: number): string {
   if (score < 30) return 'text-red-600 dark:text-red-400';
-  if (score < 50) return 'text-amber-600 dark:text-amber-400';
+  if (score < 50) return 'text-amber-700 dark:text-amber-400';
   if (score < 70) return 'text-yellow-600 dark:text-yellow-400';
-  return 'text-emerald-600 dark:text-emerald-400';
+  return 'text-emerald-700 dark:text-emerald-400';
 }
 
 export function healthScoreBg(score: number): string {
@@ -25,8 +25,8 @@ export function healthScoreBg(score: number): string {
 export function lossToSalesColor(r: number | null | undefined): string {
   if (r == null) return 'text-muted-foreground';
   if (r > 0.10) return 'text-red-600 dark:text-red-400';
-  if (r > 0.05) return 'text-amber-600 dark:text-amber-400';
-  return 'text-emerald-600 dark:text-emerald-400';
+  if (r > 0.05) return 'text-amber-700 dark:text-amber-400';
+  return 'text-emerald-700 dark:text-emerald-400';
 }
 
 // ============================================================

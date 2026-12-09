@@ -337,7 +337,7 @@ export async function GET(req: NextRequest) {
       { header: 'Nilai', width: 64 },
     ];
     const titleCell = info.getCell('A1');
-    titleCell.value = 'DATABASE EXPORT — INVENTORY CONTROL';
+    titleCell.value = 'DATABASE EXPORT · INVENTORY CONTROL';
     titleCell.font = { bold: true, size: 13 };
     info.mergeCells(1, 1, 1, 2);
 
@@ -355,7 +355,7 @@ export async function GET(req: NextRequest) {
     ];
 
     const infoRows: [string, string][] = [
-      ['Periode', targetFile ? targetFile.fileName : `${monthLabel}${normalizedWeek ? ` — ${normalizedWeek}` : ' — SEMUA WEEK'}`],
+      ['Periode', targetFile ? targetFile.fileName : `${monthLabel}${normalizedWeek ? ` · ${normalizedWeek}` : ' · SEMUA WEEK'}`],
       [
         'Rentang tanggal',
         // FIX (BUG-INFO-LABEL-10, LOW): file satu-week (mis. "X [WEEK 2]")
@@ -364,7 +364,7 @@ export async function GET(req: NextRequest) {
         normalizedWeek && targetWeeks[0]
           ? `Tanggal ${targetWeeks[0].periodStart}–${targetWeeks[targetWeeks.length - 1].periodEnd} (kumulatif)`
           : targetFile && monthWeeks.length === 1
-            ? `${monthWeeks[0].weekLabel} — Tanggal ${monthWeeks[0].periodStart}–${monthWeeks[0].periodEnd}`
+            ? `${monthWeeks[0].weekLabel} · Tanggal ${monthWeeks[0].periodStart}–${monthWeeks[0].periodEnd}`
             : 'Seluruh bulan (semua week)',
       ],
       ['Jumlah record', recordCount.toLocaleString('id-ID')],

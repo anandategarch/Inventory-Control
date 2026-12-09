@@ -56,7 +56,7 @@ interface PeerTrackRecordResponse {
 function rankTone(rank: number, bandSize: number): string {
   if (bandSize <= 1) return 'text-muted-foreground';
   if (rank === 1) return 'text-red-600 dark:text-red-400 font-semibold';
-  if (rank === bandSize) return 'text-emerald-600 dark:text-emerald-400 font-semibold';
+  if (rank === bandSize) return 'text-emerald-700 dark:text-emerald-400 font-semibold';
   return 'text-foreground';
 }
 
@@ -109,7 +109,7 @@ export const PeerTrackRecordCard = memo(function PeerTrackRecordCard({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <Medal className="h-3.5 w-3.5" />
           </span>
-          Track-Record Rank Peer — Band Sales Setara (±10%)
+          Track-Record Rank Peer: Band Sales Setara (±10%)
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           Posisi <span className="font-medium text-foreground">{outletCode}</span> di antara resto dengan sales ±10% dari sales-nya pada bulan itu
@@ -121,7 +121,7 @@ export const PeerTrackRecordCard = memo(function PeerTrackRecordCard({
           <div className="flex items-center gap-2 pt-2 flex-wrap ml-9">
             <Badge variant="secondary" className="text-xs tabular-nums font-medium">{summary.monthsTracked} bulan ber-band</Badge>
             {summary.avgRankNetDev != null && (
-              <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5 tabular-nums">
+              <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5 tabular-nums">
                 {/* FIX (BUGHUNT-R2 / VH-7): comma decimal — was
                     avgRankNetDev.toFixed(1) → "3.5". */}
                 Rata-rata Rank Net #{fmtDecimal(summary.avgRankNetDev, 1)}
@@ -130,7 +130,7 @@ export const PeerTrackRecordCard = memo(function PeerTrackRecordCard({
             {summary.monthsWorstNetDev > 0 && (
               <Badge
                 variant="outline"
-                className="text-[10px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5"
+                className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5"
               >
                 {summary.monthsWorstNetDev}× terburuk net dev di band
               </Badge>
@@ -138,13 +138,13 @@ export const PeerTrackRecordCard = memo(function PeerTrackRecordCard({
             {summary.monthsWorstLoss > 0 && (
               <Badge
                 variant="outline"
-                className="text-[10px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5"
+                className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5"
               >
                 {summary.monthsWorstLoss}× loss terbesar di band
               </Badge>
             )}
             {summary.lastMonthLabel && summary.lastRankNetDev != null && summary.lastBandSize != null && (
-              <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5 tabular-nums">
+              <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5 tabular-nums">
                 {summary.lastMonthLabel}: net #{summary.lastRankNetDev}/{summary.lastBandSize}
               </Badge>
             )}
@@ -195,7 +195,7 @@ export const PeerTrackRecordCard = memo(function PeerTrackRecordCard({
                       </TableCell>
                       <TableCell className="text-right text-xs tabular-nums text-red-600 dark:text-red-400">{fmtIDR(r.totalLoss)}</TableCell>
                       <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(r.medianLoss)}</TableCell>
-                      <TableCell className={`text-right text-xs tabular-nums ${gap > 0 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      <TableCell className={`text-right text-xs tabular-nums ${gap > 0 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400'}`}>
                         {gap >= 0 ? '+' : ''}{fmtIDR(gap)}
                       </TableCell>
                     </TableRow>
@@ -205,7 +205,7 @@ export const PeerTrackRecordCard = memo(function PeerTrackRecordCard({
             </Table>
           </div>
         )}
-        <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+        <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
           Median Loss Band = median total loss resto-resto sebanding bulan itu (ukuran dampak yang wajar untuk dibandingkan). Gap positif (merah) =
           loss outlet di atas median band.
         </p>

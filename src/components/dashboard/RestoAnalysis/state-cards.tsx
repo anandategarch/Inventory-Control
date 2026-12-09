@@ -22,9 +22,8 @@ export function NoOutletCard({ children }: { children: ReactNode }) {
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardContent className="py-16 text-center">
         <div className="flex flex-col items-center">
-          <div className="relative mb-4">
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-200/30 to-red-200/30 dark:from-amber-900/20 dark:to-red-900/20 blur-xl" aria-hidden />
-            <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground/50">
+          <div className="mb-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground/50">
               <Target className="h-7 w-7" />
             </div>
           </div>
@@ -59,7 +58,7 @@ export function LoadingCard() {
   return (
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardContent className="py-16 flex items-center justify-center">
-        <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+        <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
         <span className="ml-2.5 text-sm text-muted-foreground font-medium">Memuat Resto Analysis...</span>
       </CardContent>
     </Card>

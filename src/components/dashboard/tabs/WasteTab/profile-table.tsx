@@ -54,7 +54,7 @@ function persistenceClassBadgeClass(c: WastePersistenceClass): string {
     case 'EPISODIK':
       return 'text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30';
     case 'SEHAT':
-      return 'text-emerald-600 dark:text-emerald-400 border-emerald-300/70 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30';
+      return 'text-emerald-700 dark:text-emerald-400 border-emerald-300/70 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30';
     default:
       return 'text-zinc-600 dark:text-zinc-300 border-zinc-300/70 dark:border-zinc-700 bg-zinc-50/60 dark:bg-zinc-900/30';
   }
@@ -92,12 +92,12 @@ export const WasteProfileTable = memo(function WasteProfileTable({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <Store className="h-3.5 w-3.5" />
           </span>
-          Profil Waste Outlet — Rank Waste/Sales
+          Profil Waste Outlet: Rank Waste/Sales
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
-          Ranking {outlets.length} outlet pada scope filter aktif — rank 1 = rasio waste/sales tertinggi di window.
+          Ranking {outlets.length} outlet pada scope filter aktif: rank 1 = rasio waste/sales tertinggi di window.
           Waste = ΣABS nominalWaste; Residual = bagian loss yang TIDAK dijelaskan waste/susut/trial.
-          Kelas (W2) = persistensi waste terhadap median network per bulan — lihat kartu Kronis vs Episodik.
+          Kelas (W2) = persistensi waste terhadap median network per bulan, lihat kartu Kronis vs Episodik.
           <span className="font-medium text-foreground/70"> Klik baris outlet untuk drill-down data sumber (window same-week).</span>
         </p>
       </CardHeader>
@@ -141,12 +141,12 @@ export const WasteProfileTable = memo(function WasteProfileTable({
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground max-w-[140px] truncate" title={o.area}>{o.area}</TableCell>
                       <TableCell className="text-right text-xs tabular-nums">{fmtIDR(o.sales)}</TableCell>
-                      <TableCell className="text-right text-xs tabular-nums text-amber-600 dark:text-amber-400">{fmtIDR(o.waste)}</TableCell>
+                      <TableCell className="text-right text-xs tabular-nums text-amber-700 dark:text-amber-400">{fmtIDR(o.waste)}</TableCell>
                       <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(o.susut)}</TableCell>
                       <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtIDR(o.trial)}</TableCell>
                       <TableCell className="text-right text-xs tabular-nums text-zinc-600 dark:text-zinc-300">{fmtIDR(o.residual)}</TableCell>
                       <TableCell className="text-right text-xs tabular-nums text-red-600 dark:text-red-400">{fmtIDR(o.totalLoss)}</TableCell>
-                      <TableCell className={`text-right text-xs tabular-nums ${o.wasteToSales > 0.02 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}`}>
+                      <TableCell className={`text-right text-xs tabular-nums ${o.wasteToSales > 0.02 ? 'text-amber-700 dark:text-amber-400 font-semibold' : ''}`}>
                         {fmtPct(o.wasteToSales, false, 2)}
                       </TableCell>
                       {/* W2 (Kronis vs Episodik) — additive field; em-dash when
@@ -156,24 +156,24 @@ export const WasteProfileTable = memo(function WasteProfileTable({
                         {o.persistenceClass ? (
                           <Badge
                             variant="outline"
-                            title={`${o.persistenceClass} (INDIKASI) — ${o.monthsAboveMedian ?? 0}/${o.activeMonths ?? 0} bulan aktif di atas median network bulan tersebut`}
-                            className={`text-[9px] font-semibold h-4 px-1.5 cursor-help ${persistenceClassBadgeClass(o.persistenceClass)}`}
+                            title={`${o.persistenceClass} (INDIKASI): ${o.monthsAboveMedian ?? 0}/${o.activeMonths ?? 0} bulan aktif di atas median network bulan tersebut`}
+                            className={`text-[11px] font-semibold h-4 px-1.5 cursor-help ${persistenceClassBadgeClass(o.persistenceClass)}`}
                           >
                             {o.persistenceClass}
                           </Badge>
                         ) : (
-                          <span className="text-[10px] text-muted-foreground">—</span>
+                          <span className="text-[11px] text-muted-foreground">–</span>
                         )}
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-1 flex-wrap">
                           {o.zeroWasteBigLoss && (
-                            <Badge variant="outline" className="text-[9px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-4 px-1.5">
+                            <Badge variant="outline" className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-4 px-1.5">
                               W0
                             </Badge>
                           )}
                           {o.spikeMonths > 0 && (
-                            <Badge variant="outline" className="text-[9px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-4 px-1.5">
+                            <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-4 px-1.5">
                               2σ×{o.spikeMonths}
                             </Badge>
                           )}
@@ -185,24 +185,24 @@ export const WasteProfileTable = memo(function WasteProfileTable({
                           {(o.susutSpikeMonths ?? 0) > 0 && (
                             <Badge
                               variant="outline"
-                              title={`${o.susutSpikeMonths} bulan lonjakan SUSUT/sales > mean + 2σ vs riwayat window sendiri (${o.susutRatioMonths != null ? `dari ${o.susutRatioMonths} bulan ber-sales, min. 3` : 'bulan sales > 0 saja, min. 3 bulan'}) — twin metric-swap dari detektor spike waste; indikasi masalah penyimpanan/cold-chain, bukan bukti`}
-                              className="text-[9px] font-normal text-sky-700 dark:text-sky-400 border-sky-300/70 dark:border-sky-800/70 bg-sky-50/60 dark:bg-sky-950/30 h-4 px-1.5 cursor-help"
+                              title={`${o.susutSpikeMonths} bulan lonjakan SUSUT/sales > mean + 2σ vs riwayat window sendiri (${o.susutRatioMonths != null ? `dari ${o.susutRatioMonths} bulan ber-sales, min. 3` : 'bulan sales > 0 saja, min. 3 bulan'}), twin metric-swap dari detektor spike waste; indikasi masalah penyimpanan/cold-chain, bukan bukti`}
+                              className="text-[11px] font-normal text-sky-700 dark:text-sky-400 border-sky-300/70 dark:border-sky-800/70 bg-sky-50/60 dark:bg-sky-950/30 h-4 px-1.5 cursor-help"
                             >
                               S2σ×{o.susutSpikeMonths}
                             </Badge>
                           )}
                           {o.underRecording && (
-                            <Badge variant="outline" className="text-[9px] font-normal text-yellow-700 dark:text-yellow-400 border-yellow-300/70 dark:border-yellow-800/70 bg-yellow-50/60 dark:bg-yellow-950/30 h-4 px-1.5">
+                            <Badge variant="outline" className="text-[11px] font-normal text-yellow-700 dark:text-yellow-400 border-yellow-300/70 dark:border-yellow-800/70 bg-yellow-50/60 dark:bg-yellow-950/30 h-4 px-1.5">
                               UR
                             </Badge>
                           )}
                           {o.residualDominant && (
-                            <Badge variant="outline" className="text-[9px] font-normal text-zinc-600 dark:text-zinc-300 border-zinc-300/70 dark:border-zinc-700 h-4 px-1.5">
+                            <Badge variant="outline" className="text-[11px] font-normal text-zinc-600 dark:text-zinc-300 border-zinc-300/70 dark:border-zinc-700 h-4 px-1.5">
                               RD
                             </Badge>
                           )}
                           {!o.zeroWasteBigLoss && o.spikeMonths === 0 && (o.susutSpikeMonths ?? 0) === 0 && !o.underRecording && !o.residualDominant && (
-                            <span className="text-[10px] text-muted-foreground">—</span>
+                            <span className="text-[11px] text-muted-foreground">–</span>
                           )}
                         </div>
                       </TableCell>
@@ -226,12 +226,12 @@ export const WasteProfileTable = memo(function WasteProfileTable({
                 </Button>
               </div>
             )}
-            <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+            <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
               Flag: W0 = waste ≈ 0 dengan loss &gt; ambang P1 · 2σ×n = n bulan lonjakan waste/sales &gt; 2σ vs riwayat window sendiri ·
-              S2σ×n = n bulan lonjakan SUSUT/sales &gt; 2σ vs riwayat window sendiri (metric-swap detektor waste — indikasi penyimpanan/cold-chain) ·
+              S2σ×n = n bulan lonjakan SUSUT/sales &gt; 2σ vs riwayat window sendiri (metric-swap detektor waste: indikasi penyimpanan/cold-chain) ·
               UR = waste/sales &lt; 0,1% (≥ 2 bulan, under-recording) · RD = residual &gt; 80% loss dan waste menjelaskan &lt; 10%.
               Kelas (W2, INDIKASI): KRONIS = ≥ 60% bulan aktif di atas median network per bulan (min. 6 bulan aktif) ·
-              EPISODIK = ada lonjakan 2σ tanpa persistensi kronis · SEHAT = lainnya · TERBATAS = &lt; 6 bulan aktif —
+              EPISODIK = ada lonjakan 2σ tanpa persistensi kronis · SEHAT = lainnya · TERBATAS = &lt; 6 bulan aktif,
               bulan DQ-error/tanpa sales dikecualikan dari perhitungan.
             </p>
           </>

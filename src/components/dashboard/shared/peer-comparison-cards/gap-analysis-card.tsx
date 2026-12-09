@@ -110,7 +110,7 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({
 
                 {/* Show avg separately (TargetComparison only shows current vs baseline). */}
                 {r.avgVal !== undefined && (
-                  <div className="text-[10px] text-muted-foreground mt-1 tabular-nums">
+                  <div className="text-[11px] text-muted-foreground mt-1 tabular-nums">
                     avg: {r.format(r.avgVal)}
                   </div>
                 )}

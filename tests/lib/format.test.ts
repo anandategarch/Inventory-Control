@@ -18,12 +18,12 @@ describe('severityColor', () => {
   });
 
   it('returns amber styles for WARNING', () => {
-    expect(severityColor('WARNING')).toContain('text-amber-600');
+    expect(severityColor('WARNING')).toContain('text-amber-700');
     expect(severityColor('WARNING')).toContain('bg-amber-50');
   });
 
   it('returns emerald styles for NORMAL', () => {
-    expect(severityColor('NORMAL')).toContain('text-emerald-600');
+    expect(severityColor('NORMAL')).toContain('text-emerald-700');
     expect(severityColor('NORMAL')).toContain('bg-emerald-50');
   });
 
@@ -64,10 +64,10 @@ describe('fmtIDR — non-compact mode', () => {
     expect(result).toContain('1');
   });
 
-  it('non-compact mode still returns "—" for null/NaN', () => {
-    expect(fmtIDR(null, false)).toBe('—');
-    expect(fmtIDR(NaN, false)).toBe('—');
-    expect(fmtIDR(Infinity, false)).toBe('—');
+  it('non-compact mode still returns "–" (en dash, audit-001 #3) for null/NaN', () => {
+    expect(fmtIDR(null, false)).toBe('–');
+    expect(fmtIDR(NaN, false)).toBe('–');
+    expect(fmtIDR(Infinity, false)).toBe('–');
   });
 });
 
@@ -81,9 +81,9 @@ describe('fmtNum — non-compact + unit', () => {
     expect(fmtNum(1_500, 'kg', true)).toContain('kg');
   });
 
-  it('returns "—" for invalid in non-compact', () => {
-    expect(fmtNum(null, '', false)).toBe('—');
-    expect(fmtNum(NaN, '', false)).toBe('—');
+  it('returns "–" (en dash, null-placeholder convention audit-001 #3) for invalid in non-compact', () => {
+    expect(fmtNum(null, '', false)).toBe('–');
+    expect(fmtNum(NaN, '', false)).toBe('–');
   });
 });
 

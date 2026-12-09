@@ -150,7 +150,7 @@ export function validateRow(
     issues.push({
       severity: 'WARNING',
       code: 'BOM_POSITIVE',
-      message: `Row ${rowNumber}: QTY BOM positif (${qtyBom}) — konvensi normalnya negatif (konsumsi)`,
+      message: `Row ${rowNumber}: QTY BOM positif (${qtyBom}), konvensi normalnya negatif (konsumsi)`,
       rawValue: String(qtyBom),
       rowNumber, outletCode: resto, itemName: namaBahan,
     });
@@ -186,7 +186,7 @@ export function validateRow(
       issues.push({
         severity: 'WARNING',
         code: 'OVER_EXPLAINED',
-        message: `Row ${rowNumber}: WASTE+SUSUT+TRIAL (${explainedAbs.toFixed(0)}) > |DEVIASI| (${deviasiAbs.toFixed(0)}) — over-explained by ${overPct.toFixed(1)}%. Indikasi salah input atau fraud.`,
+        message: `Row ${rowNumber}: WASTE+SUSUT+TRIAL (${explainedAbs.toFixed(0)}) > |DEVIASI| (${deviasiAbs.toFixed(0)}), over-explained by ${overPct.toFixed(1)}%. Indikasi salah input atau fraud.`,
         rawValue: `explained=${explainedAbs}, deviasi=${deviasiAbs}`,
         rowNumber, outletCode: resto, itemName: namaBahan, weekLabel,
       });
@@ -211,7 +211,7 @@ export function validateRow(
       issues.push({
         severity: 'WARNING',
         code: 'NET_DEVIATION_MISMATCH',
-        message: `Row ${rowNumber}: QTY LOSS/SURPLUS (${qtyLossSurplus}) ≠ Gross - |W+S+T| (${expectedNet.toFixed(1)}). Formula mismatch — periksa perhitungan Excel.`,
+        message: `Row ${rowNumber}: QTY LOSS/SURPLUS (${qtyLossSurplus}) ≠ Gross - |W+S+T| (${expectedNet.toFixed(1)}). Formula mismatch, periksa perhitungan Excel.`,
         rawValue: `excel=${qtyLossSurplus}, expected=${expectedNet.toFixed(1)}`,
         rowNumber, outletCode: resto, itemName: namaBahan, weekLabel,
       });

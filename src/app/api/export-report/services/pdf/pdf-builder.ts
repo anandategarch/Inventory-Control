@@ -105,7 +105,7 @@
 //    - "Section yang belum punya satuan tambahain" — tables 4.1, 4.2, 5,
 //      7.2 and 8 gain the per-item "Satuan" column (SQL: MAX(satuan) on
 //      variance / item-trend-matrix / flip-ranking / peer-comparison-items;
-//      cache sv forked so pre-deploy rows can't render '—').
+//      cache sv forked so pre-deploy rows can't render '–').
 //    - "Data yang terpotong di laporan sama" — root cause of the awkward
 //      subhead wrap ("3.3 QTY Waste Terbesar (SEP 26 / W1)") fixed in
 //      pdf-primitives Rpt.text: pdfkit's LineWrapper measures per-word

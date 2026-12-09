@@ -141,8 +141,8 @@ export function useDashboardActions({
     // and the header spinner alone gave no expectation-setting. useToast's
     // toast() returns { dismiss, update }; we only need dismiss-on-completion.
     const pending = toast({
-      title: '⏳ Menyiapkan laporan...',
-      description: 'Laporan lengkap bisa memakan waktu hingga ±1 menit — jangan tutup halaman.',
+      title: 'Menyiapkan laporan...',
+      description: 'Laporan lengkap bisa memakan waktu hingga ±1 menit, jangan tutup halaman.',
     });
     try {
       const params = new URLSearchParams({ month: monthLabel || '', week: currentWeek || '' });
@@ -192,9 +192,9 @@ export function useDashboardActions({
       // a 200 with an empty body or non-PDF content (proxy error page,
       // JSON error that slipped through) used to be saved as a corrupt
       // "Laporan_*.pdf" with a success toast on top.
-      if (blob.size === 0) throw new Error('File kosong dari server — coba lagi');
+      if (blob.size === 0) throw new Error('File kosong dari server, coba lagi');
       if (!contentType.includes('pdf')) {
-        throw new Error(`Server mengirim file yang bukan PDF [${contentType || 'tanpa content-type'}] — coba lagi`);
+        throw new Error(`Server mengirim file yang bukan PDF [${contentType || 'tanpa content-type'}], coba lagi`);
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -248,20 +248,20 @@ export function useDashboardActions({
       // 'topItems:nominal,topItems:devbom' is ONE section to the user, not
       // two. The compact form collapses full parents to their bare key,
       // but partial parents still arrive expanded.
-      toast({ title: '✅ Export berhasil', description: `${countActiveSections(selectedSections)} section · Laporan PDF telah diunduh` });
+      toast({ title: 'Export berhasil', description: `${countActiveSections(selectedSections)} section · Laporan PDF telah diunduh` });
     } catch (e: unknown) {
       pending.dismiss();
       // FIX (BUG-3-b A3): map AbortError to a friendly Indonesian message
       // (pattern: fetchAnalysis.ts) instead of "The user aborted a request".
       if (e instanceof Error && e.name === 'AbortError') {
         toast({
-          title: '❌ Export gagal',
-          description: 'Server timeout (120 detik). Laporan terlalu berat — coba lagi atau kurangi pilihan section.',
+          title: 'Export gagal',
+          description: 'Server timeout (120 detik). Laporan terlalu berat, coba lagi atau kurangi pilihan section.',
           variant: 'destructive',
         });
       } else {
         // P23 D5: 'Unknown error' fallback → Indonesian.
-        toast({ title: '❌ Export gagal', description: (e instanceof Error ? e.message : 'Error tidak diketahui'), variant: 'destructive' });
+        toast({ title: 'Export gagal', description: (e instanceof Error ? e.message : 'Error tidak diketahui'), variant: 'destructive' });
       }
     } finally {
       setIsExporting(false);
@@ -314,10 +314,10 @@ export function useDashboardActions({
     // TanStack observers, so their keys are marked stale WITHOUT a refetch;
     // only visited tabs (keep-alive mounted) refresh in background.
     toast({
-      title: '🔄 Data diperbarui',
+      title: 'Data diperbarui',
       description: refreshOk
-        ? 'Cache server dibersihkan — data dihitung ulang (butuh beberapa detik).'
-        : `Cache server gagal dibersihkan${refreshStatus ? ` (HTTP ${refreshStatus})` : ''} — menampilkan data yang ada.`,
+        ? 'Cache server dibersihkan, data dihitung ulang (butuh beberapa detik).'
+        : `Cache server gagal dibersihkan${refreshStatus ? ` (HTTP ${refreshStatus})` : ''}, menampilkan data yang ada.`,
     });
   }, [queryClient, toast]);
 

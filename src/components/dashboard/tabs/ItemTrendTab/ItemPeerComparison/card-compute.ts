@@ -87,7 +87,7 @@ export function buildPeerCardData(
         label: 'vs peer avg',
         value: peerAvg.absNominalDeviasi > 0
           ? `${p.absNominalDeviasi > peerAvg.absNominalDeviasi ? '+' : ''}${((p.absNominalDeviasi - peerAvg.absNominalDeviasi) / peerAvg.absNominalDeviasi * 100).toFixed(1).replace('.', ',')}%`
-          : '—',
+          : '–',
       },
     ],
   }));

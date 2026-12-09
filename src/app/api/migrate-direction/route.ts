@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     // Count before
     const total = await db.inventoryRecord.count();
     if (total === 0) {
-      return NextResponse.json({ success: true, message: 'No records in DB — nothing to migrate.', updated: 0 });
+      return NextResponse.json({ success: true, message: 'No records in DB, nothing to migrate.', updated: 0 });
     }
 
     const beforeLoss = await db.inventoryRecord.count({ where: { direction: 'LOSS' } });

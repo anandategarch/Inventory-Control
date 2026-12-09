@@ -5,7 +5,7 @@
 //  change). Pure, side-effect-free helpers shared by the
 //  FlipRanking table and the FlipDrillPanel drill-down:
 //    - riskBadge        → risk level badge (class + label)
-//    - categoryBadge    → flip category badge (emoji + class)
+//    - categoryBadge    → flip category badge (class only)
 //    - drillKey         → drill-down expand/collapse state key
 //    - monthPrefix      → short month extraction from period label
 //  Plus the shared `FlipPair` response type (used by both the
@@ -52,16 +52,16 @@ export function riskBadge(level: 'low' | 'moderate' | 'high'): { className: stri
   }
 }
 
-export function categoryBadge(category: string): { emoji: string; className: string } {
+export function categoryBadge(category: string): { className: string } {
   switch (category) {
     case 'sempurna':
-      return { emoji: '🟢', className: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30' };
+      return { className: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30' };
     case 'dominan':
-      return { emoji: '🟡', className: 'text-amber-600 bg-amber-50 dark:bg-amber-950/30' };
+      return { className: 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30' };
     case 'parsial':
-      return { emoji: '🔴', className: 'text-red-600 bg-red-50 dark:bg-red-950/30' };
+      return { className: 'text-red-600 bg-red-50 dark:bg-red-950/30' };
     default:
-      return { emoji: '⚪', className: 'text-muted-foreground bg-muted/40' };
+      return { className: 'text-muted-foreground bg-muted/40' };
   }
 }
 

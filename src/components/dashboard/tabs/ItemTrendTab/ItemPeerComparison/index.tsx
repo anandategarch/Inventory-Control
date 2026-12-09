@@ -170,16 +170,16 @@ function ItemPeerComparisonImpl({
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2.5 flex-wrap">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <Target className="h-3.5 w-3.5" />
           </span>
           Item Peer Comparison
-          <span className="text-muted-foreground text-xs font-normal">—</span>
+          <span className="text-muted-foreground text-xs font-normal">·</span>
           <span className="text-xs font-medium text-foreground">{itemName}</span>
           <span className="text-muted-foreground text-xs font-normal">·</span>
           <span className="text-xs text-muted-foreground">{month} {week}</span>
           {data.autoSelected && (
-            <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+            <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
               Terpilih otomatis: outlet terburuk
             </Badge>
           )}

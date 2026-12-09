@@ -66,7 +66,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
       <div className="flex flex-col items-center justify-center py-10 text-center px-6">
         <History className="h-8 w-8 text-muted-foreground/40 mb-2" />
         <p className="text-sm text-muted-foreground">Tidak ada anomali historical</p>
-        <p className="text-xs text-muted-foreground/70 mt-1">Semua item dalam batas normal vs rata-rata historis</p>
+        <p className="text-xs text-muted-foreground mt-1">Semua item dalam batas normal vs rata-rata historis</p>
         <div className="mt-4 flex items-start gap-2 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 max-w-md text-left">
           <Info className="h-4 w-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
           <div className="text-[11px] text-blue-700 dark:text-blue-300 space-y-1">
@@ -100,16 +100,16 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
   if (meta.reason === 'NO_HISTORICAL_DATA') {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-        <Database className="h-8 w-8 text-amber-500/60 mb-2" />
+        <Database className="h-8 w-8 text-amber-600/60 dark:text-amber-400/60 mb-2" />
         <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
           Belum ada data historis untuk {weekLabel}
         </p>
         <p className="text-xs text-muted-foreground/80 mt-1 max-w-md">
           Baseline Z-Score membandingkan {weekLabel} di bulan ini dengan {weekLabel} di bulan lain
-          (mis. W4 Juli vs W4 Januari–Juni). Belum ada bulan lain yang memiliki {weekLabel} — upload
+          (mis. W4 Juli vs W4 Januari–Juni). Belum ada bulan lain yang memiliki {weekLabel}, upload
           data bulan sebelumnya dengan minggu yang sama untuk mengaktifkan analisis historis.
         </p>
-        <div className="mt-3 text-[11px] text-muted-foreground/70 space-y-0.5">
+        <div className="mt-3 text-[11px] text-muted-foreground space-y-0.5">
           <p>Statistik: 0 periode historis · 0 stats · 0 record dievaluasi</p>
         </div>
       </div>
@@ -133,7 +133,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
         {minWeeksCapped && (
           <p className="text-xs text-amber-700 dark:text-amber-400 mt-2 max-w-md">
             Catatan: ambang minimal di Pengaturan ({minWeeksRaw} bulan) melebihi jendela analisa
-            (maks. {baselineCap} bulan pembanding) — turunkan ambang HISTORICAL_MIN_WEEKS di
+            (maks. {baselineCap} bulan pembanding), turunkan ambang HISTORICAL_MIN_WEEKS di
             Pengaturan agar Z-Score bisa terpicu.
           </p>
         )}
@@ -144,7 +144,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
             <p>Baseline historical menggunakan weekLabel yang sama di bulan berbeda (W4 vs W4, bukan W4 vs W1).</p>
           </div>
         </div>
-        <div className="mt-3 text-[11px] text-muted-foreground/70 space-y-0.5">
+        <div className="mt-3 text-[11px] text-muted-foreground space-y-0.5">
           <p>Statistik: {histPeriods} periode historis · {statsCount} stats · {evaluated} record dievaluasi</p>
         </div>
       </div>
@@ -154,7 +154,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
   if (meta.reason === 'NO_VALID_STATS') {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-        <AlertTriangle className="h-8 w-8 text-amber-500/60 mb-2" />
+        <AlertTriangle className="h-8 w-8 text-amber-600/60 dark:text-amber-400/60 mb-2" />
         <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
           Data historis terlalu homogen untuk Z-Score
         </p>
@@ -162,10 +162,10 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
           Ada <span className="font-semibold tabular-nums">{statsCount}</span> pasangan outlet-item
           dengan data historis ({histPeriods} bulan), tapi tidak ada yang memiliki variasi
           yang cukup (stdDev = 0) atau jumlah minggu &lt; {minWeeks}. Z-Score tidak dapat
-          dihitung jika nilai historis konstan — pastikan upload bulan-bulan yang berbeda
+          dihitung jika nilai historis konstan, pastikan upload bulan-bulan yang berbeda
           (bukan file duplikat dengan label bulan berbeda).
         </p>
-        <div className="mt-3 text-[11px] text-muted-foreground/70 space-y-0.5">
+        <div className="mt-3 text-[11px] text-muted-foreground space-y-0.5">
           <p>Statistik: {histPeriods} periode · {statsCount} stats · 0 valid (stdDev&gt;0 & n≥{minWeeks}) · {evaluated} record dievaluasi</p>
         </div>
       </div>
@@ -175,7 +175,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
   if (meta.reason === 'ALL_FILTERED_BOM') {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-        <AlertTriangle className="h-8 w-8 text-amber-500/60 mb-2" />
+        <AlertTriangle className="h-8 w-8 text-amber-600/60 dark:text-amber-400/60 mb-2" />
         <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
           {flagged} item ditandai anomali tapi difilter
         </p>
@@ -184,7 +184,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
           difilter di sisi client karena |Dev/BOM| &gt; 500% (BOM ≈ 0 → pembagian tidak
           valid) atau historicalAvg = 0. Periksa kembali nilai BOM pada item-item tersebut.
         </p>
-        <div className="mt-3 text-[11px] text-muted-foreground/70 space-y-0.5">
+        <div className="mt-3 text-[11px] text-muted-foreground space-y-0.5">
           <p>Statistik: {histPeriods} periode · {validStats} valid stats · {flagged} flagged · {evaluated} record dievaluasi</p>
         </div>
       </div>
@@ -197,7 +197,7 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
   // The tip is misleading — we now confirm the baseline was valid.
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-      <CheckCircle2 className="h-8 w-8 text-emerald-500/60 mb-2" />
+      <CheckCircle2 className="h-8 w-8 text-emerald-600/60 dark:text-emerald-400/60 mb-2" />
       <p className="text-sm text-emerald-700 dark:text-emerald-300 font-medium">
         Semua item dalam batas normal vs rata-rata historis
       </p>
@@ -208,9 +208,9 @@ function HistoricalEmptyState({ meta, week }: { meta?: HistoricalAnalysisMeta; w
         (stdDev &gt; 0 &amp; n ≥ {minWeeks}) dari total {statsCount} pasangan. Tidak ada item
         yang Z-Score-nya melebihi threshold (warn &gt; {meta.zWarnThreshold ?? 1.5}σ · abnormal &gt;{' '}
         {meta.zHighThreshold ?? 2}σ). Deviasi bulan ini secara umum <span className="font-medium">di bawah
-        atau sama dengan</span> rata-rata historis — kondisi yang baik.
+        atau sama dengan</span> rata-rata historis: kondisi yang baik.
       </p>
-      <div className="mt-3 text-[11px] text-muted-foreground/70 space-y-0.5">
+      <div className="mt-3 text-[11px] text-muted-foreground space-y-0.5">
         <p>Statistik: {histPeriods} periode · {validStats} valid stats · {evaluated} record dievaluasi · {flagged} ditandai anomali</p>
       </div>
     </div>
@@ -325,12 +325,12 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
             {allItems.length !== items.length && <span className="text-muted-foreground/60"> · {allItems.length - items.length} difilter: BOM≈0</span>}
             {' · '}
             <span className="text-red-600 dark:text-red-400 font-medium tabular-nums">{abnormalCount} abnormal</span> ·{' '}
-            <span className="text-amber-600 dark:text-amber-400 font-medium tabular-nums">{warningCount} warning</span>
+            <span className="text-amber-700 dark:text-amber-400 font-medium tabular-nums">{warningCount} warning</span>
             {/* FX-HIST-EMPTY: surface baseline context so the user can verify
                 the Z-Score was computed from a sufficient historical sample.
                 Hidden when meta is missing (older cached response). */}
             {histMeta && (
-              <span className="text-muted-foreground/70"> · baseline {histMeta.historicalPeriodsCount} bln · {histMeta.validStatsCount} valid stats</span>
+              <span className="text-muted-foreground"> · baseline {histMeta.historicalPeriodsCount} bln · {histMeta.validStatsCount} valid stats</span>
             )}
           </p>
           {/* Phase B-3: Severity filter */}
@@ -342,7 +342,7 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
                   key={m}
                   aria-pressed={metricView === m}
                   onClick={() => { setMetricView(m); setDisplayCount(PAGE_SIZE); }}
-                  className={`text-[10px] px-2 py-0.5 rounded-md transition-colors ${
+                  className={`text-[11px] px-2 py-0.5 rounded-md transition-colors ${
                     // P23 C2: purple active pill → adaptive --chart-2 token (matches the card accent).
                     metricView === m
                       ? 'bg-chart-2 text-white'
@@ -358,9 +358,9 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
                 key={f}
                 aria-pressed={severityFilter === f}
                 onClick={() => { setSeverityFilter(f); setDisplayCount(PAGE_SIZE); }}
-                className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
+                className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
                   severityFilter === f
-                    ? 'bg-amber-600 text-white border-amber-600'
+                    ? 'bg-amber-700 text-white border-amber-700'
                     : 'bg-background text-muted-foreground border-border hover:bg-muted/40'
                 }`}
               >
@@ -441,7 +441,7 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
                       <TableCell className="text-[11px] px-3 py-2 text-muted-foreground">{item.area}</TableCell>
                       {/* Current value: Dev/BOM (rasio) atau QTY Deviasi (nilai asli signed) */}
                       {metricView === 'qtyDeviasi' ? (
-                        <TableCell className={`text-[11px] px-3 py-2 text-right tabular-nums font-medium ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                        <TableCell className={`text-[11px] px-3 py-2 text-right tabular-nums font-medium ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                           {item.currentQtyDeviasi.toLocaleString('id-ID')}
                         </TableCell>
                       ) : (
@@ -471,7 +471,7 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
                               {/* P23 C2: tooltip signed-value colors were light-mode-only — add dark: variants. */}
                               {metricView === 'qtyDeviasi' ? (
                                 <>
-                                  <div className="flex justify-between gap-4"><span className="text-muted-foreground">Current QTY Deviasi:</span><span className={`font-medium tabular-nums ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>{item.currentQtyDeviasi.toLocaleString('id-ID')}</span></div>
+                                  <div className="flex justify-between gap-4"><span className="text-muted-foreground">Current QTY Deviasi:</span><span className={`font-medium tabular-nums ${isLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{item.currentQtyDeviasi.toLocaleString('id-ID')}</span></div>
                                   <div className="flex justify-between gap-4"><span className="text-muted-foreground">Historical Avg (|weekly|):</span><span className="font-medium tabular-nums">{item.qtyDeviasiHistoricalAvg.toLocaleString('id-ID')}</span></div>
                                   <div className="flex justify-between gap-4"><span className="text-muted-foreground">|Current| vs Avg:</span><span className="font-medium tabular-nums">{fmtDecimal(Math.abs(item.currentQtyDeviasi) / (item.qtyDeviasiHistoricalAvg || 1), 2)}×</span></div>
                                 </>
@@ -479,7 +479,7 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
                                 <>
                                   <div className="flex justify-between gap-4"><span className="text-muted-foreground">Current Dev/BOM:</span><span className="font-medium tabular-nums">{fmtPctAbs(item.currentDevBom)}</span></div>
                                   <div className="flex justify-between gap-4"><span className="text-muted-foreground">Historical Avg:</span><span className="font-medium tabular-nums">{fmtPctAbs(item.historicalAvg)}</span></div>
-                                  <div className="flex justify-between gap-4"><span className="text-muted-foreground">Delta:</span><span className={`font-medium tabular-nums ${Math.abs(item.currentDevBom) > Math.abs(item.historicalAvg) ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>{fmtDecimal((item.currentDevBom - item.historicalAvg) * 100, 1)}pp</span></div>
+                                  <div className="flex justify-between gap-4"><span className="text-muted-foreground">Delta:</span><span className={`font-medium tabular-nums ${Math.abs(item.currentDevBom) > Math.abs(item.historicalAvg) ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{fmtDecimal((item.currentDevBom - item.historicalAvg) * 100, 1)}pp</span></div>
                                 </>
                               )}
                               <div className="flex justify-between gap-4"><span className="text-muted-foreground">Z-Score:</span><span className={`font-bold tabular-nums ${zScoreColor(activeZ)}`}>{fmtDecimal(activeZ, 2)} ({badge.label})</span></div>
@@ -508,7 +508,7 @@ export const HistoricalZScoreCard = memo(function HistoricalZScoreCard({ data }:
             )}
             {displayCount > PAGE_SIZE && (
               <div className="flex items-center justify-center py-1">
-                <span className="text-[10px] text-muted-foreground">Menampilkan {displayCount} dari {sorted.length} item</span>
+                <span className="text-[11px] text-muted-foreground">Menampilkan {displayCount} dari {sorted.length} item</span>
               </div>
             )}
           </div>

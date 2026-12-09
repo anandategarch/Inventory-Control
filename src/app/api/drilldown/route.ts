@@ -247,11 +247,11 @@ export async function GET(req: NextRequest) {
           records: records.map((r) => ({
             id: r.id,
             // FIX H5 (AUDIT-4): null guards on nested relations — soft-deleted Outlet/Item
-            // or null sourceFile would crash the drawer/modal. Fallback to '—' / 0.
-            outlet: { code: r.outlet?.code ?? '—', name: r.outlet?.name ?? '—', area: r.area ?? '—' },
-            item: { name: r.item?.name ?? '—', satuan: r.satuan ?? null },
-            period: { monthLabel: r.monthLabel ?? '—', weekLabel: r.weekLabel ?? '—' },
-            source: { fileName: r.sourceFile?.fileName ?? '—' },
+            // or null sourceFile would crash the drawer/modal. Fallback to '–' / 0.
+            outlet: { code: r.outlet?.code ?? '–', name: r.outlet?.name ?? '–', area: r.area ?? '–' },
+            item: { name: r.item?.name ?? '–', satuan: r.satuan ?? null },
+            period: { monthLabel: r.monthLabel ?? '–', weekLabel: r.weekLabel ?? '–' },
+            source: { fileName: r.sourceFile?.fileName ?? '–' },
             qty: {
               bom: r.qtyBom,
               com: r.qtyCom,

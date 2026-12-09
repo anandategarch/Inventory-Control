@@ -176,7 +176,7 @@ export function chgColor(v: number | null | undefined, goodUp: boolean): string 
  *  (3.6 is signed), 4.1/4.2's nominal columns, 6.1/6.2's signed columns
  *  and 8.2's QTY columns (8.3's identically-named column was already
  *  minus-red — PEERTOP-R1: "langsung aja jika nilai minus merah").
- *  Neutral cells ('—', '= 0%', unsigned metrics) pass through unchanged;
+ *  Neutral cells ('–', '= 0%', unsigned metrics) pass through unchanged;
  *  CHANGE columns keep their chgColor semantics (favorable green /
  *  unfavorable red) — this rule is only about the printed digits' side. */
 export function negColor(cell: string | null | undefined): string | undefined {
@@ -184,6 +184,6 @@ export function negColor(cell: string | null | undefined): string | undefined {
   return stripMark(cell).startsWith('-') ? C.danger : undefined;
 }
 
-/** Marker + signed growth string ("▲+1.23%") — null → '—'. */
+/** Marker + signed growth string ("▲+1.23%") — null → '–'. */
 export const mkGrowth = (v: number | null | undefined): string =>
   v != null ? markOf(v) + fmtPct(v, true) : '\u2014';

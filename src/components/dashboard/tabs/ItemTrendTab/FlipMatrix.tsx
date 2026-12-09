@@ -19,7 +19,7 @@
 //
 //  Cell content:
 //    - Compact signed QTY, e.g. "+10K" or "-15K".
-//    - "—" for missing (week × month combo with no data).
+//    - "–" for missing (week × month combo with no data).
 //
 //  Tooltip:
 //    - Full period label + signed QTY + flip pair info if applicable.
@@ -28,6 +28,7 @@
 // ============================================================
 
 import { memo, useMemo } from 'react';
+import { Shuffle } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ItemTrendPeriod } from '@/hooks/useAnalysis';
@@ -148,14 +149,14 @@ export const FlipMatrix = memo(function FlipMatrix({ periods, flips, satuan }: F
     <Card className="border-dashed">
       <CardHeader className="pb-2 pt-3 px-3">
         <CardTitle className="text-xs flex items-center gap-1.5 font-medium">
-          <span aria-hidden>🔀</span>
+          <Shuffle className="h-3 w-3" aria-hidden />
           Flip Matrix
           <span className="text-muted-foreground font-normal">· week × month signed QTY</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="px-3 pb-3 pt-0">
         <div className="overflow-x-auto">
-          {/* FIX (UI-03): text-[11px] — was text-[10px], below readability threshold */}
+          {/* FIX (UI-03): text-[11px] — was text-[11px], below readability threshold */}
           <table className="border-separate border-spacing-1 text-[11px] tabular-nums">
             <thead>
               <tr>
@@ -191,7 +192,7 @@ export const FlipMatrix = memo(function FlipMatrix({ periods, flips, satuan }: F
                             /* P23 C4: EN fallback tooltip → Indonesian. */
                             title="Tidak ada data"
                           >
-                            —
+                            –
                           </td>
                         );
                       }
@@ -204,7 +205,7 @@ export const FlipMatrix = memo(function FlipMatrix({ periods, flips, satuan }: F
                         ? pairs.map((f) => {
                             const otherLabel = f.period1Key === pk ? f.period2Label : f.period1Label;
                             const otherQty = f.period1Key === pk ? f.qtyP2 : f.qtyP1;
-                            return `🔀 Flip vs ${otherLabel}: ${fmtFullSigned(otherQty)}${unitLabel ? ` ${unitLabel}` : ''} (${formatDisparity(f)} disparity, ${f.category})`;
+                            return `Flip vs ${otherLabel}: ${fmtFullSigned(otherQty)}${unitLabel ? ` ${unitLabel}` : ''} (${formatDisparity(f)} disparity, ${f.category})`;
                           }).join('\n')
                         : null;
                       return (
@@ -226,7 +227,7 @@ export const FlipMatrix = memo(function FlipMatrix({ periods, flips, satuan }: F
                               {/* P23 C4: tooltip signed-value colors were light-mode-only — add dark: variants. */}
                               <div className="flex justify-between gap-4">
                                 <span className="text-muted-foreground">Signed QTY:</span>
-                                <span className={`font-medium tabular-nums ${p.qtyDeviasiSigned < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                <span className={`font-medium tabular-nums ${p.qtyDeviasiSigned < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                   {p.qtyDeviasiSigned.toLocaleString('id-ID', { maximumFractionDigits: 1 })}{unitLabel ? ` ${unitLabel}` : ''}
                                 </span>
                               </div>
@@ -254,11 +255,11 @@ export const FlipMatrix = memo(function FlipMatrix({ periods, flips, satuan }: F
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed">
+        <p className="text-[11px] text-muted-foreground mt-2 leading-relaxed">
           Cells = signed QTY Deviasi{unitLabel ? ` (${unitLabel})` : ''}.{' '}
           <span className="text-emerald-700 dark:text-emerald-400">Emerald = SURPLUS</span>{' '}
           · <span className="text-red-700 dark:text-red-400">red = LOSS</span>{' '}
-          · <span className="text-muted-foreground">— = no data</span>.{' '}
+          · <span className="text-muted-foreground">– = no data</span>.{' '}
           Amber ring = part of a flip pair (vs same-week predecessor).
         </p>
       </CardContent>

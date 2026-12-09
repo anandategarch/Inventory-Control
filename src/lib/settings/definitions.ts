@@ -171,7 +171,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   {
     key: 'CHANGE_MIN_NOMINAL',
     label: 'Min. Nominal Gerak (IDR)',
-    description: 'Gerakan nominal minimum (Rp) agar perubahan dianggap signifikan — mencegah rasio besar dari gerakan receh (mis. 100000 = Rp 100rb).',
+    description: 'Gerakan nominal minimum (Rp) agar perubahan dianggap signifikan, mencegah rasio besar dari gerakan receh (mis. 100000 = Rp 100rb).',
     category: 'BENCHMARK',
     dataType: 'number',
     defaultValue: '100000',
@@ -250,7 +250,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HIGH_LOSS_NOMINAL_THRESHOLD',
-    label: 'Threshold Nominal Loss Tinggi (IDR) — P1',
+    label: 'Threshold Nominal Loss Tinggi (IDR) - P1',
     description: 'Nominal loss di atas ini akan ditandai sebagai P1 (critical). Default 50 juta sesuai master rule.',
     category: 'TOLERANCE',
     dataType: 'number',
@@ -258,7 +258,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'P2_NOMINAL_THRESHOLD',
-    label: 'Threshold Nominal Loss Sedang (IDR) — P2',
+    label: 'Threshold Nominal Loss Sedang (IDR) - P2',
     description: 'Nominal loss di atas ini (tapi di bawah P1 threshold) akan ditandai sebagai P2 (warning). Default 10 juta sesuai master rule.',
     category: 'TOLERANCE',
     dataType: 'number',
@@ -298,7 +298,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_DEV_BOM_GOOD',
-    label: 'Health Threshold Dev/BOM — Sehat',
+    label: 'Health Threshold Dev/BOM - Sehat',
     description: 'Dev/BOM di bawah ini = skor 100 (sehat). Default 0.05 (5%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -306,7 +306,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_DEV_BOM_BAD',
-    label: 'Health Threshold Dev/BOM — Kritis',
+    label: 'Health Threshold Dev/BOM - Kritis',
     description: 'Dev/BOM di atas ini = skor 0 (kritis). Default 0.50 (50%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -314,7 +314,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_RESIDUAL_GOOD',
-    label: 'Health Threshold Residual — Sehat',
+    label: 'Health Threshold Residual - Sehat',
     description: 'Residual % di bawah ini = skor 100. Default 0.20 (20%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -322,7 +322,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_RESIDUAL_BAD',
-    label: 'Health Threshold Residual — Kritis',
+    label: 'Health Threshold Residual - Kritis',
     description: 'Residual % di atas ini = skor 0. Default 0.80 (80%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -330,7 +330,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_LOSS_TO_SALES_GOOD',
-    label: 'Health Threshold Loss/Sales — Sehat',
+    label: 'Health Threshold Loss/Sales - Sehat',
     description: 'Loss/Sales di bawah ini = skor 100. Default 0.02 (2%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -338,7 +338,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_LOSS_TO_SALES_BAD',
-    label: 'Health Threshold Loss/Sales — Kritis',
+    label: 'Health Threshold Loss/Sales - Kritis',
     description: 'Loss/Sales di atas ini = skor 0. Default 0.15 (15%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -346,7 +346,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_ABNORMAL_GOOD',
-    label: 'Health Threshold Abnormal Rate — Sehat',
+    label: 'Health Threshold Abnormal Rate - Sehat',
     description: 'Abnormal rate di bawah ini = skor 100. Default 0.0 (0%).',
     category: 'BENCHMARK',
     dataType: 'percent',
@@ -354,7 +354,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   },
   {
     key: 'HEALTH_THRESH_ABNORMAL_BAD',
-    label: 'Health Threshold Abnormal Rate — Kritis',
+    label: 'Health Threshold Abnormal Rate - Kritis',
     description: 'Abnormal rate di atas ini = skor 0. Default 0.50 (50%).',
     category: 'BENCHMARK',
     dataType: 'percent',

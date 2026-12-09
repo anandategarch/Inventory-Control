@@ -67,7 +67,7 @@ export function TrendHeader({
   return (
     <CardHeader className="pb-3">
       <CardTitle className="text-sm flex items-center gap-2.5 flex-wrap">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
           <TrendingUp className="h-3.5 w-3.5" />
         </span>
         Trend Item
@@ -78,17 +78,17 @@ export function TrendHeader({
           side="bottom"
         />
         {trendData?.cached && (
-          <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5">
             cache
           </Badge>
         )}
         {trendData?.stale && (
-          <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
             stale (memvalidasi ulang)
           </Badge>
         )}
         {trendFetching && (
-          <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
             <Loader2 className="h-2.5 w-2.5 mr-0.5 animate-spin" />
             Memuat
           </Badge>
@@ -98,7 +98,7 @@ export function TrendHeader({
             pattern — once data is loaded, the badge is hidden even on
             background revalidation to avoid flicker). */}
         {rankFetching && rankPeriodCount === 0 && (
-          <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
             <Loader2 className="h-2.5 w-2.5 mr-0.5 animate-spin" />
             Memuat Rank
           </Badge>
@@ -142,13 +142,13 @@ export function TrendHeader({
           <span>·</span>
           <span className="text-red-600 dark:text-red-400 font-medium tabular-nums">{summary.abnormalCount} abnormal</span>
           <span>·</span>
-          <span className="text-amber-600 dark:text-amber-400 font-medium tabular-nums">{summary.warningCount} warning</span>
+          <span className="text-amber-700 dark:text-amber-400 font-medium tabular-nums">{summary.warningCount} warning</span>
           <span>·</span>
           <span className="text-yellow-600 dark:text-yellow-400 font-medium tabular-nums">{summary.elevatedCount} elevated</span>
           {summary.withZScore < summary.periodCount && (
             <>
               <span>·</span>
-              <span className="text-muted-foreground/70 tabular-nums">
+              <span className="text-muted-foreground tabular-nums">
                 {summary.periodCount - summary.withZScore} tanpa baseline
               </span>
             </>

@@ -52,7 +52,7 @@ export async function runImport(deps: PipelineDeps): Promise<void> {
     // FIX: use 'import-all' mode — reassemble + parse ONCE for all weeks
     // (was: separate 'import' call per week = reassemble + parse N times = N× slower)
     const totalRows = weeksToImport.reduce((s, w) => s + (rowCountPerWeek[w] || 0), 0);
-    setStatusLog(prev => [...prev, `⏳ Import semua week (${totalRows.toLocaleString()} rows total)...`]);
+    setStatusLog(prev => [...prev, `Import semua week (${totalRows.toLocaleString()} rows total)...`]);
     setProgress(70);
 
     const importRes = await fetchWithTimeout('/api/ingest-process', {
@@ -74,7 +74,7 @@ export async function runImport(deps: PipelineDeps): Promise<void> {
     if (!contentType.includes('application/json')) {
       const text = await importRes.text();
       if (importRes.status === 504) {
-        throw new Error(`Timeout (504) — import terlalu lama. Coba lagi atau gunakan Import dari Drive.`);
+        throw new Error(`Timeout (504): import terlalu lama. Coba lagi atau gunakan Import dari Drive.`);
       }
       throw new Error(`Server error (HTTP ${importRes.status}). ${text.slice(0, 300)}`);
     }
@@ -96,12 +96,12 @@ export async function runImport(deps: PipelineDeps): Promise<void> {
         durationMs: w.durationMs || 0,
       });
       if (w.status === 'IMPORTED') {
-        setStatusLog(prev => [...prev, `✅ ${w.weekLabel}: ${(w.rowCount || 0).toLocaleString()} rows imported (${((w.durationMs || 0) / 1000).toFixed(1)}s) | DQ: ${w.dqErrors || 0}E ${w.dqWarnings || 0}W`]);
+        setStatusLog(prev => [...prev, `${w.weekLabel}: ${(w.rowCount || 0).toLocaleString()} rows imported (${((w.durationMs || 0) / 1000).toFixed(1)}s) | DQ: ${w.dqErrors || 0}E ${w.dqWarnings || 0}W`]);
       } else {
-        setStatusLog(prev => [...prev, `⏭️ ${w.weekLabel}: ${w.status}`]);
+        setStatusLog(prev => [...prev, `${w.weekLabel}: ${w.status}`]);
       }
     }
-    setStatusLog(prev => [...prev, `📊 Total: ${totalInserted.toLocaleString()} rows dalam ${((importData.durationMs || 0) / 1000).toFixed(1)}s`]);
+    setStatusLog(prev => [...prev, `Total: ${totalInserted.toLocaleString()} rows dalam ${((importData.durationMs || 0) / 1000).toFixed(1)}s`]);
 
     // Cleanup temp file
     await fetch('/api/ingest-process', {
@@ -128,14 +128,14 @@ export async function runImport(deps: PipelineDeps): Promise<void> {
     setResult(r);
     setDetectData(null);
 
-    setStatusLog(prev => [...prev, `✅ Total: ${totalInserted.toLocaleString()} rows inserted`]);
+    setStatusLog(prev => [...prev, `Total: ${totalInserted.toLocaleString()} rows inserted`]);
 
     // FIX (H-14/T3): full 18-key invalidation via shared helper — the old
     // 6-key subset here left pareto/heatmap/trend/flip/drilldown/price-effect
     // keys stale in keep-alive tabs after an upload.
     invalidateAllData(queryClient);
     toast({
-      title: '✅ Import berhasil',
+      title: 'Import berhasil',
       description: `${totalInserted.toLocaleString()} rows dari ${fileName}`,
     });
   } catch (e: unknown) {
@@ -146,12 +146,12 @@ export async function runImport(deps: PipelineDeps): Promise<void> {
       return;
     }
     const msg = isAbortError(e)
-      ? `Timeout — import tidak selesai dalam ${IMPORT_TIMEOUT_MS / 1000}s. Coba lagi (week yang sudah masuk akan di-skip) atau gunakan Import dari Drive.`
+      ? `Timeout: import tidak selesai dalam ${IMPORT_TIMEOUT_MS / 1000}s. Coba lagi (week yang sudah masuk akan di-skip) atau gunakan Import dari Drive.`
       : (e instanceof Error ? e.message : 'Import gagal');
     setError(msg);
-    setStatusLog(prev => [...prev, `❌ Error: ${msg}`]);
+    setStatusLog(prev => [...prev, `Error: ${msg}`]);
     toast({
-      title: '❌ Import gagal',
+      title: 'Import gagal',
       description: msg,
       variant: 'destructive',
     });

@@ -147,11 +147,11 @@ export const WasteMatrixCard = memo(function WasteMatrixCard({
               <table className="w-full border-collapse text-xs min-w-[860px]">
                 <thead className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm z-10">
                   <tr>
-                    <th className="text-left font-semibold uppercase tracking-wider text-[10px] h-8 px-2 sticky left-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm z-20 min-w-[150px]">
+                    <th className="text-left font-semibold uppercase tracking-wider text-[11px] h-8 px-2 sticky left-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm z-20 min-w-[150px]">
                       Outlet
                     </th>
                     {months.map((m) => (
-                      <th key={m.monthKey} className="text-center font-semibold text-[10px] h-8 px-1 whitespace-nowrap" title={m.dqError ? `DQ error: ${m.dqErrorCount} isu` : undefined}>
+                      <th key={m.monthKey} className="text-center font-semibold text-[11px] h-8 px-1 whitespace-nowrap" title={m.dqError ? `DQ error: ${m.dqErrorCount} isu` : undefined}>
                         {/* FIX (BUGHUNT-R2): strip the trailing year generically —
                             the old replace(' 2026', '') hardcoded the dataset's
                             year and would break crossing into 2027. */}
@@ -165,7 +165,7 @@ export const WasteMatrixCard = memo(function WasteMatrixCard({
                     <tr key={o.code} className="border-t">
                       <td className="px-2 py-1.5 font-medium sticky left-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm z-10 whitespace-nowrap">
                         <span className="text-[11px]">{o.code}</span>
-                        <span className="text-muted-foreground font-normal text-[10px]"> · {o.name}</span>
+                        <span className="text-muted-foreground font-normal text-[11px]"> · {o.name}</span>
                       </td>
                       {months.map((m) => {
                         const cell = cellMap.get(`${o.code}|${m.monthKey}`);
@@ -179,7 +179,7 @@ export const WasteMatrixCard = memo(function WasteMatrixCard({
                             style={cellStyle(value, max)}
                             {...(cell ? clickableRowProps(() => handleCellDrill(o.code, m.monthLabel)) : {})}
                             title={cell
-                              ? `${o.code} · ${m.monthLabel}: ${metric === 'wasteToSales' ? fmtPct(cell.wasteToSales, false, 2) : fmtIDR(cell[metric])}${cell.spike ? ' (lonjakan > 2σ)' : ''} — klik untuk drill-down data sumber`
+                              ? `${o.code} · ${m.monthLabel}: ${metric === 'wasteToSales' ? fmtPct(cell.wasteToSales, false, 2) : fmtIDR(cell[metric])}${cell.spike ? ' (lonjakan > 2σ)' : ''}, klik untuk drill-down data sumber`
                               : 'tidak ada data'}
                           >
                             {cell ? formatCell(value, metricConf.isRatio) : ''}
@@ -206,7 +206,7 @@ export const WasteMatrixCard = memo(function WasteMatrixCard({
                 </Button>
               </div>
             )}
-            <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+            <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
               Nilai = ΣABS nominal {metricConf.label} per outlet-bulan ({metricConf.isRatio ? 'rasio waste/sales' : 'Rupiah'})
               {metric === 'wasteToSales' ? '; sel spike (waste/sales &gt; mean+2σ riwayat sendiri) terlihat pada tooltip.' : '.'}
             </p>

@@ -117,7 +117,7 @@ export function ParetoDashboard({ analysisData }: { analysisData?: any }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-amber-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-amber-600 dark:text-amber-400" />
       </div>
     );
   }
@@ -147,7 +147,7 @@ export function ParetoDashboard({ analysisData }: { analysisData?: any }) {
       <SectionHeader
         icon={<TrendingDown className="h-4 w-4 text-muted-foreground" />}
         title="Pareto 80/20 Analysis"
-        description={`Kontributor teratas yang menyumbang 80% total deviasi — per item, outlet, kelompok, area, dan PIC.${paretoData.durationMs != null ? ` · ${paretoData.durationMs}ms` : ''}`}
+        description={`Kontributor teratas yang menyumbang 80% total deviasi: per item, outlet, kelompok, area, dan PIC.`}
         action={(
           <div className="flex items-center gap-2">
             {/* FIX #42 selectors — moved into SectionHeader action slot (VH-7) */}

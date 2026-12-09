@@ -164,9 +164,17 @@ interface ScatterPoint {
  *  bottom-left = INSIDEN · bottom-right = MUSIMAN. */
 function QuadrantCornerLabels(props: { offset?: { x: number; y: number; width: number; height: number } }) {
   const off = props.offset;
-  if (!off) return null;
+  // Anti-slop audit-001 #18: Recharts hands over an offset object even when
+  // the chart renders at 0×0 (hidden forceMount tab) — x/y are NaN then, and
+  // rendering <text x={NaN}> logs "Received NaN for attribute x/y". Skip the
+  // labels until the plot area is a real, finite rectangle.
+  if (
+    !off ||
+    !Number.isFinite(off.x) || !Number.isFinite(off.y) ||
+    !Number.isFinite(off.width) || !Number.isFinite(off.height)
+  ) return null;
   const fill = 'var(--muted-foreground)';
-  const fontSize = 9;
+  const fontSize = 11;
   const pad = 4;
   return (
     <g aria-hidden="true">
@@ -273,8 +281,12 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
       if (!q) continue;
       if (q.quadrantClass in counts) counts[q.quadrantClass] += 1;
       // Prevalence null (no BOM basis) has no X position — the item stays in
-      // the table with an honest "—", it is not forced to 0%.
+      // the table with an honest "–", it is not forced to 0%.
+      // Anti-slop audit-001 #18: non-finite coordinates (0/0 ratios from
+      // degenerate windows) are skipped instead of rendering NaN cx/cy
+      // attributes (Recharts console error "Received NaN for attribute").
       if (q.prevalence == null || windowMonths <= 0) continue;
+      if (!Number.isFinite(q.prevalence) || q.persistence == null || !Number.isFinite(q.persistence)) continue;
       pts.push({
         x: q.prevalence * 100,
         y: q.persistence * 100,
@@ -351,28 +363,28 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
               pattern classification, NOT root cause. */}
           <Badge
             variant="outline"
-            className="text-[10px] font-normal h-5 text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30"
-            title="Klasifikasi pola prevalence × persistence dari data window — INDIKASI, bukan root cause. Validasi resep/SOP sebelum aksi."
+            className="text-[11px] font-normal h-5 text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30"
+            title="Klasifikasi pola prevalence × persistence dari data window: INDIKASI, bukan root cause. Validasi resep/SOP sebelum aksi."
           >
             INDIKASI
           </Badge>
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           Waste bahan ini masalah resep/proses GLOBAL (banyak outlet × banyak bulan) atau insiden lokal? Sumbu X = prevalence
-          (outlet ber-BOM yang ada waste-nya / outlet ber-BOM — FIX AUDIT-B M1: kedua sisi berbasis pemakaian BOM, selalu ≤ 100%), sumbu Y = persistensi (bulan aktif / bulan window), ukuran bubble = share waste network.
-          <span className="font-medium text-foreground/70"> SISTEMIK</span> = kandidat masalah resep/proses lintas outlet —
+          (outlet ber-BOM yang ada waste-nya / outlet ber-BOM, kedua sisi berbasis pemakaian BOM, selalu ≤ 100%), sumbu Y = persistensi (bulan aktif / bulan window), ukuran bubble = share waste network.
+          <span className="font-medium text-foreground/70"> SISTEMIK</span> = kandidat masalah resep/proses lintas outlet:
           benahi di akar (resep/SOP prep), bukan kejaran per outlet.
           <span className="font-medium text-foreground/70"> Klik baris tabel / titik bubble untuk drill-down data sumber item (window same-week).</span>
         </p>
         {(paretoK != null || sistK > 0) && (
           <div className="flex items-center gap-2 pt-2 flex-wrap ml-9">
             {paretoK != null && (
-              <Badge variant="secondary" className="text-xs tabular-nums font-medium" title="Jumlah item (rank by share waste) untuk mencapai 80% total waste scope — FIX AUDIT-B M4: kumulatif dihitung atas urutan share waste, tidak tergantung metrik pengurutan slice.">
+              <Badge variant="secondary" className="text-xs tabular-nums font-medium" title="Jumlah item (rank by share waste) untuk mencapai 80% total waste scope. Kumulatif dihitung atas urutan share waste, tidak tergantung metrik pengurutan slice.">
                 Pareto k = {paretoK} item → 80%
               </Badge>
             )}
             {sistK > 0 && (
-              <Badge variant="outline" className="text-[10px] font-normal h-5 text-red-700 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/50 dark:bg-red-950/30" title="Item di kuadran SISTEMIK (prevalence ≥ 50% outlet ber-BOM DAN persistensi ≥ separuh window).">
+              <Badge variant="outline" className="text-[11px] font-normal h-5 text-red-700 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/50 dark:bg-red-950/30" title="Item di kuadran SISTEMIK (prevalence ≥ 50% outlet ber-BOM DAN persistensi ≥ separuh window).">
                 {sistK} item sistemik
               </Badge>
             )}
@@ -401,7 +413,7 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
                     domain={[0, 100]}
                     ticks={[0, 25, 50, 75, 100]}
                     tickFormatter={(v: number) => `${v}%`}
-                    tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                    tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                     stroke="var(--border)"
                     tickLine={false}
                     axisLine={false}
@@ -413,7 +425,7 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
                     domain={[0, 100]}
                     ticks={[0, 25, 50, 75, 100]}
                     tickFormatter={(v: number) => `${v}%`}
-                    tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                    tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                     stroke="var(--border)"
                     tickLine={false}
                     axisLine={false}
@@ -457,7 +469,7 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
                           </div>
                           <div className="text-muted-foreground tabular-nums">Share waste: {fmtPct(d.share, false, 1)} · {fmtIDR(d.totalWaste)}</div>
                           <div className="text-muted-foreground tabular-nums">
-                            HHI: {d.hhi != null ? d.hhi.toFixed(3).replace('.', ',') : '—'}
+                            HHI: {d.hhi != null ? d.hhi.toFixed(3).replace('.', ',') : '–'}
                           </div>
                         </div>
                       );
@@ -477,7 +489,7 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
             </div>
 
             {/* Legend with live counts (mirror of the summary's classCounts). */}
-            <div className="flex items-center justify-center gap-x-4 gap-y-1 flex-wrap text-[10px] text-muted-foreground mt-1 px-4">
+            <div className="flex items-center justify-center gap-x-4 gap-y-1 flex-wrap text-[11px] text-muted-foreground mt-1 px-4">
               {CLASS_LEGEND.map(({ cls, label }) => (
                 <span key={cls} className="flex items-center gap-1.5">
                   <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: CLASS_COLOR[cls] }} />
@@ -498,9 +510,9 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
                   <TableRow className="border-b hover:bg-transparent">
                     <TableHead className="text-xs font-semibold uppercase tracking-wider h-8">Item</TableHead>
                     <TableHead className="text-center text-xs font-semibold uppercase tracking-wider h-8">Kuadran</TableHead>
-                    <TableHead className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Outlet ber-BOM yang ada waste-nya dibanding semua outlet ber-BOM (numerator maupun denominator berbasis pemakaian — waste tanpa BOM dikecualikan, FIX AUDIT-B M1).">Prevalence</TableHead>
+                    <TableHead className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Outlet ber-BOM yang ada waste-nya dibanding semua outlet ber-BOM (numerator maupun denominator berbasis pemakaian; waste tanpa BOM dikecualikan).">Prevalence</TableHead>
                     <TableHead className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Bulan aktif (waste > 0) dibanding bulan window same-week.">Persistensi</TableHead>
-                    <TableHead className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Σ(share²) per outlet atas waste item — hanya dihitung ≥ 10 outlet aktif.">HHI</TableHead>
+                    <TableHead className="text-right text-xs font-semibold uppercase tracking-wider h-8" title="Σ(share²) per outlet atas waste item: hanya dihitung ≥ 10 outlet aktif.">HHI</TableHead>
                     <TableHead className="text-right text-xs font-semibold uppercase tracking-wider h-8">Share</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -518,23 +530,23 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
                         </TableCell>
                         <TableCell className="text-center">
                           {q ? (
-                            <Badge variant="outline" className={`text-[9px] font-normal h-4 px-1.5 ${CLASS_BADGE_CLASS[q.quadrantClass]}`}>
+                            <Badge variant="outline" className={`text-[11px] font-normal h-4 px-1.5 ${CLASS_BADGE_CLASS[q.quadrantClass]}`}>
                               {q.quadrantClass}
                             </Badge>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-muted-foreground">–</span>
                           )}
                         </TableCell>
-                        <TableCell className="text-right text-xs tabular-nums text-muted-foreground" title={q?.prevalence == null ? 'Tanpa basis BOM di scope (waste tanpa pemakaian tercatat).' : `${fmtPct(q.prevalence, false, 1)} — outlet ber-BOM yang ada waste-nya / outlet ber-BOM`}>
+                        <TableCell className="text-right text-xs tabular-nums text-muted-foreground" title={q?.prevalence == null ? 'Tanpa basis BOM di scope (waste tanpa pemakaian tercatat).' : `${fmtPct(q.prevalence, false, 1)}: outlet ber-BOM yang ada waste-nya / outlet ber-BOM`}>
                           {q && q.prevalence != null
                             ? `${q.outletsActiveWithBom ?? it.outletsActive}/${q.outletsWithBom} outlet`
-                            : '—'}
+                            : '–'}
                         </TableCell>
                         <TableCell className="text-right text-xs tabular-nums text-muted-foreground">
-                          {windowMonths > 0 ? `${it.monthsActive}/${windowMonths} bulan` : '—'}
+                          {windowMonths > 0 ? `${it.monthsActive}/${windowMonths} bulan` : '–'}
                         </TableCell>
                         <TableCell className="text-right text-xs tabular-nums text-muted-foreground" title={q?.hhi == null ? 'Di bawah 10 outlet aktif (guard) atau tanpa distribusi.' : 'Konsentrasi waste lintas outlet (1 = terpusat di 1 outlet; 1/n = tersebar rata).'}>
-                          {q?.hhi != null ? q.hhi.toFixed(3).replace('.', ',') : '—'}
+                          {q?.hhi != null ? q.hhi.toFixed(3).replace('.', ',') : '–'}
                         </TableCell>
                         <TableCell className="text-right text-xs tabular-nums">{fmtPct(it.share, false, 1)}</TableCell>
                       </TableRow>
@@ -543,16 +555,16 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
                 </TableBody>
               </Table>
             </div>
-            <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+            <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
               {/* WINDOW-SYNC-1 (BUGHUNT-COMPARE P3): dropped the stale
                   "(maks. 12)" — the actual windowMonths from the response
                   is already printed (the hardcoded 12-month cap died with
                   HIST-WINDOW-5's 5-month interactive window). */}
-              Window {windowMonths > 0 ? `${windowMonths} bulan` : '—'} same-week. Ambang kuadran: prevalence ≥ 50% outlet
+              Window {windowMonths > 0 ? `${windowMonths} bulan` : '–'} same-week. Ambang kuadran: prevalence ≥ 50% outlet
               ber-BOM{thresholdMonths != null && windowMonths > 0 ? ` dan persistensi ≥ ${thresholdMonths}/${windowMonths} bulan (ceil(window/2), adaptif)` : ''}.
-              HHI = Σ(share²) per outlet — hanya untuk item dengan ≥ 10 outlet aktif; “—” = guard/belum tersedia. Prevalence = outlet ber-BOM yang
-              ada waste-nya / outlet ber-BOM (kedua sisi berbasis pemakaian — FIX AUDIT-B M1; waste tanpa BOM tak masuk numerator), “—” = item tanpa
-              basis BOM di scope. INDIKASI: klasifikasi pola prevalence × persistensi — bukan root cause; SISTEMIK = kandidat masalah
+              HHI = Σ(share²) per outlet, hanya untuk item dengan ≥ 10 outlet aktif; “–” = guard/belum tersedia. Prevalence = outlet ber-BOM yang
+              ada waste-nya / outlet ber-BOM (kedua sisi berbasis pemakaian; waste tanpa BOM tak masuk numerator), “–” = item tanpa
+              basis BOM di scope. INDIKASI: klasifikasi pola prevalence × persistensi, bukan root cause; SISTEMIK = kandidat masalah
               resep/proses lintas outlet, validasi sebelum aksi.
             </p>
           </>

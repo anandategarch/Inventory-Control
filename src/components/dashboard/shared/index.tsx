@@ -11,32 +11,29 @@ import { useState, useEffect, memo } from 'react';
 export { LayerHeader } from './LayerHeader';
 // FILTERDROP-1 dead-code audit: the LayerHeaderProps type re-export was REMOVED
 // (zero consumers — LayerHeader callers pass props inline).
+// QW hygiene → audit-001 #16: CTAs now use the shadcn Button (variant
+// "amber" defined in ui/button.tsx) — one button system, focus/hover
+// variants included.
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-// QW hygiene: Button import removed — every CTA here is a raw <button>
-// (custom amber styling), the shadcn Button was never referenced.
 // FILTERDROP-1 dead-code audit: the Badge import was removed with
 // SectionHeader's dead `badge` prop (no other usage in this file).
-import { Loader2, Calendar, ShieldAlert, Upload, RefreshCw, ArrowUp, Boxes, CloudDownload, Sparkles, Database, ExternalLink, Hourglass } from 'lucide-react';
+import { Loader2, Calendar, ShieldAlert, Upload, RefreshCw, ArrowUp, Boxes, CloudDownload, Database, ExternalLink, Hourglass } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const EmptyState = memo(function EmptyState() {
   return (
-    <div className="relative flex flex-col items-center justify-center py-20 px-4 text-center">
-      {/* Ambient backdrop glow */}
-      <div
-        className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-amber-50/70 via-amber-50/20 to-transparent dark:from-amber-950/30 dark:via-amber-950/10 pointer-events-none"
-        aria-hidden
-      />
-      <div className="relative mb-6">
-        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-amber-300/40 to-orange-300/30 dark:from-amber-700/30 dark:to-orange-700/20 blur-2xl" aria-hidden />
-        <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-amber-200/70 dark:border-amber-900/60 bg-gradient-to-br from-amber-50 to-amber-100/60 dark:from-amber-950/60 dark:to-amber-900/30 shadow-lg shadow-amber-500/10">
-          <Boxes className="h-10 w-10 text-amber-600 dark:text-amber-400" />
-        </div>
-      </div>
+    <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
       {/* VH-4 (spec §10 — no level skips): this state REPLACES the whole main
           content (same role as a layer heading) → h2, sitting directly under
           the h1 without skipping h2. */}
+      {/* Anti-slop audit-001 #7: single calm icon tile (same language as the
+          ui/empty-state.tsx primitive). Ambient wash, blur blob, glow shadow
+          and decorative Sparkles were removed — CTA + tip stay. */}
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40">
+        <Boxes className="h-8 w-8 text-amber-700 dark:text-amber-400" />
+      </div>
       <h2 className="text-xl font-semibold tracking-tight text-foreground">Belum Ada Data Inventory</h2>
       <p className="text-sm text-muted-foreground mt-2 max-w-md leading-relaxed">
         Database masih kosong. Mulai dengan upload file Excel rekoniliasi atau import langsung dari Google Drive untuk analisis pertama.
@@ -46,25 +43,29 @@ export const EmptyState = memo(function EmptyState() {
           existed (dead href) and prevented default on every click — a
           button is the correct semantics for a JS-only action. */}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
+        {/* Anti-slop audit-001 #16: CTAs consolidated onto the shadcn Button
+            (variant "amber", see ui/button.tsx) — focus/hover/disabled
+            behavior now comes from one system instead of raw <button> clones. */}
+        <Button
+          variant="amber"
+          size="sm"
+          className="h-9 px-4 rounded-lg text-xs hover:shadow"
           onClick={() => document.dispatchEvent(new CustomEvent('open-upload-dialog'))}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-medium bg-amber-600 text-white shadow-sm hover:bg-amber-700 hover:shadow press-scale"
         >
           <Upload className="h-3.5 w-3.5" />
           Upload File
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 px-4 rounded-lg text-xs hover:bg-muted/60 hover:shadow-sm"
           onClick={() => document.dispatchEvent(new CustomEvent('open-drive-dialog'))}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-medium border border-border bg-background hover:bg-muted/60 hover:shadow-sm press-scale"
         >
           <CloudDownload className="h-3.5 w-3.5" />
           Import dari Drive
-        </button>
+        </Button>
       </div>
-      <p className="mt-4 text-[11px] text-muted-foreground/70 flex items-center gap-1.5">
-        <Sparkles className="h-3 w-3 text-amber-500" />
+      <p className="mt-4 text-[11px] text-muted-foreground">
         Tip: format nama file BULAN TAHUN.xlsx (contoh: JULI 2026.xlsx)
       </p>
     </div>
@@ -94,7 +95,7 @@ export function LoadingState({ text = 'Memuat data analisis...' }: { text?: stri
           : 'border-amber-200/60 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 text-muted-foreground'
       }`}>
         <div className="flex items-center gap-2.5">
-          <Loader2 className="h-4 w-4 animate-spin text-amber-600 dark:text-amber-400" />
+          <Loader2 className="h-4 w-4 animate-spin text-amber-700 dark:text-amber-400" />
           <span className="font-medium">{isSlow ? `${text} (memakan waktu lebih lama dari biasanya)` : text}</span>
         </div>
         <span className="text-xs tabular-nums font-mono opacity-70">{elapsed}s</span>
@@ -197,7 +198,7 @@ export function ErrorState({ message }: { message: string }) {
         <div className="flex items-start gap-3">
           <div className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg ${
             isNoData || isDbDown || isTransient
-              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
+              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400'
               : 'bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400'
           }`}>
             {isDbDown ? <Database className="h-5 w-5" /> : isNoData ? <Calendar className="h-5 w-5" /> : isTransient ? <Hourglass className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
@@ -206,26 +207,30 @@ export function ErrorState({ message }: { message: string }) {
             <h2 className={`text-base font-semibold ${isNoData || isDbDown || isTransient ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'}`}>
               {isDbDown ? 'Database Tidak Dapat Dijangkau' : isNoData ? 'Data Belum Tersedia' : isTransient ? 'Server Sedang Sibuk' : 'Gagal Memuat Analisis'}
             </h2>
-            <p className={`text-sm mt-1 leading-relaxed ${isNoData || isDbDown || isTransient ? 'text-amber-600/90 dark:text-amber-400/80' : 'text-red-600/90 dark:text-red-400/80'}`}>
+            <p className={`text-sm mt-1 leading-relaxed ${isNoData || isDbDown || isTransient ? 'text-amber-700 dark:text-amber-400/80' : 'text-red-600/90 dark:text-red-400/80'}`}>
               {message}
             </p>
             {/* Fix #12: Actionable empty state — CTA buttons */}
             {isNoData && (
               <div className="mt-3 flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="amber"
+                  size="sm"
+                  className="text-xs"
                   onClick={() => document.dispatchEvent(new CustomEvent('open-upload-dialog'))}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium bg-amber-600 text-white shadow-sm hover:bg-amber-700 press-scale"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Upload File
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                   onClick={() => window.location.reload()}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 press-scale"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Refresh
-                </button>
+                </Button>
               </div>
             )}
             {/* FIX (DBDOWN-1): CTA khusus DB-down — tombol langsung ke
@@ -233,46 +238,58 @@ export function ErrorState({ message }: { message: string }) {
                 ada (invalidasi analysis + status). */}
             {isDbDown && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <a
-                  href="https://supabase.com/dashboard"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium bg-amber-600 text-white shadow-sm hover:bg-amber-700 press-scale"
+                <Button
+                  variant="amber"
+                  size="sm"
+                  className="text-xs"
+                  asChild
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Buka Dashboard Supabase
-                </a>
-                <button
+                  <a
+                    href="https://supabase.com/dashboard"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Buka Dashboard Supabase
+                  </a>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                   onClick={handleRetry}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 press-scale"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Coba Lagi
-                </button>
+                </Button>
               </div>
             )}
             {/* FIX (RETRYABLE-1): CTA transient — amber, Coba Lagi saja
                 (tanpa link Supabase; DB tidak down, hanya sibuk sesaat). */}
             {isTransient && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                   onClick={handleRetry}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 press-scale"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Coba Lagi
-                </button>
+                </Button>
               </div>
             )}
             {!isNoData && !isDbDown && !isTransient && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="text-xs"
                   onClick={handleRetry}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium bg-red-600 text-white shadow-sm hover:bg-red-700 press-scale"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Coba Lagi
-                </button>
+                </Button>
                 <p className="text-xs text-red-600/60 dark:text-red-400/50">
                   {isTimeout
                     ? 'Server timeout (query berat dengan filter). Mencoba ulang biasanya berhasil.'
@@ -311,7 +328,7 @@ export function SectionHeader({ icon, title, description, action }: { icon: Reac
         {action && <div className="ml-auto min-w-0 flex items-center gap-2">{action}</div>}
       </div>
       {description && (
-        <p className="mt-1 text-[11px] leading-snug text-muted-foreground/70">{description}</p>
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{description}</p>
       )}
     </div>
   );

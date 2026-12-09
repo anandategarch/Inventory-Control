@@ -160,12 +160,12 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
           <span className="text-foreground tabular-nums">{flip.weekLabel}</span>
         </span>
         {data?.cached && (
-          <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5">
             cache
           </Badge>
         )}
         {data?.stale && (
-          <Badge variant="outline" className="text-[10px] font-normal text-amber-600 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+          <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
             stale
           </Badge>
         )}
@@ -174,20 +174,19 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
       <div className="flex items-center gap-2 flex-wrap text-xs">
         <span className="tabular-nums font-medium">
           <span className="text-muted-foreground">{flip.period1Label}</span>{' '}
-          <span className={flip.qtyP1 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}>
+          <span className={flip.qtyP1 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}>
             ({fmtNum(flip.qtyP1, '', false)})
           </span>
         </span>
         <span className="text-muted-foreground">→</span>
         <span className="tabular-nums font-medium">
           <span className="text-muted-foreground">{flip.period2Label}</span>{' '}
-          <span className={flip.qtyP2 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}>
+          <span className={flip.qtyP2 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}>
             ({fmtNum(flip.qtyP2, '', false)})
           </span>
         </span>
         <span className="text-muted-foreground">·</span>
-        <span className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-medium ${cb.className}`}>
-          <span aria-hidden>{cb.emoji}</span>
+        <span className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[11px] font-medium ${cb.className}`}>
           Disparity {fmtDecimal(flip.disparityPct, 1)}% ({categoryDisplay})
         </span>
       </div>
@@ -207,15 +206,15 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
         <div className="text-center text-muted-foreground text-xs py-4">
           <Shuffle className="h-5 w-5 text-muted-foreground/40 mx-auto mb-1.5" />
           Tidak ada outlet yang flip antara {flip.period1Label} → {flip.period2Label}.
-          <p className="text-[10px] text-muted-foreground/70 mt-1">
+          <p className="text-[11px] text-muted-foreground mt-1">
             Semua outlet konsisten arah (tidak flip) atau hanya muncul di 1 periode.
           </p>
         </div>
       ) : (
         <div className="space-y-2">
           {/* Sort info banner */}
-          <div className="text-[10px] text-muted-foreground flex items-center gap-1.5 px-1 flex-wrap">
-            <span aria-hidden>🔀</span>
+          <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 px-1 flex-wrap">
+            <Shuffle className="h-3 w-3" aria-hidden />
             <span>
               Diurutkan by <span className="font-medium text-foreground">Flip Disparity %</span> ascending
               (terkecil = paling balanced di atas).
@@ -236,27 +235,27 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
               <span className="text-xs font-semibold text-chart-2 tabular-nums">
                 {flip.period1Label} → {flip.period2Label} · {flip.weekLabel}
               </span>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
+              <span className="text-[11px] text-muted-foreground tabular-nums">
                 ({unifiedRows.length} outlet flip)
               </span>
             </div>
             {/* Totals */}
-            <div className="px-2.5 py-1 text-[10px] text-muted-foreground border-b border-chart-2/15 dark:border-chart-2/25 flex items-center gap-3 flex-wrap tabular-nums">
+            <div className="px-2.5 py-1 text-[11px] text-muted-foreground border-b border-chart-2/15 dark:border-chart-2/25 flex items-center gap-3 flex-wrap tabular-nums">
               <span>
                 Total P1:{' '}
-                <span className={totals.p1 < 0 ? 'text-red-600 dark:text-red-400 font-medium' : 'text-emerald-600 dark:text-emerald-400 font-medium'}>
+                <span className={totals.p1 < 0 ? 'text-red-600 dark:text-red-400 font-medium' : 'text-emerald-700 dark:text-emerald-400 font-medium'}>
                   {fmtNum(totals.p1, '', false)}
                 </span>
               </span>
               <span>
                 Total P2:{' '}
-                <span className={totals.p2 < 0 ? 'text-red-600 dark:text-red-400 font-medium' : 'text-emerald-600 dark:text-emerald-400 font-medium'}>
+                <span className={totals.p2 < 0 ? 'text-red-600 dark:text-red-400 font-medium' : 'text-emerald-700 dark:text-emerald-400 font-medium'}>
                   {fmtNum(totals.p2, '', false)}
                 </span>
               </span>
               <span>
                 Net:{' '}
-                <span className={totals.net < 0 ? 'text-red-600 dark:text-red-400 font-medium' : 'text-emerald-600 dark:text-emerald-400 font-medium'}>
+                <span className={totals.net < 0 ? 'text-red-600 dark:text-red-400 font-medium' : 'text-emerald-700 dark:text-emerald-400 font-medium'}>
                   {fmtNum(totals.net, '', false)}
                 </span>
               </span>
@@ -266,14 +265,14 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
               <Table className="min-w-[640px]">
                 <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
                   <TableRow className="border-b hover:bg-transparent">
-                    <TableHead className="text-[10px] font-semibold uppercase tracking-wider h-8">Outlet</TableHead>
-                    <TableHead className="text-[10px] font-semibold uppercase tracking-wider h-8">Area</TableHead>
-                    <TableHead className="text-[10px] font-semibold uppercase tracking-wider h-8">PIC</TableHead>
-                    <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider h-8">P1 QTY</TableHead>
-                    <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider h-8">P2 QTY</TableHead>
-                    <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider h-8">Δ QTY</TableHead>
-                    <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider h-8">Net</TableHead>
-                    <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider h-8">🔀 Flip %</TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider h-8">Outlet</TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider h-8">Area</TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider h-8">PIC</TableHead>
+                    <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider h-8">P1 QTY</TableHead>
+                    <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider h-8">P2 QTY</TableHead>
+                    <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider h-8">Δ QTY</TableHead>
+                    <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider h-8">Net</TableHead>
+                    <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider h-8"><Shuffle className="h-3 w-3 inline" aria-hidden /> Flip %</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -301,12 +300,12 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-[11px] text-muted-foreground py-1.5 tabular-nums">{r.area || '—'}</TableCell>
-                        <TableCell className="text-[11px] text-muted-foreground py-1.5">{r.pic || '—'}</TableCell>
+                        <TableCell className="text-[11px] text-muted-foreground py-1.5 tabular-nums">{r.area || '–'}</TableCell>
+                        <TableCell className="text-[11px] text-muted-foreground py-1.5">{r.pic || '–'}</TableCell>
                         {/* P1 QTY — signed, color-coded */}
                         <TableCell
                           className={`text-right text-[11px] py-1.5 tabular-nums font-medium ${
-                            p1Loss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
+                            p1Loss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'
                           }`}
                         >
                           {fmtNum(r.p1Qty, '', false)}
@@ -314,7 +313,7 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
                         {/* P2 QTY — signed, color-coded */}
                         <TableCell
                           className={`text-right text-[11px] py-1.5 tabular-nums font-medium ${
-                            p2Loss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
+                            p2Loss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'
                           }`}
                         >
                           {fmtNum(r.p2Qty, '', false)}
@@ -322,7 +321,7 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
                         {/* Δ QTY = P2 - P1 (magnitude of change, signed) */}
                         <TableCell
                           className={`text-right text-[11px] py-1.5 tabular-nums ${
-                            deltaLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
+                            deltaLoss ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'
                           }`}
                         >
                           {r.delta >= 0 ? '+' : ''}{fmtNum(r.delta, '', false)}
@@ -330,14 +329,14 @@ export function FlipDrillPanel({ item, flip, area, kelompok, pic }: FlipDrillPan
                         {/* Net = P1 + P2 (balance — 0 = perfectly balanced) */}
                         <TableCell
                           className={`text-right text-[11px] py-1.5 tabular-nums font-medium ${
-                            netLoss ? 'text-red-600 dark:text-red-400' : r.net > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'
+                            netLoss ? 'text-red-600 dark:text-red-400' : r.net > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'
                           }`}
                         >
                           {fmtNum(r.net, '', false)}
                         </TableCell>
                         {/* Flip % — sort key (ASC = most balanced at top) */}
                         <TableCell className="text-right py-1.5">
-                          <Badge variant="outline" className={`text-[9px] h-4 px-1 font-medium tabular-nums ${flipBadgeClass}`}>
+                          <Badge variant="outline" className={`text-[11px] h-4 px-1 font-medium tabular-nums ${flipBadgeClass}`}>
                             {fmtDecimal(flipPct, 1)}%
                           </Badge>
                         </TableCell>

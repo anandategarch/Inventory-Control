@@ -51,20 +51,23 @@ export const PrioritySummaryCard = memo(function PrioritySummaryCard({
     r.priorityScore >= 55
       ? 'text-red-600 dark:text-red-400'
       : r.priorityScore >= 30
-      ? 'text-amber-600 dark:text-amber-400'
-      : 'text-emerald-600 dark:text-emerald-400';
+      ? 'text-amber-700 dark:text-amber-400'
+      : 'text-emerald-700 dark:text-emerald-400';
 
   const scoreBarColor =
-    r.priorityScore >= 55 ? 'bg-red-500' : r.priorityScore >= 30 ? 'bg-amber-500' : 'bg-emerald-500';
+    r.priorityScore >= 55 ? 'bg-red-600' : r.priorityScore >= 30 ? 'bg-amber-600' : 'bg-emerald-600';
 
+  // Anti-slop audit-001 #9: TIER-1 executive card — slightly stronger border
+  // + text-base title (vs the text-sm amber-chip recipe the 40+ analysis
+  // cards share) so priority cards read heavier than complement cards.
   return (
-    <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20 border-amber-200/50 dark:border-amber-900/40">
-      <CardHeader className="pb-3 border-b bg-gradient-to-r from-amber-50/50 to-transparent dark:from-amber-950/20">
-        <CardTitle className="text-sm flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+    <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20 border-amber-300/70 dark:border-amber-800/50">
+      <CardHeader className="pb-3 border-b">
+        <CardTitle className="text-base flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <Target className="h-3.5 w-3.5" />
           </span>
-          Priority Summary — Kenapa Resto Ini Prioritas?
+          Priority Summary: Kenapa Resto Ini Prioritas?
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-4">
@@ -113,11 +116,11 @@ export const PrioritySummaryCard = memo(function PrioritySummaryCard({
 
         {/* Signal Badges — 9 key signals (FIX UIUX-D S2: 10 → 9, twin removed) */}
         <div className="flex flex-wrap gap-1.5">
-          <Badge variant="outline" className={`text-xs ${r.metrics.direction === 'LOSS' ? 'text-red-600 border-red-200 dark:text-red-400 dark:border-red-900' : 'text-emerald-600 border-emerald-200 dark:text-emerald-400 dark:border-emerald-900'}`}>
+          <Badge variant="outline" className={`text-xs ${r.metrics.direction === 'LOSS' ? 'text-red-600 border-red-200 dark:text-red-400 dark:border-red-900' : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:text-emerald-400 dark:border-emerald-900'}`}>
             {r.metrics.direction}
           </Badge>
           {r.signals.directionFlip && (
-            <Badge variant="outline" className="text-xs text-amber-600 border-amber-200 dark:text-amber-400 dark:border-amber-900">
+            <Badge variant="outline" className="text-xs text-amber-700 dark:text-amber-400 border-amber-200 dark:text-amber-400 dark:border-amber-900">
               <AlertTriangle className="h-2.5 w-2.5 mr-0.5" /> Flip
             </Badge>
           )}
@@ -147,7 +150,7 @@ export const PrioritySummaryCard = memo(function PrioritySummaryCard({
             </Badge>
           )}
           {r.signals.noToleranceItems > 0 && (
-            <Badge variant="outline" className="text-xs text-amber-600 border-amber-200 dark:text-amber-400 dark:border-amber-900">
+            <Badge variant="outline" className="text-xs text-amber-700 dark:text-amber-400 border-amber-200 dark:text-amber-400 dark:border-amber-900">
               Tanpa Tol: {r.signals.noToleranceItems}
             </Badge>
           )}
@@ -170,7 +173,7 @@ export const PrioritySummaryCard = memo(function PrioritySummaryCard({
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Analisa Priority Engine</p>
           {r.analysis.map((a, j) => (
             <p key={j} className="text-[11px] text-muted-foreground flex items-start gap-1.5 leading-tight">
-              <span className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">•</span>
+              <span className="text-amber-700 dark:text-amber-400 mt-0.5 shrink-0">•</span>
               <span>{a}</span>
             </p>
           ))}

@@ -813,3 +813,23 @@ invalidasi 20 route (compliance/chronic-outlets didaftarkan — bug nyata),
 tab keep-alive forceMount, §8.6 work_mem 32MB, §8.7 useMemo + §8.8 keydown
 baru, §14 git identity; renumber §8.7→8.9. Sebelumnya: DOC-UPDATE-2 (SWR,
 tab/sheet pattern, heatmap conventions; cached routes 5 → 9).*
+
+## §15 Kontrak Warna (Color Contract) — audit-001 #10 / R-29+R-31
+
+Satu tabel makna warna untuk seluruh dashboard. Setiap keputusan pemakaian warna harus bisa dipetakan ke baris di bawah; kalau tidak, warnanya salah (atau kontraknya yang harus diperbarui secara eksplisit).
+
+| Warna | Makna (satu-satunya) | Wujud khas | Jangan dipakai untuk |
+|---|---|---|---|
+| **Red** (`red-600/700`, `--chart-loss`) | LOSS, kritis, memburuk, dampak negatif | nilai LOSS, verdict KRITIS, chip "↗ Memburuk", kaki naik BridgeWaterfall (deviasi membesar) | penanda netral |
+| **Emerald** (`emerald-700 light / -400 dark`, `--chart-surplus`) | SURPLUS, sehat, membaik, dampak positif | nilai surplus, verdict SEHAT, kaki turun waterfall | warning |
+| **Amber** (`amber-700 light / -400 dark`, `--chart-waste`) | aksen brand + kategori WASTE + warning | header/border brand, kategori waste pada chart & tabel, badge "Memperbarui…", tekanan harga (price up), status PERLU PERHATIAN | skor prioritas, growth, "memburuk" |
+| **Zinc / neutral** (`--chart-residual`, muted) | netral, residual, data-quality, anchor | anchor waterfall, anomali (noise, bukan vonis), chip STABIL | vonis baik/buruk |
+| **Traffic-light triad** (red/amber/emerald bersama) | skala severity 3 tingkat (kritis → perhatian → sehat) | severityColor() (ABNORMAL/WARNING/NORMAL), score bar PrioritySummary | skala berbeda dari severity |
+
+Aturan turunan:
+
+1. **Teks nilai** memakai shade yang lolos WCAG AA: light `red-600`/`amber-700`/`emerald-700`, dark `-400` (audit-001 #1/#2). CTA putih-di-atas-amber = `bg-amber-700` (varian `amber` di `ui/button.tsx`), bukan amber-600.
+2. **Chart** hanya lewat token `--chart-*` di `globals.css` (light + `.dark` overrides) — tidak ada hex duplikat di TS (audit-001 #13b).
+3. Amber **boleh** jadi aksen brand karena WASTE dan warning memang satu domain bisnis ini (waste = hal yang perlu diperhatikan). Itu sebabnya amber boleh membawa TIGA makna itu — dan hanya itu.
+
+*Added by Agent ANTI-SLOP-FIX (audit-001 #10): kontrak warna tertulis pertama.*

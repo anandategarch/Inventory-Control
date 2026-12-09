@@ -32,7 +32,7 @@ export function ImportResultSummary({ result }: { result: UploadResult }) {
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold">{w.weekLabel}</span>
-              {w.status === 'IMPORTED' && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
+              {w.status === 'IMPORTED' && <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />}
               {w.status === 'ERROR' && <AlertCircle className="h-4 w-4 text-red-600" />}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -48,7 +48,7 @@ export function ImportResultSummary({ result }: { result: UploadResult }) {
 
       {result.existingWeeks.length > 0 && (
         <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400 text-sm">
-          ℹ️ Week sudah ada (skipped): {result.existingWeeks.join(', ')}
+          Week sudah ada (skipped): {result.existingWeeks.join(', ')}
         </div>
       )}
     </div>

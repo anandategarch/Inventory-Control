@@ -196,7 +196,7 @@ export function RestoAnalysis({ analysisData }: { analysisData?: AnalysisData })
           </span>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium">Filter Resto</p>
-            <p className="text-[11px] text-muted-foreground">Pilih outlet untuk dianalisis — periode mengikuti Bulan/Minggu aktif.</p>
+            <p className="text-[11px] text-muted-foreground">Pilih outlet untuk dianalisis, periode mengikuti Bulan/Minggu aktif.</p>
           </div>
           {/* FIX (UIUX-D D2): w-80 → w-full max-w-80 — 320px fixed overflowed
               the 375px viewport (row ≈408px with icon+gaps); the picker now
@@ -309,7 +309,7 @@ export function RestoAnalysis({ analysisData }: { analysisData?: AnalysisData })
       <SectionHeader
         icon={<Gauge className="h-4 w-4 text-muted-foreground" />}
         title="Profil Outlet"
-        description="Bagaimana kondisi outlet terpilih — performa, perilaku, historis, benchmark, dan risiko item?"
+        description="Bagaimana kondisi outlet terpilih: performa, perilaku, historis, benchmark, dan risiko item?"
       />
       {/* FIX (BUG-2-a #2): the 6 profile cards only render with a full
           restoProfile — on a partial payload (ingest race) a partial-state

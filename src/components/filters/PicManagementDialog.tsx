@@ -170,17 +170,17 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
     onSuccess: (d) => {
       if (d.success) {
         toast({
-          title: '✅ PIC disimpan',
+          title: 'PIC disimpan',
           description: `${d.pic.outletCode} → ${d.pic.pic}`,
         });
         setEditingCode(null);
         setEditValue('');
       } else {
-        toast({ title: '❌ Gagal menyimpan', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Gagal menyimpan', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
       }
     },
     onError: (e: any) => {
-      toast({ title: '❌ Gagal menyimpan', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
+      toast({ title: 'Gagal menyimpan', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
     },
   });
 
@@ -191,13 +191,13 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
     },
     onSuccess: (d) => {
       if (d.success) {
-        toast({ title: '✅ PIC dihapus' });
+        toast({ title: 'PIC dihapus' });
       } else {
-        toast({ title: '❌ Gagal menghapus', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Gagal menghapus', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
       }
     },
     onError: (e: any) => {
-      toast({ title: '❌ Gagal menghapus', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
+      toast({ title: 'Gagal menghapus', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
     },
   });
 
@@ -213,17 +213,17 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
     onSuccess: (d) => {
       if (d.success) {
         toast({
-          title: '✅ Import PIC selesai',
+          title: 'Import PIC selesai',
           description: `${d.imported} PIC berhasil diimpor${d.errorCount > 0 ? ` (${d.errorCount} error)` : ''}`,
         });
         setCsvContent('');
         setImportOpen(false);
       } else {
-        toast({ title: '❌ Gagal import', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
+        toast({ title: 'Gagal import', description: d.error || 'Error tidak diketahui', variant: 'destructive' });
       }
     },
     onError: (e: any) => {
-      toast({ title: '❌ Gagal import', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
+      toast({ title: 'Gagal import', description: (e instanceof Error ? e.message : 'Network error'), variant: 'destructive' });
     },
   });
 
@@ -274,7 +274,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
   function saveEdit(outletCode: string) {
     const pic = editValue.trim();
     if (!pic) {
-      toast({ title: '❌ PIC tidak boleh kosong', variant: 'destructive' });
+      toast({ title: 'PIC tidak boleh kosong', variant: 'destructive' });
       return;
     }
     savePicMutation.mutate({ outletCode, pic }, { onSettled: invalidateAll });
@@ -289,7 +289,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
 
   function handleImport() {
     if (!csvContent.trim()) {
-      toast({ title: '❌ CSV kosong', description: 'Tempel konten CSV terlebih dahulu', variant: 'destructive' });
+      toast({ title: 'CSV kosong', description: 'Tempel konten CSV terlebih dahulu', variant: 'destructive' });
       return;
     }
     importMutation.mutate(csvContent, { onSettled: invalidateAll });
@@ -350,7 +350,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
                 <Button
                   variant={filterNoPic ? 'default' : 'outline'}
                   size="sm"
-                  className="h-7 text-[11px]"
+                  className="h-8 text-[11px]"
                   onClick={() => setFilterNoPic((v) => !v)}
                 >
                   {filterNoPic ? '✓ Tampilkan semua' : 'Lihat yang belum ada PIC'}
@@ -461,7 +461,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
                                 <Input
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="h-7 text-xs flex-1"
+                                  className="h-8 text-xs flex-1"
                                   autoFocus
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') saveEdit(o.code);
@@ -473,7 +473,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 px-2 text-xs text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                                  className="h-8 px-2 text-xs text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                                   disabled={savePicMutation.isPending}
                                   onClick={() => saveEdit(o.code)}
                                   title="Simpan"
@@ -487,7 +487,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 px-2 text-xs text-muted-foreground"
+                                  className="h-8 px-2 text-xs text-muted-foreground"
                                   disabled={savePicMutation.isPending}
                                   onClick={cancelEdit}
                                   title="Batal"
@@ -503,7 +503,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
                                 title="Klik untuk mengedit PIC"
                               >
                                 <span className={`truncate ${o.pic ? 'text-foreground' : 'text-muted-foreground italic'}`}>
-                                  {o.pic || '— belum diset —'}
+                                  {o.pic || '– belum diset –'}
                                 </span>
                                 <Pencil className="h-3 w-3 text-muted-foreground/60 opacity-0 group-hover:opacity-100 shrink-0" />
                               </button>
@@ -514,7 +514,7 @@ export function PicManagementDialog({ open, onOpenChange }: PicManagementDialogP
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2 text-[11px] text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30"
+                                className="h-8 px-2 text-[11px] text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30"
                                 disabled={deletePicMutation.isPending}
                                 onClick={() => setPendingRemove(o.code)}
                                 title={`Hapus PIC untuk ${o.code}`}

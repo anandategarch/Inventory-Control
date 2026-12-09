@@ -56,10 +56,15 @@ import { fmtHeatmapCompact, fmtIDR } from '@/lib/format';
 import { getTooltipStyle } from '@/lib/chart-constants';
 import type { PriceEffectSummary } from '@/hooks/usePriceEffect';
 
-// Semantic colors — tokens only (zinc anchors, amber positive legs,
-// green negative legs = improvement; dark-mode variants resolve via CSS vars).
+// Semantic colors — tokens only (zinc anchors, RED positive legs, green
+// negative legs = improvement; dark-mode variants resolve via CSS vars).
 const ANCHOR_COLOR = 'var(--chart-residual)';
-const LEG_UP_COLOR = 'var(--chart-waste)';
+// Anti-slop audit-001 #10: up-legs grow |nominal deviasi| = WORSENING →
+// the LOSS/kritis token (red), matching the app-wide "memburuk" signal
+// (compact-row "↗ Memburuk" chip is red). Was amber (the waste token),
+// which overloaded amber with a 7th meaning (see docs/CONVENTIONS.md color
+// contract: amber = brand accent + WASTE + warning — never "worsening").
+const LEG_UP_COLOR = 'var(--chart-loss)';
 // P23 A7: negative legs (deviation shrinking) read as IMPROVEMENT — use the
 // surplus token (green), matching PriceEffectCard's effectColor (negative
 // effect = emerald). Was var(--chart-loss) (red) — inverted semantics.
@@ -117,7 +122,25 @@ function fmtLeg(row: BridgeRow): string {
  * X tick — always the full signed labels (desktop-only app — the
  * < sm compact-tick matchMedia variant was removed).
  */
-function buildRows(s: SummaryWithAnomaly): BridgeRow[] {
+function buildRows(sRaw: SummaryWithAnomaly): BridgeRow[] {
+  // Anti-slop audit-001 #18: NaN-proof bridge — a single non-finite input
+  // (e.g. a 0/0 ratio upstream) would poison every running level and make
+  // Recharts emit NaN x/y SVG attributes. Clamp to 0: a garbage leg reads
+  // as "no contribution", which is the honest rendering for garbage in.
+  const FIN = (v: number | null | undefined) =>
+    (v != null && Number.isFinite(v) ? v : 0);
+  const s: SummaryWithAnomaly = {
+    ...sRaw,
+    prevTotalNominal: FIN(sRaw.prevTotalNominal),
+    priceEffect: FIN(sRaw.priceEffect),
+    qtyEffect: FIN(sRaw.qtyEffect),
+    newNominal: FIN(sRaw.newNominal),
+    goneNominal: FIN(sRaw.goneNominal),
+    currTotalNominal: FIN(sRaw.currTotalNominal),
+    newItems: FIN(sRaw.newItems),
+    goneItems: FIN(sRaw.goneItems),
+    anomalyNominal: FIN(sRaw.anomalyNominal),
+  };
   const sign = (v: number) => (v >= 0 ? '+' : '−');
   const defs: Array<{
     key: string; name: string;
@@ -143,7 +166,7 @@ function buildRows(s: SummaryWithAnomaly): BridgeRow[] {
   if (Math.abs(anomaly) > 0.005) {
     defs.push({
       key: 'anomaly', name: 'Anomali Data', value: anomaly, kind: 'leg',
-      note: 'Item dengan nominal tanpa kuantitas tercatat (qty=0) — tidak bisa didekomposisi harga/kuantitas',
+      note: 'Item dengan nominal tanpa kuantitas tercatat (qty=0): tidak bisa didekomposisi harga/kuantitas',
     });
   }
   defs.push({ key: 'curr', name: 'Sekarang', value: s.currTotalNominal, kind: 'anchor' });
@@ -272,7 +295,7 @@ export const BridgeWaterfall = memo(function BridgeWaterfall({ summary }: { summ
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <p className="text-xs text-muted-foreground">
           <span className="font-medium text-foreground/70">Dari perubahan nominal, berapa dari harga vs kuantitas?</span>
-          {' '}— jembatan harga · kuantitas · item baru/hilang{hasAnomaly ? ' · anomali' : ''}
+          {' '}: jembatan harga · kuantitas · item baru/hilang{hasAnomaly ? ' · anomali' : ''}
         </p>
         <p className="text-[11px] text-muted-foreground tabular-nums">
           Rekonsiliasi: {fmtIDR(summary.prevTotalNominal)} → {fmtIDR(summary.currTotalNominal)}
@@ -283,12 +306,12 @@ export const BridgeWaterfall = memo(function BridgeWaterfall({ summary }: { summ
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ left: 0, right: 4, top: 6, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" className="opacity-60" />
-            <XAxis dataKey="label" interval={0} fontSize={10} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} />
+            <XAxis dataKey="label" interval={0} fontSize={11} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} />
             <YAxis
               width={40}
               domain={[yLo, yHi]}
               tickFormatter={(v: number) => (v === 0 ? '0' : fmtHeatmapCompact(v))}
-              fontSize={10}
+              fontSize={11}
               stroke="var(--muted-foreground)"
               tickLine={false}
               axisLine={false}

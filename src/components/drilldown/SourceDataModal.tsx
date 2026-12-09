@@ -197,7 +197,7 @@ export function SourceDataModal() {
             <div className="flex items-center gap-3 p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
               {/* P23 B10: EN fallback prefix translated (VH-7/i18n sweep). */}
               <p className="text-sm text-red-600 dark:text-red-400 flex-1">Gagal memuat: {drill.error.message}</p>
-              <Button variant="outline" size="sm" className="h-7 text-xs shrink-0" onClick={() => drill.refetch()}>
+              <Button variant="outline" size="sm" className="h-9 text-xs shrink-0" onClick={() => drill.refetch()}>
                 Coba Lagi
               </Button>
             </div>
@@ -221,7 +221,7 @@ export function SourceDataModal() {
               {/* H-12: the modal shares the drawer's limit-50 queryKey (see the
                   useDrilldown call above) — the old "maks 500" hint could never
                   fire. Full data remains traceable via the source Excel. */}
-              {records.length === 50 && ' (50 record pertama — data lengkap ada di Excel sumber)'}
+              {records.length === 50 && ' (50 record pertama: data lengkap ada di Excel sumber)'}
             </span>
             <Badge variant="outline" className="text-[11px]">
               Dapat ditelusuri ke Excel sumber
@@ -294,17 +294,17 @@ function VirtualizedRecordsTable({ records }: { records: DrilldownRecord[] }) {
               <tr key={r.id} ref={rowVirtualizer.measureElement} data-index={virtualRow.index}
                   className="border-b hover:bg-muted/40">
                 <td className="p-2">
-                  <div className="font-medium">{r.outlet?.name ?? '—'}</div>
-                  <div className="text-[11px] text-muted-foreground">{r.outlet?.code ?? '—'}</div>
-                  <div className="text-[11px] text-muted-foreground">{r.outlet?.area ?? '—'}</div>
+                  <div className="font-medium">{r.outlet?.name ?? '–'}</div>
+                  <div className="text-[11px] text-muted-foreground">{r.outlet?.code ?? '–'}</div>
+                  <div className="text-[11px] text-muted-foreground">{r.outlet?.area ?? '–'}</div>
                 </td>
                 <td className="p-2 font-medium">
-                  {r.item?.name ?? '—'}
+                  {r.item?.name ?? '–'}
                   {r.item?.satuan && <div className="text-[11px] text-muted-foreground">{r.item.satuan}</div>}
                 </td>
                 <td className="p-2">
-                  <div>{r.period?.weekLabel ?? '—'}</div>
-                  <div className="text-[11px] text-muted-foreground">{r.period?.monthLabel ?? '—'}</div>
+                  <div>{r.period?.weekLabel ?? '–'}</div>
+                  <div className="text-[11px] text-muted-foreground">{r.period?.monthLabel ?? '–'}</div>
                 </td>
                 {/* P23 B10: QTY BOM/COM/Waste/Susut/Trial = non-negative volumes → neutral;
                     QTY Dev / QTY LS / Nom Dev = signed → minus-red only (PDF negColor). */}
@@ -319,13 +319,13 @@ function VirtualizedRecordsTable({ records }: { records: DrilldownRecord[] }) {
                 <td className="p-2 text-right">{fmtIDR(r.nominal?.sales ?? null)}</td>
                 <td className="p-2 text-right">{fmtPctAbs(r.derived?.pctQtyDeviasiToBom ?? null)}</td>
                 <td className="p-2 text-right">
-                  {r.derived?.tolerancePct != null ? fmtPctAbs(r.derived.tolerancePct) : '—'}
+                  {r.derived?.tolerancePct != null ? fmtPctAbs(r.derived.tolerancePct) : '–'}
                 </td>
                 <td className="p-2 text-right">{fmtPctAbs(r.derived?.residualRatio ?? null)}</td>
                 <td className={`p-2 text-center font-semibold ${directionColor(r.derived?.direction ?? null)}`}>
-                  {r.derived?.direction?.[0] ?? '—'}
+                  {r.derived?.direction?.[0] ?? '–'}
                 </td>
-                <td className="p-2 text-muted-foreground">{r.source?.fileName ?? '—'}</td>
+                <td className="p-2 text-muted-foreground">{r.source?.fileName ?? '–'}</td>
               </tr>
             );
           })}

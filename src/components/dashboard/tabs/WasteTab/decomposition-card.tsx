@@ -160,10 +160,10 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <BarChart3 className="h-3.5 w-3.5" />
           </span>
-          Dekomposisi Loss — Terjelaskan vs Residual
+          Dekomposisi Loss: Terjelaskan vs Residual
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
-          Loss yang terjelaskan peluruhan (waste + susut + trial) vs residual (tak terjelaskan) per outlet —
+          Loss yang terjelaskan peluruhan (waste + susut + trial) vs residual (tak terjelaskan) per outlet:
           {showAll ? ` semua ${chartData.length} outlet` : ` ${Math.min(INITIAL_OUTLETS, chartData.length)} outlet dengan loss terbesar`}.
           {/* FIX (UIUX-C T1): subtitle pakai explainedShare (denominator totalLoss) — konsisten meter W10. */}
           Window: {fmtPctId(attribution.explainedShare)} loss terjelaskan.
@@ -182,7 +182,7 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
             <div
               className="h-64"
               role="img"
-              aria-label={`Bar chart dekomposisi loss W/S/T vs residual per outlet (${chartData.length} outlet teratas by total loss) — loss terjelaskan ${fmtPctId(attribution.explainedShare)} dari total loss`}
+              aria-label={`Bar chart dekomposisi loss W/S/T vs residual per outlet (${chartData.length} outlet teratas by total loss), loss terjelaskan ${fmtPctId(attribution.explainedShare)} dari total loss`}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ left: 0, right: 0, top: 10, bottom: 0 }}>
@@ -192,7 +192,7 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
                       into ±3px slots (unreadable smear). Above 40 rows the
                       axis keeps only start/end ticks; the expand behavior
                       itself stays (bars + tooltips remain useful). */}
-                  <XAxis dataKey="name" fontSize={10} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} interval={chartData.length > 40 ? 'preserveStartEnd' : 0} angle={-35} textAnchor="end" height={52} />
+                  <XAxis dataKey="name" fontSize={11} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} interval={chartData.length > 40 ? 'preserveStartEnd' : 0} angle={-35} textAnchor="end" height={52} />
                   <YAxis tickFormatter={(v) => (v === 0 ? '0' : fmtHeatmapCompact(v))} fontSize={11} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} width={54} />
                   <Tooltip
                     cursor={{ fill: 'var(--muted)', opacity: 0.4, stroke: 'var(--muted-foreground)', strokeWidth: 1, strokeDasharray: '3 3' }}
@@ -239,8 +239,8 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
                   {/* Epistemic guard (spec W10): the scenarios are HYPOTHESES,
                       not measurements — badge kept visible even collapsed. */}
                   <span
-                    title="Skenario p mengasumsikan p × residual adalah waste tak tercatat — angka hasil asumsi, bukan pengukuran."
-                    className="inline-flex items-center rounded-full bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
+                    title="Skenario p mengasumsikan p × residual adalah waste tak tercatat: angka hasil asumsi, bukan pengukuran."
+                    className="inline-flex items-center rounded-full bg-amber-100/80 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
                   >
                     HIPOTESIS
                   </span>
@@ -291,7 +291,7 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
                       <div
                         className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
                         role="img"
-                        aria-label={`Residual ${fmtPct(attribution.residualShare, false, 1)} dari total loss — identik dengan NET loss secara konstruksi`}
+                        aria-label={`Residual ${fmtPct(attribution.residualShare, false, 1)} dari total loss, identik dengan NET loss secara konstruksi`}
                       >
                         <div
                           className={SEGMENT_CLS.residual}
@@ -321,7 +321,7 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
                             <tr key={s.p} className="border-b border-border/60 last:border-0">
                               <td className="py-1.5 pr-2">
                                 <span className="font-semibold">{fmtPct(s.p, false, 0)}</span>
-                                {s.p === attribution.decile.p && <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">sensitivitas</span>}
+                                {s.p === attribution.decile.p && <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">sensitivitas</span>}
                               </td>
                               <td className="py-1.5 pr-2 text-right">{fmtIDR(s.trueWaste)}</td>
                               <td className="py-1.5 pr-2 text-right">{fmtPct(s.impliedWasteToSales, false, 2)}</td>
@@ -340,16 +340,16 @@ export const LossDecompositionCard = memo(function LossDecompositionCard({
                       <p className="flex-1 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
                         {attribution.disclosure}
                         {attribution.decile.outletsExcluded > 0 && (
-                          <> Decile dihitung atas {attribution.decile.outletsRanked} outlet ber-sales &gt; 0 ({attribution.decile.outletsExcluded} outlet sales = 0 dikecualikan — rasio tak terdefinisi).</>
+                          <> Decile dihitung atas {attribution.decile.outletsRanked} outlet ber-sales &gt; 0 ({attribution.decile.outletsExcluded} outlet sales = 0 dikecualikan: rasio tak terdefinisi).</>
                         )}
                       </p>
                       <FormulaInfo
                         formula="residual = sign(dev) × max(0, |dev| − (|W|+|S|+|T|)) · trueWaste(p) = W + p × residual"
                         description={
                           'UNTUK APA: menguji seberapa robust kesimpulan "loss terjelaskan W/S/T" terhadap asumsi bahwa residual BUKAN waste tak tercatat.\n' +
-                          'CARA BACA: p = 0 berarti seluruh residual bukan waste (waste tercatat = waste sebenarnya); p = 50% berarti separuh residual dianggap waste tak tercatat. Kolom "pindah decile" = berapa outlet berpindah ≥ 1 decile ranking waste/sales bila asumsi p benar — makin kecil, makin robust prioritas anti-waste Anda.\n' +
+                          'CARA BACA: p = 0 berarti seluruh residual bukan waste (waste tercatat = waste sebenarnya); p = 50% berarti separuh residual dianggap waste tak tercatat. Kolom "pindah decile" = berapa outlet berpindah ≥ 1 decile ranking waste/sales bila asumsi p benar, makin kecil, makin robust prioritas anti-waste Anda.\n' +
                           'CONTOH: bila p = 50% hanya menggeser 12/344 outlet, daftar prioritas waste Anda hampir tidak berubah walau asumsi residual salah separuh.\n' +
-                          'ACTION: jangan menuduh outlet berdasarkan skenario — triangulasi dulu dengan audit screen keteraturan entri (W9) sebelum kesimpulan.'
+                          'ACTION: jangan menuduh outlet berdasarkan skenario, triangulasi dulu dengan audit screen keteraturan entri (W9) sebelum kesimpulan.'
                         }
                         example="W = Rp 16,4 M, residual = Rp 96,2 M → p = 50%: true waste = Rp 64,5 M"
                       />

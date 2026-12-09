@@ -123,7 +123,7 @@ export const TopItemsByNominal = memo(function TopItemsByNominal({ data }: { dat
             description="Belum ada item dengan deviasi pada periode ini."
           />
         )}
-        <p className="text-[10px] text-muted-foreground px-4 pb-3 pt-1">💡 Bar length = |Nominal|. Klik untuk drill-down.</p>
+        <p className="text-[11px] text-muted-foreground px-4 pb-3 pt-1">Bar length = |Nominal|. Klik untuk drill-down.</p>
       </CardContent>
     </Card>
   );

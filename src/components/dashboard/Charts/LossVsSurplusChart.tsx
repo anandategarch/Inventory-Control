@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { AnalysisData } from '@/hooks/useAnalysis';
-import { fmtHeatmapCompact, fmtIDR, formatByPreset } from '@/lib/format';
+import { fmtHeatmapCompact, fmtIDR } from '@/lib/format';
 import { FormulaInfo } from '@/components/dashboard/FormulaInfo';
 import { getTooltipStyle } from '@/lib/chart-constants';
 import {
@@ -15,11 +15,13 @@ import { memo } from 'react';
 
 export const LossVsSurplusChart = memo(function LossVsSurplusChart({ data }: { data: AnalysisData }) {
   const l = data.lossVsSurplus;
-  // FIX: l.loss/l.surplus are RECORD COUNTS, not QTY sums.
-  // Label was "qty" (misleading) — changed to "records" for clarity.
+  // Anti-slop audit-001 #13a: bars now plot the NOMINAL (Rp) impact — the
+  // money magnitude is what the nominal boxes below quote, and what drives
+  // investigation priority. The record counts moved into the subtitle so no
+  // business information was lost (record count ≠ Rp impact).
   const chartData = [
-    { name: 'LOSS', records: l.loss, nominal: l.lossNominal, color: 'var(--chart-loss)' },
-    { name: 'SURPLUS', records: l.surplus, nominal: l.surplusNominal, color: 'var(--chart-surplus)' },
+    { name: 'LOSS', nominal: Math.abs(l.lossNominal), color: 'var(--chart-loss)' },
+    { name: 'SURPLUS', nominal: Math.abs(l.surplusNominal), color: 'var(--chart-surplus)' },
   ];
 
   return (
@@ -38,7 +40,7 @@ export const LossVsSurplusChart = memo(function LossVsSurplusChart({ data }: { d
           />
         </CardTitle>
         {/* SPEC-1 (§21): question-first subtitle (anti-pattern #12). */}
-        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Bagaimana arah penggunaan aktual terhadap SOC?</span> — direction split (magnitude)</p>
+        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Bagaimana arah penggunaan aktual terhadap SOC?</span>: {l.loss} record LOSS vs {l.surplus} record SURPLUS; bar = nominal (Rp)</p>
       </CardHeader>
       <CardContent>
         <div className="h-48">
@@ -46,13 +48,13 @@ export const LossVsSurplusChart = memo(function LossVsSurplusChart({ data }: { d
             <BarChart data={chartData} margin={{ left: 0, right: 0, top: 10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" className="opacity-60" />
               <XAxis dataKey="name" fontSize={11} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} />
-              <YAxis tickFormatter={(v) => (v === 0 ? '0' : fmtHeatmapCompact(v))} fontSize={11} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} />
-              <Tooltip cursor={{ fill: 'var(--muted)', opacity: 0.4, stroke: 'var(--muted-foreground)', strokeWidth: 1, strokeDasharray: '3 3' }} formatter={(v: number | string) => formatByPreset(Number(v), 'num0')} contentStyle={getTooltipStyle()} />
+              <YAxis tickFormatter={(v) => (v === 0 ? '0' : fmtHeatmapCompact(v))} fontSize={11} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} width={54} />
+              <Tooltip cursor={{ fill: 'var(--muted)', opacity: 0.4, stroke: 'var(--muted-foreground)', strokeWidth: 1, strokeDasharray: '3 3' }} formatter={(v: number | string) => fmtIDR(Number(v))} contentStyle={getTooltipStyle()} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
               {/* PERF (AUDIT-FE): isAnimationActive={false} — ~1.5s entrance animation
                   replays on every Radix tab re-entry (tab content unmounts) and on every
                   period-change refetch; the double-fetch fix removed the second replay. */}
-              <Bar dataKey="records" name="Jumlah Record" radius={[4, 4, 0, 0]} maxBarSize={56} isAnimationActive={false}>
+              <Bar dataKey="nominal" name="Nominal (Rp)" radius={[4, 4, 0, 0]} maxBarSize={56} isAnimationActive={false}>
                 {chartData.map((d, i) => <Cell key={i} fill={d.color} />)}
               </Bar>
             </BarChart>
@@ -65,7 +67,7 @@ export const LossVsSurplusChart = memo(function LossVsSurplusChart({ data }: { d
           </div>
           <div className="rounded-md border bg-emerald-50/40 dark:bg-emerald-950/20 px-3 py-1.5">
             <span className="text-muted-foreground">SURPLUS nominal:</span>{' '}
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{fmtIDR(l.surplusNominal)}</span>
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">{fmtIDR(l.surplusNominal)}</span>
           </div>
         </div>
       </CardContent>

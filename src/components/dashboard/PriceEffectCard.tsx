@@ -53,12 +53,12 @@ const DRIVER_BADGE: Record<PriceEffectItem['driver'], { className: string; label
   PRICE: {
     className: 'border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30',
     label: 'HARGA',
-    title: 'Perubahan nominal didominasi efek harga (≥70%) — indikasi tekanan harga, bukan pemborosan operasional',
+    title: 'Perubahan nominal didominasi efek harga (≥70%), indikasi tekanan harga, bukan pemborosan operasional',
   },
   QTY: {
     className: 'border-red-300 text-red-700 dark:border-red-800 dark:text-red-400 bg-red-50/60 dark:bg-red-950/30',
     label: 'KUANTITAS',
-    title: 'Perubahan nominal didominasi efek kuantitas (≥70%) — indikasi perubahan volume deviation, lebih relevan untuk investigasi operasional',
+    title: 'Perubahan nominal didominasi efek kuantitas (≥70%), indikasi perubahan volume deviation, lebih relevan untuk investigasi operasional',
   },
   MIXED: {
     className: 'border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300 bg-zinc-50/60 dark:bg-zinc-900/30',
@@ -75,20 +75,20 @@ const DRIVER_BADGE: Record<PriceEffectItem['driver'], { className: string; label
 /** Signed Rp coloring: positive effect (deviation magnitude growing) = red, negative (improving) = emerald. */
 function effectColor(v: number): string {
   if (v > 0) return 'text-red-600 dark:text-red-400';
-  if (v < 0) return 'text-emerald-600 dark:text-emerald-400';
+  if (v < 0) return 'text-emerald-700 dark:text-emerald-400';
   return 'text-muted-foreground';
 }
 
 /** Price growth coloring: up = amber (external price pressure), down = emerald. */
 function priceGrowthColor(v: number | null): string {
   if (v == null) return 'text-muted-foreground';
-  if (v > 0) return 'text-amber-600 dark:text-amber-500';
-  if (v < 0) return 'text-emerald-600 dark:text-emerald-400';
+  if (v > 0) return 'text-amber-700 dark:text-amber-500';
+  if (v < 0) return 'text-emerald-700 dark:text-emerald-400';
   return 'text-muted-foreground';
 }
 
 function fmtPctSigned(v: number | null): string {
-  return v == null ? '—' : fmtPct(v, true, 1);
+  return v == null ? '–' : fmtPct(v, true, 1);
 }
 
 // ------------------------------------------------------------
@@ -154,7 +154,7 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-3 border-b">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <Tags className="h-3.5 w-3.5" />
           </span>
           AVG Price Effect
@@ -162,13 +162,13 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
               InfoTooltip side by side) — simple "ini buat apa" language. */}
           <FormulaInfo
             formula="Harga implisit P = |Nominal Deviasi| / |QTY Deviasi| · Efek Harga = (Pc − Pp) × rata-rata(Qc, Qp)"
-            description={'UNTUK APA: memisahkan perubahan Nominal Deviasi menjadi efek HARGA dan efek KUANTITAS — supaya kenaikan nominal karena harga naik tidak langsung dianggap pemborosan operasional.\nCARA BACA: item KUANTITAS = perubahan volume (target investigasi operasional). Item HARGA = tekanan harga (cek pergerakan harga supplier). Harga implisit dihitung dari data deviation saja — item tanpa deviation di suatu periode tidak punya harga teramati dan masuk kategori item baru/hilang. Ini indikasi, bukan bukti root cause.\nCONTOH: QTY Deviasi 100→120 pcs, harga implisit Rp10rb→Rp12rb: efek kuantitas Rp220rb; efek harga Rp220rb; ΔNominal Rp440rb terbagi persis 50/50.'}
+            description={'UNTUK APA: memisahkan perubahan Nominal Deviasi menjadi efek HARGA dan efek KUANTITAS, supaya kenaikan nominal karena harga naik tidak langsung dianggap pemborosan operasional.\nCARA BACA: item KUANTITAS = perubahan volume (target investigasi operasional). Item HARGA = tekanan harga (cek pergerakan harga supplier). Harga implisit dihitung dari data deviation saja, item tanpa deviation di suatu periode tidak punya harga teramati dan masuk kategori item baru/hilang. Ini indikasi, bukan bukti root cause.\nCONTOH: QTY Deviasi 100→120 pcs, harga implisit Rp10rb→Rp12rb: efek kuantitas Rp220rb; efek harga Rp220rb; ΔNominal Rp440rb terbagi persis 50/50.'}
             side="bottom"
           />
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           {/* SPEC-1 (§21): question-first subtitle (anti-pattern #12). */}
-          <span className="font-medium text-foreground/70">Harga atau kuantitas yang mendorong perubahan?</span> — pemisahan efek atas Δ|Nominal Deviasi| vs periode pembanding
+          <span className="font-medium text-foreground/70">Harga atau kuantitas yang mendorong perubahan?</span>: pemisahan efek atas Δ|Nominal Deviasi| vs periode pembanding
         </p>
       </CardHeader>
       <CardContent className="pt-4">
@@ -204,7 +204,7 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
               <Tags className="h-6 w-6" />
             </span>
             <p className="text-sm text-muted-foreground">Pilih periode pembanding di filter bar untuk mengaktifkan analisis efek harga vs kuantitas.</p>
-            <p className="mt-1 text-xs text-muted-foreground/70">Periode pembanding otomatis = minggu yang sama pada bulan sebelumnya (bila tersedia).</p>
+            <p className="mt-1 text-xs text-muted-foreground">Periode pembanding otomatis = minggu yang sama pada bulan sebelumnya (bila tersedia).</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -234,9 +234,9 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
               />
               <SummaryTile
                 label="AVG Price Δ (nasional)"
-                value={s.avgPriceChangePct != null ? fmtPctSigned(s.avgPriceChangePct / 100) : '—'}
+                value={s.avgPriceChangePct != null ? fmtPctSigned(s.avgPriceChangePct / 100) : '–'}
                 valueCls={priceGrowthColor(s.avgPriceChangePct != null ? s.avgPriceChangePct / 100 : null)}
-                sub={`median ${s.medianPriceChangePct != null ? fmtPct(s.medianPriceChangePct / 100, false, 1) : '—'} · naik ${s.itemsPriceUp} / turun ${s.itemsPriceDown} item`}
+                sub={`median ${s.medianPriceChangePct != null ? fmtPct(s.medianPriceChangePct / 100, false, 1) : '–'} · naik ${s.itemsPriceUp} / turun ${s.itemsPriceDown} item`}
               />
             </div>
 
@@ -265,14 +265,14 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
                 }
                 if (ps >= 70) {
                   return (
-                    <Badge variant="outline" className="text-xs h-6 font-medium border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30" title="≥70% dari total efek berasal dari pergerakan harga — tekanan harga, bukan pemborosan operasional">
+                    <Badge variant="outline" className="text-xs h-6 font-medium border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30" title="≥70% dari total efek berasal dari pergerakan harga: tekanan harga, bukan pemborosan operasional">
                       Didominasi HARGA · {fmtPct(ps / 100, false, 0)}
                     </Badge>
                   );
                 }
                 if (ps <= 30) {
                   return (
-                    <Badge variant="outline" className="text-xs h-6 font-medium border-red-300 text-red-700 dark:border-red-800 dark:text-red-400 bg-red-50/60 dark:bg-red-950/30" title="≥70% dari total efek berasal dari perubahan kuantitas deviation — target investigasi operasional">
+                    <Badge variant="outline" className="text-xs h-6 font-medium border-red-300 text-red-700 dark:border-red-800 dark:text-red-400 bg-red-50/60 dark:bg-red-950/30" title="≥70% dari total efek berasal dari perubahan kuantitas deviation: target investigasi operasional">
                       Didominasi KUANTITAS · {fmtPct((100 - ps) / 100, false, 0)}
                     </Badge>
                   );
@@ -311,7 +311,7 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
                 {s.newItems > 0 && <span className="tabular-nums">{s.newItems} item baru (+{fmtIDR(s.newNominal)})</span>}
                 {s.newItems > 0 && s.goneItems > 0 && ' · '}
                 {s.goneItems > 0 && <span className="tabular-nums">{s.goneItems} item hilang (−{fmtIDR(s.goneNominal)})</span>}
-                {' '}— tidak punya harga teramati di kedua periode.
+                {' '}: tidak punya harga teramati di kedua periode.
               </p>
             )}
 
@@ -335,7 +335,7 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
                       {opt.label}
                     </button>
                   ))}
-                  <span className="ml-auto text-[11px] text-muted-foreground/70">Klik baris untuk drill-down item</span>
+                  <span className="ml-auto text-[11px] text-muted-foreground">Klik baris untuk drill-down item</span>
                 </div>
 
                 {/* Items table — density spec unified (Task R/T): h-8 headers, text-xs cells */}
@@ -368,7 +368,7 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
                             {...clickableRowProps(() => setDeepDiveItem({ itemName: m.item, outletCode: null }))}
                           >
                             <TableCell className="font-medium text-xs whitespace-normal" title={m.item}>{m.item}</TableCell>
-                            <TableCell className={`text-right text-xs tabular-nums ${m.qtyGrowth != null && m.qtyGrowth > 0 ? 'text-red-600 dark:text-red-400' : m.qtyGrowth != null && m.qtyGrowth < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>{fmtPctSigned(m.qtyGrowth)}</TableCell>
+                            <TableCell className={`text-right text-xs tabular-nums ${m.qtyGrowth != null && m.qtyGrowth > 0 ? 'text-red-600 dark:text-red-400' : m.qtyGrowth != null && m.qtyGrowth < 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>{fmtPctSigned(m.qtyGrowth)}</TableCell>
                             <TableCell className={`text-right text-xs tabular-nums ${priceGrowthColor(m.priceGrowth)}`}>{fmtPctSigned(m.priceGrowth)}</TableCell>
                             <TableCell className="text-right text-xs font-semibold tabular-nums">{fmtPctSigned(m.nomGrowth)}</TableCell>
                             <TableCell className={`text-right text-xs font-semibold tabular-nums ${effectColor(m.priceEffect)}`} title={m.priceSharePct != null ? `${fmtPct(m.priceSharePct / 100, false, 1)} dari total efek item ini` : undefined}>{fmtIDR(m.priceEffect)}</TableCell>
@@ -383,8 +383,8 @@ export const PriceEffectCard = memo(function PriceEffectCard() {
                   </Table>
                 </ScrollArea>
 
-                <p className="text-[11px] text-muted-foreground/70">
-                  Indikasi awal — bukan bukti root cause. Item KUANTITAS-dominan perlu diperiksa volume pemakaian vs SOC; item HARGA-dominan perlu diperiksa pergerakan harga supplier. Sesuai Master Context §22/§55.
+                <p className="text-[11px] text-muted-foreground">
+                  Indikasi awal, bukan bukti root cause. Item KUANTITAS-dominan perlu diperiksa volume pemakaian vs SOC; item HARGA-dominan perlu diperiksa pergerakan harga supplier. Sesuai Master Context §22/§55.
                 </p>
               </>
             )}

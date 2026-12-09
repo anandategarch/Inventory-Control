@@ -54,7 +54,7 @@ const KPI_TOOLTIPS = {
   // W10 — the attribution line's tooltip carries the MANDATORY structural
   // disclosure (residual ≈ NET loss by construction) so the exec surface
   // teaches the correct reading of the cascade's NET figure too.
-  attribution: 'Atribusi loss window (W/S/T vs residual). Residual ≈ NET loss secara konstruksi (residual = tanda × max(0, |deviasi| − (|W|+|S|+|T|))): W/S/T menjelaskan porsi GROSS deviasi, bukan NET loss — residualShare mendekati 1 adalah properti struktur data, bukan bukti loss hilang. Sensitivitas p=50% adalah HIPOTESIS, bukan pengukuran.',
+  attribution: 'Atribusi loss window (W/S/T vs residual). Residual ≈ NET loss secara konstruksi (residual = tanda × max(0, |deviasi| − (|W|+|S|+|T|))): W/S/T menjelaskan porsi GROSS deviasi, bukan NET loss, residualShare mendekati 1 adalah properti struktur data, bukan bukti loss hilang. Sensitivitas p=50% adalah HIPOTESIS, bukan pengukuran.',
 };
 
 // ------------------------------------------------------------
@@ -72,7 +72,7 @@ function DeltaPill({ growth, inverse }: { growth: number; inverse?: boolean }) {
     ? strong
       // P23 A5: dark: variants were missing on every pill saturation.
       ? 'bg-emerald-100/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-      : 'bg-emerald-50/60 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400'
+      : 'bg-emerald-50/60 text-emerald-700 dark:text-emerald-400 dark:bg-emerald-950/30'
     : colorCls.includes('red')
       ? strong
         ? 'bg-red-100/80 text-red-700 dark:bg-red-950/40 dark:text-red-400'
@@ -118,7 +118,7 @@ function KpiCard({ label, tooltip, value, valueCls, hero, pill, caption, bar, ey
     <Card
       // SHADCN Pattern 2: @container/card so the value size responds to
       // the CARD's own width (old KPICard pattern, preserved).
-      className={`@container/card gap-0 p-4 pt-3.5 ${hero ? 'border-t-2 border-t-amber-500' : ''}`}
+      className={`@container/card gap-0 p-4 pt-3.5 ${hero ? 'border-t-2 border-t-amber-600' : ''}`}
     >
       <dt className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col items-start gap-1">
@@ -233,16 +233,16 @@ export const ExecutiveStatus = memo(function ExecutiveStatus({ data }: { data: A
   const warningPct = total > 0 ? (hs.warning / total) * 100 : 0;
   let verdict = 'SEHAT';
   // P23 A5: dark: variants were missing on all three verdict colors.
-  let verdictColor = 'text-emerald-600 dark:text-emerald-400';
-  let verdictBar = 'bg-emerald-500';
+  let verdictColor = 'text-emerald-700 dark:text-emerald-400';
+  let verdictBar = 'bg-emerald-600';
   if (abnormalPct > 20) {
     verdict = 'KRITIS';
     verdictColor = 'text-red-600 dark:text-red-400';
-    verdictBar = 'bg-red-500';
+    verdictBar = 'bg-red-600';
   } else if (abnormalPct > 5 || warningPct > 15) {
     verdict = 'PERLU PERHATIAN';
     verdictColor = 'text-amber-700 dark:text-amber-400';
-    verdictBar = 'bg-amber-500';
+    verdictBar = 'bg-amber-600';
   }
 
   // "vs {pembanding}" caption — same period segments the old
@@ -258,8 +258,8 @@ export const ExecutiveStatus = memo(function ExecutiveStatus({ data }: { data: A
   // two can never disagree. Copy-only reuse, no new logic.
   const heroVerdictChip = (
     <span
-      title={verdict === 'SEHAT' ? 'Kondisi inventory sehat' : verdict === 'KRITIS' ? 'Kondisi inventory kritis — investigasi segera' : 'Kondisi inventory perlu perhatian'}
-      className={`max-w-full inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${
+      title={verdict === 'SEHAT' ? 'Kondisi inventory sehat' : verdict === 'KRITIS' ? 'Kondisi inventory kritis: investigasi segera' : 'Kondisi inventory perlu perhatian'}
+      className={`max-w-full inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] ${
         verdict === 'KRITIS'
           ? 'bg-red-100/80 text-red-700 dark:bg-red-950/40 dark:text-red-400'
           : verdict === 'PERLU PERHATIAN'
@@ -364,16 +364,16 @@ export const ExecutiveStatus = memo(function ExecutiveStatus({ data }: { data: A
           Kaskade QTY Deviasi
           <InfoTooltip content={KPI_TOOLTIPS.cascade} />
         </span>
-        <span className="font-semibold tabular-nums text-foreground" title="GROSS — Stok Fisik − Sistem">
+        <span className="font-semibold tabular-nums text-foreground" title="GROSS: Stok Fisik − Sistem">
           |GROSS| {fmtNum(grossQty, '')}
         </span>
         <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-hidden />
-        <span className="tabular-nums text-muted-foreground" title="Waste + Susut + Trial — terjelaskan">
+        <span className="tabular-nums text-muted-foreground" title="Waste + Susut + Trial: terjelaskan">
           W+S+T {fmtNum(explainedQty, '')}
-          {explainedPct != null && <span className="ml-1 text-muted-foreground/70">({fmtPct(explainedPct, false, 0)})</span>}
+          {explainedPct != null && <span className="ml-1 text-muted-foreground">({fmtPct(explainedPct, false, 0)})</span>}
         </span>
         <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-hidden />
-        <span className={`font-semibold tabular-nums ${numberColorNeg(netQty)}`} title="NET — belum terjelaskan (Residual)">
+        <span className={`font-semibold tabular-nums ${numberColorNeg(netQty)}`} title="NET: belum terjelaskan (Residual)">
           NET {fmtNum(netQty, '')}
         </span>
       </div>
@@ -389,7 +389,7 @@ export const ExecutiveStatus = memo(function ExecutiveStatus({ data }: { data: A
             Atribusi Loss (window {attributionLine?.windowMonths ?? 0} bulan)
             <InfoTooltip content={KPI_TOOLTIPS.attribution} />
           </span>
-          <span className="font-semibold tabular-nums text-foreground" title="(W+S+T) / total loss — window, TERUKUR">
+          <span className="font-semibold tabular-nums text-foreground" title="(W+S+T) / total loss: window, TERUKUR">
             W/S/T {fmtPct(attribution.explainedShare, false, 1)}
           </span>
           <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-hidden />
@@ -399,8 +399,8 @@ export const ExecutiveStatus = memo(function ExecutiveStatus({ data }: { data: A
           {/* Epistemic guard: the p=50% figure is a HYPOTHESIS, never a
               measurement (spec W10 guard). */}
           <span
-            title="Angka hasil asumsi p = 50% × residual dianggap waste tak tercatat — bukan pengukuran."
-            className="inline-flex items-center rounded-full bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
+            title="Angka hasil asumsi p = 50% × residual dianggap waste tak tercatat, bukan pengukuran."
+            className="inline-flex items-center rounded-full bg-amber-100/80 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
           >
             HIPOTESIS
           </span>

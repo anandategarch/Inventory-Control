@@ -27,7 +27,7 @@ const CONTRIBUTOR_RP_COL = 'w-20';
 
 export function ContributorHeader() {
   return (
-    <div className="flex items-center gap-2 py-0.5 text-[9px] font-medium uppercase tracking-wide text-muted-foreground/60">
+    <div className="flex items-center gap-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground/60">
       <span className="w-1.5 shrink-0" aria-hidden="true" />
       <span className="flex-1 min-w-0" />
       <span className={`${CONTRIBUTOR_QTY_COL} shrink-0 text-right`}>Δ kuantiti</span>
@@ -59,8 +59,8 @@ export const ContributorLine = memo(function ContributorLine({
         {c.isNew ? (
           <Badge
             variant="outline"
-            className="h-4 shrink-0 px-1 text-[9px] font-medium leading-none border-sky-300 text-sky-700 bg-sky-50/60 dark:border-sky-800 dark:text-sky-400 dark:bg-sky-950/30"
-            title="Tidak ada deviasi (kuantiti & nominal) di periode pembanding — base nol"
+            className="h-4 shrink-0 px-1 text-[11px] font-medium leading-none border-sky-300 text-sky-700 bg-sky-50/60 dark:border-sky-800 dark:text-sky-400 dark:bg-sky-950/30"
+            title="Tidak ada deviasi (kuantiti & nominal) di periode pembanding: base nol"
           >
             Baru
           </Badge>

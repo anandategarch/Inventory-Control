@@ -35,7 +35,7 @@ export function NestedItemToOutlet({
             </span>
             Item → Outlet Breakdown
           </CardTitle>
-          <Badge variant="secondary" className="text-[10px]">Klik item untuk expand outlet</Badge>
+          <Badge variant="secondary" className="text-[11px]">Klik item untuk expand outlet</Badge>
         </div>
       </CardHeader>
       <CardContent>
@@ -51,7 +51,7 @@ export function NestedItemToOutlet({
         <div className="overflow-x-auto">
           <div className="min-w-[500px]">
         {/* Column headers */}
-        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 pb-1 border-b border-border/40 mb-1">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60 pb-1 border-b border-border/40 mb-1">
           <span className="w-5 shrink-0">#</span>
           <span className="w-3 shrink-0"></span>
           <span className="min-w-[120px] flex-1 shrink-0">Nama</span>
@@ -73,7 +73,7 @@ export function NestedItemToOutlet({
                   <span className="w-5 text-muted-foreground tabular-nums shrink-0">{i + 1}.</span>
                   {isExpanded ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
                   <span className="min-w-[120px] flex-1 truncate font-medium" title={item.itemName}>{item.itemName}</span>
-                  <span className="text-muted-foreground text-[10px] tabular-nums shrink-0">{item.outletCount} resto</span>
+                  <span className="text-muted-foreground text-[11px] tabular-nums shrink-0">{item.outletCount} resto</span>
                   {/* P23 B2: signed VALUE columns (qty/nominalDeviasi SUM) — minus-red only (PDF negColor). */}
                   <span className={`w-20 text-right tabular-nums shrink-0 ${numberColorNeg(item.qtyDeviasi)}`}>{fmtNum(item.qtyDeviasi)}</span>
                   <span className={`w-24 text-right tabular-nums font-medium shrink-0 ${numberColorNeg(item.nominalDeviasi)}`}>{fmtIDR(item.nominalDeviasi)}</span>
@@ -83,10 +83,10 @@ export function NestedItemToOutlet({
                 {isExpanded && item.outlets.length > 0 && (
                   <div className="ml-10 mr-2 mb-1 border-l-2 border-border/40 pl-2 space-y-0.5">
                     {/* Outlet sub-header */}
-                    <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 py-0.5">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 py-0.5">
                       <span className="w-4 shrink-0"></span>
                       <span className="min-w-[100px] flex-1 shrink-0">Outlet</span>
-                      <span className="text-[10px] shrink-0">Area</span>
+                      <span className="text-[11px] shrink-0">Area</span>
                       <span className="w-20 text-right shrink-0">QTY</span>
                       <span className="w-24 text-right shrink-0">Nominal</span>
                       <span className="w-10 text-right shrink-0">%</span>
@@ -96,7 +96,7 @@ export function NestedItemToOutlet({
                       <div key={`${o.outletCode}-${j}`} className="flex items-center gap-2 text-[11px] py-1 px-2 rounded bg-muted/20">
                         <span className="w-4 text-muted-foreground tabular-nums shrink-0">{j + 1}.</span>
                         <span className="min-w-[100px] flex-1 truncate" title={o.outletName}>{o.outletName}</span>
-                        <span className="text-muted-foreground text-[10px] shrink-0">{o.area}</span>
+                        <span className="text-muted-foreground text-[11px] shrink-0">{o.area}</span>
                         {/* P23 B2: signed VALUE columns — minus-red only (PDF negColor). */}
                         <span className={`w-20 text-right tabular-nums shrink-0 ${numberColorNeg(o.qtyDeviasi)}`}>{fmtNum(o.qtyDeviasi)}</span>
                         <span className={`w-24 text-right tabular-nums font-medium shrink-0 ${numberColorNeg(o.nominalDeviasi)}`}>{fmtIDR(o.nominalDeviasi)}</span>

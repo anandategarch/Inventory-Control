@@ -78,25 +78,25 @@ export function FlipRankingRow({
             {item.itemName}
           </div>
           {isSelected && (
-            <Badge variant="default" className="text-[10px] ml-1 h-4 bg-amber-600 hover:bg-amber-600 text-white">
+            <Badge variant="default" className="text-[11px] ml-1 h-4 bg-amber-700 hover:bg-amber-700 text-white">
               TERPILIH
             </Badge>
           )}
         </TableCell>
         <TableCell className="text-right text-xs py-2 tabular-nums">
           {item.flipCount}
-          <span className="text-muted-foreground text-[10px]"> / {item.totalPairs}</span>
+          <span className="text-muted-foreground text-[11px]"> / {item.totalPairs}</span>
         </TableCell>
-        <TableCell className="text-right text-xs py-2 tabular-nums font-medium text-emerald-600 dark:text-emerald-400">
-          {item.sempurnaCount > 0 ? item.sempurnaCount : '—'}
+        <TableCell className="text-right text-xs py-2 tabular-nums font-medium text-emerald-700 dark:text-emerald-400">
+          {item.sempurnaCount > 0 ? item.sempurnaCount : '–'}
         </TableCell>
         <TableCell className="text-right text-xs py-2 tabular-nums text-muted-foreground">
-          {item.flipCount > 0 ? `${fmtDecimal(item.avgDisparity * 100, 1)}%` : '—'}
+          {item.flipCount > 0 ? `${fmtDecimal(item.avgDisparity * 100, 1)}%` : '–'}
         </TableCell>
         <TableCell className="text-right py-2">
           <div className="flex items-center justify-end gap-1.5">
-            {item.riskLevel === 'high' && <AlertTriangle className="h-3 w-3 text-red-500" />}
-            <Badge variant="outline" className={`text-[10px] h-5 px-1.5 font-medium tabular-nums ${rb.className}`}>
+            {item.riskLevel === 'high' && <AlertTriangle className="h-3 w-3 text-red-600 dark:text-red-400" />}
+            <Badge variant="outline" className={`text-[11px] h-5 px-1.5 font-medium tabular-nums ${rb.className}`}>
               {rb.label} {item.riskScore}
             </Badge>
           </div>
@@ -129,11 +129,10 @@ export function FlipRankingRow({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1 cursor-help">
-                    <span className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-medium ${cb.className}`}>
-                      <span aria-hidden>{cb.emoji}</span>
+                    <span className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[11px] font-medium ${cb.className}`}>
                       <span className="tabular-nums">{fmtDecimal(topFlip.disparityPct, 1)}%</span>
                     </span>
-                    <span className="text-muted-foreground text-[10px] tabular-nums">
+                    <span className="text-muted-foreground text-[11px] tabular-nums">
                       {topFlip.period1Label} → {topFlip.period2Label}
                     </span>
                   </div>
@@ -146,19 +145,19 @@ export function FlipRankingRow({
                     {/* P23 C1: tooltip signed-value colors were light-mode-only — add dark: variants. */}
                     <div className="flex justify-between gap-4">
                       <span className="text-muted-foreground">P1 (signed):</span>
-                      <span className={`font-medium tabular-nums ${topFlip.qtyP1 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      <span className={`font-medium tabular-nums ${topFlip.qtyP1 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                         {fmtNum(topFlip.qtyP1, '', false)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
                       <span className="text-muted-foreground">P2 (signed):</span>
-                      <span className={`font-medium tabular-nums ${topFlip.qtyP2 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      <span className={`font-medium tabular-nums ${topFlip.qtyP2 < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                         {fmtNum(topFlip.qtyP2, '', false)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
                       <span className="text-muted-foreground">Δ (P2−P1):</span>
-                      <span className={`font-medium tabular-nums ${topFlipDelta < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      <span className={`font-medium tabular-nums ${topFlipDelta < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                         {topFlipDelta >= 0 ? '+' : ''}{fmtNum(topFlipDelta, '', false)}
                       </span>
                     </div>
@@ -170,11 +169,11 @@ export function FlipRankingRow({
                       <span className="text-muted-foreground">Disparity:</span>
                       <span className="font-bold tabular-nums">{fmtDecimal(topFlip.disparityPct, 1)}%</span>
                     </div>
-                    <p className="text-muted-foreground text-[10px] pt-1 border-t">
-                      💡 Klik <ChevronRight className="h-3 w-3 inline" /> untuk per-outlet breakdown
+                    <p className="text-muted-foreground text-[11px] pt-1 border-t">
+                      Klik <ChevronRight className="h-3 w-3 inline" /> untuk per-outlet breakdown
                     </p>
                     {item.topFlips.length > 1 && (
-                      <p className="text-muted-foreground text-[10px] pt-1 border-t">
+                      <p className="text-muted-foreground text-[11px] pt-1 border-t">
                         +{item.topFlips.length - 1} flip lainnya
                       </p>
                     )}
@@ -183,7 +182,7 @@ export function FlipRankingRow({
               </Tooltip>
             </div>
           ) : (
-            <span className="text-muted-foreground text-[10px]">—</span>
+            <span className="text-muted-foreground text-[11px]">–</span>
           )}
         </TableCell>
       </TableRow>

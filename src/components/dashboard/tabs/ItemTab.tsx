@@ -47,7 +47,7 @@ export const ItemTab = memo(function ItemTab({ data }: ItemTabProps) {
         <SectionHeader
           icon={<BarChart3 className="h-4 w-4 text-muted-foreground" />}
           title="Item Prioritas"
-          description="Item mana yang paling memengaruhi deviasi — secara nominal maupun rasio terhadap BOM?"
+          description="Item mana yang paling memengaruhi deviasi, secara nominal maupun rasio terhadap BOM?"
         />
         {/* FIX (UI-05): min-w-0 on grid wrapper prevents overflow.
             H-11 (#4a): 3→2 columns after the TopOutlets card removal. */}

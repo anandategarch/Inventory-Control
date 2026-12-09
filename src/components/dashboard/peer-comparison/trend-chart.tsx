@@ -47,10 +47,10 @@ export const TrendChartCard = memo(function TrendChartCard({
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <TrendingUp className="h-3.5 w-3.5" />
           </span>
-          Trend Dev/BOM — Target vs Peer Avg
+          Trend Dev/BOM: Target vs Peer Avg
         </CardTitle>
         <p className="text-[11px] text-muted-foreground ml-9">
           Perbandingan Dev/BOM target vs rata-rata peer di setiap minggu bulan ini.
@@ -63,12 +63,12 @@ export const TrendChartCard = memo(function TrendChartCard({
             "Menunggu peer data...". Mirrors the order used by items-table. */}
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
           </div>
         ) : error ? (
           // P23 D5: "Error: … || 'Unknown'" → Indonesian headline + fallback.
           <div className="py-6 text-center space-y-2">
-            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat trend Dev/BOM — {error.message || 'Tidak diketahui'}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat trend Dev/BOM: {error.message || 'Tidak diketahui'}</p>
             <Button onClick={retry} variant="outline" size="sm">
               <RotateCcw className="h-3.5 w-3.5" /> Coba Lagi
             </Button>
@@ -79,7 +79,7 @@ export const TrendChartCard = memo(function TrendChartCard({
           </p>
         ) : !data?.success ? (
           <div className="py-6 text-center space-y-2">
-            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat trend Dev/BOM — {data?.error || 'Tidak diketahui'}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat trend Dev/BOM: {data?.error || 'Tidak diketahui'}</p>
             <Button onClick={retry} variant="outline" size="sm">
               <RotateCcw className="h-3.5 w-3.5" /> Coba Lagi
             </Button>
@@ -93,9 +93,9 @@ export const TrendChartCard = memo(function TrendChartCard({
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" className="opacity-60" />
-                <XAxis dataKey="week" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} stroke="var(--border)" tickLine={false} axisLine={false} />
+                <XAxis dataKey="week" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} stroke="var(--border)" tickLine={false} axisLine={false} />
                 <YAxis
-                  tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                  tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                   stroke="var(--border)"
                   tickLine={false}
                   axisLine={false}

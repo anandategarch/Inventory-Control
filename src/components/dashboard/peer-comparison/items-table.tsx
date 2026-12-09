@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, BarChart3, RotateCcw } from 'lucide-react';
+import { Loader2, BarChart3, Package, RotateCcw } from 'lucide-react';
 import { fmtIDR, fmtNum } from '@/lib/format';
 import type { ItemComparisonResponse } from './types';
 
@@ -60,7 +60,7 @@ export const ItemLevelComparison = memo(function ItemLevelComparison({
       <CardContent>
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
           </div>
         ) : !data && !error ? (
           // FIX FE-2: When query is disabled (no outlet selected), show waiting state
@@ -71,7 +71,7 @@ export const ItemLevelComparison = memo(function ItemLevelComparison({
         ) : error || !data?.success ? (
           // P23 D5: "Error: … || 'Unknown'" → Indonesian headline + fallback.
           <div className="py-6 text-center space-y-2">
-            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat item-level comparison — {error?.message || data?.error || 'Tidak diketahui'}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat item-level comparison: {error?.message || data?.error || 'Tidak diketahui'}</p>
             <Button onClick={retry} variant="outline" size="sm">
               <RotateCcw className="h-3.5 w-3.5" /> Coba Lagi
             </Button>
@@ -112,7 +112,7 @@ const ItemComparisonBlock = memo(function ItemComparisonBlock({
     <div className="rounded-lg border bg-muted/10 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/30 dark:bg-zinc-900/30">
         <h4 className="text-xs font-semibold flex items-center gap-1.5">
-          <span className="text-zinc-500 dark:text-zinc-400">📦</span>
+          <Package className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden />
           <span className="truncate" title={item.itemName}>{item.itemName}</span>
         </h4>
         <Badge variant="outline" className="text-[11px] h-4 tabular-nums font-medium">{item.peerCount} peer</Badge>
@@ -141,8 +141,8 @@ const ItemComparisonBlock = memo(function ItemComparisonBlock({
                 <TableCell className="text-xs py-1 font-medium">{r.label}</TableCell>
                 <TableCell className="text-xs py-1 text-right font-mono font-semibold tabular-nums">{r.format(r.target)}</TableCell>
                 <TableCell className="text-xs py-1 text-right font-mono text-muted-foreground tabular-nums">{r.format(r.avg)}</TableCell>
-                <TableCell className="text-xs py-1 text-right font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">{r.format(r.best)}</TableCell>
-                <TableCell className={`text-xs py-1 text-right font-mono font-semibold tabular-nums ${isWorse ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <TableCell className="text-xs py-1 text-right font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">{r.format(r.best)}</TableCell>
+                <TableCell className={`text-xs py-1 text-right font-mono font-semibold tabular-nums ${isWorse ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                   {r.gap >= 0 ? '+' : ''}{r.format(r.gap)}
                 </TableCell>
               </TableRow>

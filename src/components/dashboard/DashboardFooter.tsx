@@ -51,7 +51,7 @@ export function DashboardFooter({ status, analysisData }: DashboardFooterProps) 
       <div className="px-6 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground max-w-[1600px] mx-auto">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5 font-medium text-foreground/80">
-            <ShieldAlert className="h-3 w-3 text-amber-500" />
+            <ShieldAlert className="h-3 w-3 text-amber-600 dark:text-amber-400" />
             Inventory Control Intelligence
           </span>
           {status?.stats && (
@@ -72,10 +72,12 @@ export function DashboardFooter({ status, analysisData }: DashboardFooterProps) 
               // "cache lama" = served from an expired DB-cache entry while a
               // background recompute runs (stale-while-revalidate).
               title={analysisData.stale
-                ? 'Data dari cache kedaluwarsa — versi terbaru sedang dihitung ulang di latar belakang'
+                ? 'Data dari cache kedaluwarsa, versi terbaru sedang dihitung ulang di latar belakang'
                 : undefined}
             >
-              Analisis terakhir: {analysisData.durationMs}ms · {analysisData.stale
+              {/* Anti-slop audit-001 #12: durationMs telemetry removed from UI
+                  (stays in server logger) — cache/fresh indicator kept. */}
+              Analisis terakhir: {analysisData.stale
                 ? 'cache lama (menghitung ulang)'
                 : analysisData.cached ? 'cache' : 'segar'}
             </span>

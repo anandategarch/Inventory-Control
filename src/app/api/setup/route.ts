@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     success: dbOk,
     dbUnreachable: !dbOk,
-    message: dbOk ? 'Setup check completed' : 'Setup check failed — database unreachable',
+    message: dbOk ? 'Setup check completed' : 'Setup check failed, database unreachable',
     results,
     note: 'Tables are managed by Prisma schema — no raw DDL needed. Use `bun run db:push` to sync schema.',
   });

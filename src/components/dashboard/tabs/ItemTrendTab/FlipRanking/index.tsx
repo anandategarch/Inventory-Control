@@ -186,10 +186,10 @@ export const FlipRanking = memo(function FlipRanking() {
         )}
         {sortedItems.length > 0 && (
           <div className="p-3 text-xs text-muted-foreground border-t bg-muted/20 dark:bg-zinc-900/20">
-            💡 Klik baris untuk lihat trend + flip detail item di atas.{' '}
+            Klik baris untuk lihat trend + flip detail item di atas.{' '}
             <span className="text-red-600 dark:text-red-400 font-medium">HIGH risk</span> = ada flip sempurna
-            (disparity &lt;10%) — investigasi adjustment/cutoff.{' '}
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">🟢 Sempurna</span> = balanced reversal
+            (disparity &lt;10%): investigasi adjustment/cutoff.{' '}
+            <span className="text-emerald-700 dark:text-emerald-400 font-medium inline-flex items-center gap-1"><span aria-hidden className="h-2 w-2 rounded-full bg-emerald-500" />Sempurna</span> = balanced reversal
             (suspicious).{' '}
             Klik <ChevronRight className="h-3 w-3 inline" /> di kolom Top Flip Pair untuk lihat resto mana saja yang berkontribusi.
           </div>

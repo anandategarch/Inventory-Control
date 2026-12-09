@@ -49,7 +49,7 @@ export function FlipRankingTableHeader({ sortKey, sortDir, toggleSort }: FlipRan
           className="text-right text-xs font-semibold uppercase tracking-wider h-9 cursor-pointer hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
           {...sortableHeaderProps('sempurnaCount', 'Sempurna', sortKey, sortDir, toggleSort)}
         >
-          🟢 Sempurna <SortIcon active={sortKey === 'sempurnaCount'} dir={sortDir} />
+          <span className="inline-flex items-center gap-1"><span aria-hidden className="h-2 w-2 rounded-full bg-emerald-500" />Sempurna</span> <SortIcon active={sortKey === 'sempurnaCount'} dir={sortDir} />
         </TableHead>
         <TableHead
           className="text-right text-xs font-semibold uppercase tracking-wider h-9 cursor-pointer hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"

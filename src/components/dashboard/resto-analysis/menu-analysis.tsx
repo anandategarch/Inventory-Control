@@ -97,16 +97,16 @@ export const MenuAnalysis = memo(function MenuAnalysis({ outletCode, monthLabel,
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 shrink-0">
             <Utensils className="h-3.5 w-3.5" />
           </span>
-          Menu Analysis — Outlier Detection
+          Menu Analysis: Outlier Detection
           <InfoTooltip content="Outlier = Dev/BOM > (avg + 2σ) DAN > 1.5× avg menu. Group by 2 kata pertama nama bahan." />
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           {/* FIX (BUG-HUNT B14/B2-05): leftover EN "deviation" — VH-7 unified the
               tab copy to Indonesian but missed this sentence. */}
-          Group by menu (2 kata pertama nama bahan) — deteksi bahan yang deviasinya tidak proporsional vs bahan lain di menu yang sama
+          Group by menu (2 kata pertama nama bahan): deteksi bahan yang deviasinya tidak proporsional vs bahan lain di menu yang sama
         </p>
       </CardHeader>
       <CardContent>

@@ -52,7 +52,7 @@ export function FileDropZone({ file, isBusy, fileInputRef, onFileSelect, onDrop,
       />
       {file ? (
         <div className="flex flex-col items-center gap-2">
-          <FileSpreadsheet className="h-12 w-12 text-emerald-600" />
+          <FileSpreadsheet className="h-12 w-12 text-emerald-700 dark:text-emerald-400" />
           <p className="font-semibold">{file.name}</p>
           <p className="text-sm text-muted-foreground">
             {(file.size / 1024 / 1024).toFixed(1)}MB

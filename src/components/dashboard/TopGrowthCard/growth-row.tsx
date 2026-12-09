@@ -63,9 +63,9 @@ export function GrowthRow({
         <span className="w-5 shrink-0 text-right text-muted-foreground tabular-nums">{index + 1}</span>
         {/* Chevron — right when closed, rotates down when open. */}
         {isOpen ? (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         )}
         <span className="flex-1 min-w-0 truncate font-medium" title={r.name}>{r.name}</span>
         {/* Signed nominal delta (Rp compact) — colored via
@@ -80,8 +80,8 @@ export function GrowthRow({
           {r.isNew ? (
             <Badge
               variant="outline"
-              className="h-5 px-1.5 text-[10px] font-medium border-sky-300 text-sky-700 bg-sky-50/60 dark:border-sky-800 dark:text-sky-400 dark:bg-sky-950/30"
-              title="Tidak ada nominal deviasi di periode pembanding (base nol) — % tidak dapat dihitung"
+              className="h-5 px-1.5 text-[11px] font-medium border-sky-300 text-sky-700 bg-sky-50/60 dark:border-sky-800 dark:text-sky-400 dark:bg-sky-950/30"
+              title="Tidak ada nominal deviasi di periode pembanding (base nol): % tidak dapat dihitung"
             >
               Baru
             </Badge>
@@ -99,8 +99,8 @@ export function GrowthRow({
           value side by side, labeled by the column header. */}
       {isOpen ? (
         <div id={panelId} className="mb-1 ml-9 border-l-2 border-border/60 pl-2">
-          <p className="py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70">
-            {childNoun === 'barang' ? 'Barang' : 'Resto'} — Δ kuantiti deviasi terbesar (top {contributorLimit})
+          <p className="py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            {childNoun === 'barang' ? 'Barang' : 'Resto'}: Δ kuantiti deviasi terbesar (top {contributorLimit})
           </p>
           {r.contributors.length > 0 ? (
             <>
@@ -132,12 +132,12 @@ export function GrowthRow({
             <button
               type="button"
               onClick={() => onRowLink(r)}
-              className="mt-1 inline-flex items-center gap-1 rounded-sm text-[10px] font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="mt-1 inline-flex items-center gap-1 rounded-sm text-[11px] font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               {grain === 'item' ? 'Trend item ini →' : 'Buka resto ini →'}
             </button>
           ) : null}
-          <p className="pb-1 text-[10px] italic text-muted-foreground/55">
+          <p className="pb-1 text-[11px] italic text-muted-foreground/55">
             Δ kuantiti = pergerakan volume (satuan); Δ nominal = pergerakan nilai (Rp). Kuantiti tetap
             dengan nominal bergerak = efek harga.
           </p>

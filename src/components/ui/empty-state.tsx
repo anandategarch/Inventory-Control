@@ -17,7 +17,7 @@
 //  Or with an action + custom icon color:
 //    <EmptyState
 //      icon={TrendingUp}
-//      iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+//      iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
 //      title="Pilih item untuk melihat trend"
 //      description="..."
 //      action={<Callout color="amber" ...>...</Callout>}

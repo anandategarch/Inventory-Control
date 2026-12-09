@@ -60,4 +60,4 @@ export function isDbUnreachable(error: unknown): boolean {
 // cabang tampilan amber + tombol restore — JANGAN ubah prefix tanpa
 // menyamakan marker di ErrorState.
 export const DB_UNREACHABLE_MESSAGE =
-  'Database tidak dapat dijangkau — server database tidak merespons. Jika memakai Supabase free tier, project otomatis berhenti (pause) setelah beberapa hari tanpa aktivitas. Buka supabase.com/dashboard → pilih project → Restore project (butuh beberapa menit), lalu tekan Coba Lagi.';
+  'Database tidak dapat dijangkau, server database tidak merespons. Jika memakai Supabase free tier, project otomatis berhenti (pause) setelah beberapa hari tanpa aktivitas. Buka supabase.com/dashboard → pilih project → Restore project (butuh beberapa menit), lalu tekan Coba Lagi.';

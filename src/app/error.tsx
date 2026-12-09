@@ -43,7 +43,7 @@ export default function Error({
             <div className="rounded-md bg-muted p-3 text-xs text-muted-foreground text-left">
               <p className="font-mono break-all">{error.message}</p>
               {error.digest && (
-                <p className="mt-1 text-[10px]">Error ID: {error.digest}</p>
+                <p className="mt-1 text-[11px]">Error ID: {error.digest}</p>
               )}
             </div>
           )}

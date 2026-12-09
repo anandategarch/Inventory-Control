@@ -348,11 +348,11 @@ export function buildRateLeague(
     minOutlets: WASTE_RATE_LEAGUE_MIN_OUTLETS,
     madScale: WASTE_RATE_LEAGUE_MAD_SCALE,
     rateDefinition:
-      'rate = Σ|qtyWaste| / Σ|qtyBom| per (item, outlet) pada window same-week — unitless (pemakaian teoretis terbuang)',
+      'rate = Σ|qtyWaste| / Σ|qtyBom| per (item, outlet) pada window same-week, unitless (pemakaian teoretis terbuang)',
     bomBasis:
-      'Basis BOM = pemakaian teoretis (proxy resep) pada minggu yang sama — bukan pemakaian aktual (POS)',
+      'Basis BOM = pemakaian teoretis (proxy resep) pada minggu yang sama, bukan pemakaian aktual (POS)',
     zeroWastePolicy:
-      'Outlet tanpa waste tercatat TIDAK dipaksa masuk liga sebagai 0% — dilaporkan terpisah sebagai share; mereka tetap masuk populasi median/MAD dengan rate 0',
+      'Outlet tanpa waste tercatat TIDAK dipaksa masuk liga sebagai 0%, dilaporkan terpisah sebagai share; mereka tetap masuk populasi median/MAD dengan rate 0',
     epistemicLabel: 'INDIKASI',
   };
 

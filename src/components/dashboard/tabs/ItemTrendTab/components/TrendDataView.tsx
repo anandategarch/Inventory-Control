@@ -16,7 +16,7 @@
 // ============================================================
 
 import dynamic from 'next/dynamic';
-import { Loader2 } from 'lucide-react';
+import { BarChart3, Loader2 } from 'lucide-react';
 import type { ItemTrendMetric, ItemTrendPeriod } from '@/hooks/useAnalysis';
 import { fmtDecimal } from '@/lib/format';
 import { Tracker } from '@/components/dashboard/shared/Tracker';
@@ -36,7 +36,7 @@ const ItemTrendLineChart = dynamic(() => import('@/components/dashboard/tabs/Ite
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-72">
-      <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+      <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
     </div>
   ),
 });
@@ -112,8 +112,8 @@ export function TrendDataView({
           red for z>2+). */}
       {selectedItem && periods.length > 1 && (
         <div className="px-4 pt-3 pb-1">
-          <p className="text-[10px] text-muted-foreground mb-1.5 flex items-center gap-1.5">
-            <span aria-hidden>📊</span> Period Status Tracker
+          <p className="text-[11px] text-muted-foreground mb-1.5 flex items-center gap-1.5">
+            <BarChart3 className="h-3.5 w-3.5" aria-hidden /> Period Status Tracker
             <span className="text-muted-foreground/60">(hijau=baik, amber=normal, merah=abnormal, abu=tanpa data)</span>
           </p>
           <Tracker
@@ -121,7 +121,7 @@ export function TrendDataView({
               const z = p.zScore;
               return {
                 color: z == null ? 'zinc' : z < -1 ? 'emerald' : z > 2 ? 'red' : 'amber',
-                tooltip: `${p.monthLabel} ${p.weekLabel}: Z-Score ${z != null ? fmtDecimal(z, 2) : '—'}`,
+                tooltip: `${p.monthLabel} ${p.weekLabel}: Z-Score ${z != null ? fmtDecimal(z, 2) : '–'}`,
               };
             })}
           />

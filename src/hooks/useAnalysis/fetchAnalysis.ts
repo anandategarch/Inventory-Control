@@ -42,7 +42,7 @@ export async function fetchAnalysis(params: URLSearchParams): Promise<AnalysisDa
       // ErrorState (bukan teks mentah/HTTP n) agar cabang tampilan khusus
       // aktif.
       if (e.dbUnreachable) {
-        throw new Error(e.error || 'Database tidak dapat dijangkau — buka dashboard Supabase → Restore project, lalu tekan Coba Lagi.');
+        throw new Error(e.error || 'Database tidak dapat dijangkau. Buka dashboard Supabase → Restore project, lalu tekan Coba Lagi.');
       }
       // FIX: 404 with "No records found" is NOT always a missing-data issue.
       // It can also mean the user selected contradictory filters (e.g.,
@@ -75,7 +75,7 @@ export async function fetchAnalysis(params: URLSearchParams): Promise<AnalysisDa
   } catch (err: unknown) {
     // AbortError = timeout — throw a friendly message
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('Server timeout (90s). Query terlalu berat — coba lagi atau persempit filter.');
+      throw new Error('Server timeout (90s). Query terlalu berat, coba lagi atau persempit filter.');
     }
     throw err;
   } finally {

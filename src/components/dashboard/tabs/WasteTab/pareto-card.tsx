@@ -79,7 +79,7 @@ const METRICS: ReadonlyArray<{
   /** Leading nominal cell tone (waste keeps the historical amber). */
   nominalClass: string;
 }> = [
-  { value: 'waste', label: 'Waste', nominalHead: 'Waste', nominalClass: 'text-amber-600 dark:text-amber-400' },
+  { value: 'waste', label: 'Waste', nominalHead: 'Waste', nominalClass: 'text-amber-700 dark:text-amber-400' },
   { value: 'susut', label: 'Susut', nominalHead: 'Susut', nominalClass: 'text-sky-600 dark:text-sky-400' },
   { value: 'trial', label: 'Trial', nominalClass: 'text-violet-600 dark:text-violet-400', nominalHead: 'Trial' },
 ];
@@ -123,7 +123,7 @@ function TrendGlyph({ last, prev }: { last: number; prev: number }) {
   if (Math.abs(growth) < 0.1) return <Minus className="h-3 w-3 text-muted-foreground inline" aria-label="datar" />;
   return growth > 0
     ? <TrendingUp className="h-3 w-3 text-red-600 dark:text-red-400 inline" aria-label="naik" />
-    : <TrendingDown className="h-3 w-3 text-emerald-600 dark:text-emerald-400 inline" aria-label="turun" />;
+    : <TrendingDown className="h-3 w-3 text-emerald-700 dark:text-emerald-400 inline" aria-label="turun" />;
 }
 
 // ------------------------------------------------------------
@@ -147,23 +147,23 @@ function fingerprintTooltip(fp: { shareW: number; shareS: number; shareT: number
   const parts = [
     'Fingerprint W/S/T = porsi waste/susut/trial dari loss yang TERJELASKAN (W+S+T, ΣABS nominal).',
     `Eksak: W ${fmtPct(fp.shareW, false, 1)} · S ${fmtPct(fp.shareS, false, 1)} · T ${fmtPct(fp.shareT, false, 1)} · explained ${fmtIDR(fp.explainedNominal)}.`,
-    'Klasifikasi max-share (tie-break W>S>T) — INDIKASI pola, bukan root-cause.',
+    'Klasifikasi max-share (tie-break W>S>T): INDIKASI pola, bukan root-cause.',
   ];
-  if (cls === 'T-DOMINANT') parts.push('T-DOMINANT (INDIKASI): semantik akun TRIAL belum terverifikasi — bisa R&D wajar atau keran pembuangan; lihat Screen Trial.');
-  if (cls === 'S-DOMINANT') parts.push('S-DOMINANT: didominasi susut — kandidat investigasi penyimpanan/cold-chain.');
-  if (cls === 'W-DOMINANT') parts.push('W-DOMINANT: didominasi waste — kandidat investigasi prep/handling.');
+  if (cls === 'T-DOMINANT') parts.push('T-DOMINANT (INDIKASI): semantik akun TRIAL belum terverifikasi, bisa R&D wajar atau keran pembuangan; lihat Screen Trial.');
+  if (cls === 'S-DOMINANT') parts.push('S-DOMINANT: didominasi susut, kandidat investigasi penyimpanan/cold-chain.');
+  if (cls === 'W-DOMINANT') parts.push('W-DOMINANT: didominasi waste, kandidat investigasi prep/handling.');
   return parts.join(' ');
 }
 
 /** Fingerprint cell: compact shares + class badge (null → TANPA EXPLAINED). */
 function FingerprintCell({ fp }: { fp: WasteTopItemRow['fingerprint'] }) {
-  if (!fp) return <span className="text-[10px] text-muted-foreground">—</span>;
+  if (!fp) return <span className="text-[11px] text-muted-foreground">–</span>;
   if (fp.fingerprintClass == null) {
     return (
       <Badge
         variant="outline"
-        title="TANPA EXPLAINED — W+S+T = 0: tidak ada dekomposisi loss W/S/T pada item ini (loss-nya, jika ada, seluruhnya residual)."
-        className="text-[9px] font-normal text-zinc-600 dark:text-zinc-300 border-zinc-300/70 dark:border-zinc-700 bg-zinc-50/60 dark:bg-zinc-900/30 h-4 px-1.5 cursor-help"
+        title="TANPA EXPLAINED · W+S+T = 0: tidak ada dekomposisi loss W/S/T pada item ini (loss-nya, jika ada, seluruhnya residual)."
+        className="text-[11px] font-normal text-zinc-600 dark:text-zinc-300 border-zinc-300/70 dark:border-zinc-700 bg-zinc-50/60 dark:bg-zinc-900/30 h-4 px-1.5 cursor-help"
       >
         TANPA EXPL
       </Badge>
@@ -173,7 +173,7 @@ function FingerprintCell({ fp }: { fp: WasteTopItemRow['fingerprint'] }) {
   return (
     <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
       <span
-        className="text-[10px] tabular-nums text-muted-foreground cursor-help"
+        className="text-[11px] tabular-nums text-muted-foreground cursor-help"
         title={fingerprintTooltip(fp, cls)}
       >
         {fingerprintText(fp)}
@@ -181,7 +181,7 @@ function FingerprintCell({ fp }: { fp: WasteTopItemRow['fingerprint'] }) {
       <Badge
         variant="outline"
         title={fingerprintTooltip(fp, cls)}
-        className={`text-[9px] font-semibold h-4 px-1.5 cursor-help ${FINGERPRINT_BADGE_CLASS[cls]}`}
+        className={`text-[11px] font-semibold h-4 px-1.5 cursor-help ${FINGERPRINT_BADGE_CLASS[cls]}`}
       >
         {cls === 'T-DOMINANT' ? 'T-DOM·INDIKASI' : cls}
       </Badge>
@@ -205,9 +205,9 @@ const RATIO_SIGNAL_BADGE_CLASS: Record<'BLATAN' | 'OUTLIER', string> = {
 /** FIX (AUDIT-B M2): tooltip per tier — the threshold + what it means. */
 function ratioSignalTooltip(signal: 'BLATAN' | 'OUTLIER', threshold: number | null): string {
   if (signal === 'BLATAN') {
-    return `BLATAN: rasio trial/BOM ≥ 5% (bar absolut — ${threshold != null ? `ambang ${fmtPct(threshold, false, 1)}, ` : ''}≥ 5% pemakaian teoretis dibukukan trial; jauh di atas sampling R&D).`;
+    return `BLATAN: rasio trial/BOM ≥ 5% (bar absolut: ${threshold != null ? `ambang ${fmtPct(threshold, false, 1)}, ` : ''}≥ 5% pemakaian teoretis dibukukan trial; jauh di atas sampling R&D).`;
   }
-  return `OUTLIER: rasio trial/BOM ≥ median + 3 × 1,4826 × MAD populasi item ber-BOM pada slice ini${threshold != null ? ` (ambang ${fmtPct(threshold, false, 2)})` : ''} — tidak biasa dibanding populasi item meski jauh di bawah bar absolut.`;
+  return `OUTLIER: rasio trial/BOM ≥ median + 3 × 1,4826 × MAD populasi item ber-BOM pada slice ini${threshold != null ? ` (ambang ${fmtPct(threshold, false, 2)})` : ''}, tidak biasa dibanding populasi item meski jauh di bawah bar absolut.`;
 }
 
 function TrialScreenTable({ rows }: { rows: WasteTrialScreenItem[] }) {
@@ -235,7 +235,7 @@ function TrialScreenTable({ rows }: { rows: WasteTrialScreenItem[] }) {
                   <Badge
                     variant="outline"
                     title={ratioSignalTooltip(r.ratioSignal, r.ratioThreshold ?? null)}
-                    className={`ml-2 text-[9px] font-normal h-4 px-1.5 cursor-help ${RATIO_SIGNAL_BADGE_CLASS[r.ratioSignal]}`}
+                    className={`ml-2 text-[11px] font-normal h-4 px-1.5 cursor-help ${RATIO_SIGNAL_BADGE_CLASS[r.ratioSignal]}`}
                   >
                     {r.ratioSignal}
                   </Badge>
@@ -250,19 +250,19 @@ function TrialScreenTable({ rows }: { rows: WasteTrialScreenItem[] }) {
               <TableCell
                 className={`text-right text-xs tabular-nums ${r.trialToBom != null && r.trialToBom >= 0.1 ? 'font-semibold text-red-600 dark:text-red-400' : ''}`}
                 title={r.trialToBom != null
-                  ? `Σ|qtyTrial| ÷ Σ|qtyBom| (unitless — satuan sama)${r.ratioSignal ? ` · lolos sinyal rasio via ${r.ratioSignal}${r.ratioThreshold != null ? ` (ambang ${fmtPct(r.ratioThreshold, false, 2)})` : ''}` : ''}`
-                  : 'Tanpa basis BOM — tidak dinormalisasi'}
+                  ? `Σ|qtyTrial| ÷ Σ|qtyBom| (unitless: satuan sama)${r.ratioSignal ? ` · lolos sinyal rasio via ${r.ratioSignal}${r.ratioThreshold != null ? ` (ambang ${fmtPct(r.ratioThreshold, false, 2)})` : ''}` : ''}`
+                  : 'Tanpa basis BOM: tidak dinormalisasi'}
               >
-                {r.trialToBom != null ? fmtPct(r.trialToBom, false, 1) : '—'}
+                {r.trialToBom != null ? fmtPct(r.trialToBom, false, 1) : '–'}
               </TableCell>
               <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{r.trialMonthsActive}</TableCell>
               <TableCell className="text-center">
                 {r.fingerprintClass ? (
-                  <Badge variant="outline" className={`text-[9px] font-semibold h-4 px-1.5 ${FINGERPRINT_BADGE_CLASS[r.fingerprintClass]}`}>
+                  <Badge variant="outline" className={`text-[11px] font-semibold h-4 px-1.5 ${FINGERPRINT_BADGE_CLASS[r.fingerprintClass]}`}>
                     {r.fingerprintClass}
                   </Badge>
                 ) : (
-                  <span className="text-[10px] text-muted-foreground">—</span>
+                  <span className="text-[11px] text-muted-foreground">–</span>
                 )}
               </TableCell>
             </TableRow>
@@ -408,7 +408,7 @@ export const WasteParetoCard = memo(function WasteParetoCard({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <ChevronRight className="h-3.5 w-3.5" />
           </span>
-          Pareto Item {metricConf.label} — 80/20 + Fingerprint W/S/T
+          Pareto Item {metricConf.label}: 80/20 + Fingerprint W/S/T
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           {/* WINDOW-SYNC-1 (BUGHUNT-COMPARE P3): stale "maks. 12 bulan" — the
@@ -447,19 +447,19 @@ export const WasteParetoCard = memo(function WasteParetoCard({
             {parityText && (
               <Badge
                 variant="outline"
-                title="Paritas scope window — Σ|nominal| ketiga metrik selalu tersedia pada respons yang sama."
-                className="text-[10px] font-normal text-muted-foreground h-5 cursor-help"
+                title="Paritas scope window: Σ|nominal| ketiga metrik selalu tersedia pada respons yang sama."
+                className="text-[11px] font-normal text-muted-foreground h-5 cursor-help"
               >
                 {parityText}
               </Badge>
             )}
             {isWaste && items.filter((i) => i.sistematik).length > 0 && (
-              <Badge variant="outline" className="text-[10px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
+              <Badge variant="outline" className="text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-5">
                 {items.filter((i) => i.sistematik).length} item sistematik
               </Badge>
             )}
             {fingerprintSummary && (fingerprintSummary.classCounts.sDominant > 0 || fingerprintSummary.classCounts.tDominant > 0) && (
-              <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5">
+              <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5">
                 {fingerprintSummary.classCounts.wDominant}W · {fingerprintSummary.classCounts.sDominant}S · {fingerprintSummary.classCounts.tDominant}T dominan
               </Badge>
             )}
@@ -534,7 +534,7 @@ export const WasteParetoCard = memo(function WasteParetoCard({
                             </Button>
                           </span>
                           {isWaste && it.sistematik && (
-                            <Badge variant="outline" className="ml-2 text-[9px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-4 px-1.5">
+                            <Badge variant="outline" className="ml-2 text-[11px] font-normal text-amber-700 dark:text-amber-400 border-amber-300/70 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 h-4 px-1.5">
                               SISTEMATIK
                             </Badge>
                           )}
@@ -563,10 +563,10 @@ export const WasteParetoCard = memo(function WasteParetoCard({
                         <TableRow className="bg-muted/30 dark:bg-zinc-900/40 hover:bg-muted/30 dark:hover:bg-zinc-900/40">
                           <TableCell colSpan={colSpan} className="py-2.5 px-6">
                             <p className="text-[11px] text-muted-foreground mb-1.5">
-                              Breakdown per outlet — {it.itemName} (maks. 8 outlet teratas by {metricConf.label.toLowerCase()}):
+                              Breakdown per outlet: {it.itemName} (maks. 8 outlet teratas by {metricConf.label.toLowerCase()}):
                             </p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                              {it.byOutlet.length === 0 && <span className="text-[11px] text-muted-foreground">—</span>}
+                              {it.byOutlet.length === 0 && <span className="text-[11px] text-muted-foreground">–</span>}
                               {it.byOutlet.map((b) => {
                                 // W11: the breakdown line follows the ACTIVE
                                 // metric (the server sorts/caps the slice on
@@ -632,19 +632,19 @@ export const WasteParetoCard = memo(function WasteParetoCard({
               <div className="px-4 pb-3">
                 {trialScreen.length === 0 ? (
                   <p className="text-xs text-muted-foreground py-2 text-center">
-                    Tidak ada item yang lolos 3 sinyal screen trial pada slice ini (baik bar absolut 5% maupun outlier robust tidak terpicu) —
+                    Tidak ada item yang lolos 3 sinyal screen trial pada slice ini (baik bar absolut 5% maupun outlier robust tidak terpicu),
                     indikasi pemakaian akun trial masih wajar (R&amp;D).
                   </p>
                 ) : (
                   <>
                     <p className="text-[11px] text-muted-foreground mb-1.5">
-                      Item dengan akun TRIAL yang tampak menyalahgunaan — ketiga sinyal terpenuhi (SEMUA, konservatif):
+                      Item dengan akun TRIAL yang tampak menyalahgunaan: ketiga sinyal terpenuhi (SEMUA, konservatif):
                       rasio trial/BOM lolos dua-tier{' '}
                       (<span className="font-medium text-red-700 dark:text-red-400">BLATAN</span>: bar absolut ≥ 5%{' '}
                       ATAU <span className="font-medium text-amber-700 dark:text-amber-400">OUTLIER</span>: ≥ median + 3×1,4826×MAD
-                      populasi item ber-BOM pada slice ini — guard &lt; 5 item / MAD = 0 → hanya bar absolut; item tanpa trial ikut baseline
+                      populasi item ber-BOM pada slice ini, guard &lt; 5 item / MAD = 0 → hanya bar absolut; item tanpa trial ikut baseline
                       rasio 0) · ≥ 3 bulan persisten · nilai ≥ Rp 100 rb.{' '}
-                      <span className="font-medium text-violet-700 dark:text-violet-400">INDIKASI</span> — bukan bukti;
+                      <span className="font-medium text-violet-700 dark:text-violet-400">INDIKASI</span>: bukan bukti;
                       verifikasi semantik akun trial sebelum menyimpulkan.
                     </p>
                     <TrialScreenTable rows={trialScreen} />
@@ -655,23 +655,23 @@ export const WasteParetoCard = memo(function WasteParetoCard({
           </div>
         )}
 
-        <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
+        <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
           {isWaste ? (
             <>
               Trend = waste bulan terakhir vs bulan sebelumnya pada window (naik = memburuk). #Outlet/#Bulan = jumlah distinct
-              outlet/bulan dengan waste &gt; 0 (semantik WASTE — tetap ditampilkan apa adanya di bawah metrik lain).
+              outlet/bulan dengan waste &gt; 0 (semantik WASTE, tetap ditampilkan apa adanya di bawah metrik lain).
               SISTEMATIK = {sistematikMonthsText} dan ≥ 2 outlet.
             </>
           ) : (
             <>
-              Kolom #Outlet/#Bulan/SISTEMATIK/Trend disembunyikan pada tampilan {metricConf.label} — semantiknya waste-semantic
+              Kolom #Outlet/#Bulan/SISTEMATIK/Trend disembunyikan pada tampilan {metricConf.label}: semantiknya waste-semantic
               (dihitung atas waste &gt; 0) sehingga menyesatkan bila dibaca sebagai “outlet/bulan {metricConf.label.toLowerCase()} aktif”.
               Share/kumulatif mengikuti metrik aktif; ganti selector ke Waste untuk kolom lengkap.
             </>
           )}{' '}
-          Fingerprint = porsi W/S/T dari loss TERJELASKAN (W+S+T) — klasifikasi max-share (tie-break W&gt;S&gt;T), INDIKASI pola
+          Fingerprint = porsi W/S/T dari loss TERJELASKAN (W+S+T): klasifikasi max-share (tie-break W&gt;S&gt;T), INDIKASI pola
           bukan root-cause; T-DOMINANT khususnya berlabel INDIKASI karena semantik akun trial belum terverifikasi.
-          Screen Trial dihitung atas item yang ditampilkan (top-N metrik aktif) — pindah selector ke Trial untuk cakupan
+          Screen Trial dihitung atas item yang ditampilkan (top-N metrik aktif), pindah selector ke Trial untuk cakupan
           trial terlengkap; sinyal substitusi (trial naik saat deviasi turun) belum dapat diturunkan dari agregat yang ada.
         </p>
       </CardContent>

@@ -69,7 +69,7 @@ export function computePeerScatterPoints(peers: PeerRow[], targetCode: string | 
         label: 'vs peer avg',
         value: peerAvg.devBom !== 0
           ? `${p.devBom > peerAvg.devBom ? '+' : ''}${((p.devBom - peerAvg.devBom) / Math.abs(peerAvg.devBom) * 100).toFixed(1).replace('.', ',')}%`
-          : '—',
+          : '–',
       },
     ],
   }));
@@ -130,16 +130,16 @@ export function computePeerAnomalyFlags(row: PeerRow, peerAvg: PeerAverages): An
   const checkRatio = (targetVal: number, avg: number) => (avg > 0 ? targetVal / avg : 0);
 
   if (checkRatio(row.devBom, avgVal('devBom')) > 1.5) {
-    flags.push({ emoji: '🔴', text: 'Dev/BOM tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
+    flags.push({ dot: 'red', text: 'Dev/BOM tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
   }
   if (checkRatio(row.totalLoss, avgVal('totalLoss')) > 1.5) {
-    flags.push({ emoji: '🔴', text: 'LOSS tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
+    flags.push({ dot: 'red', text: 'LOSS tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
   }
   if (checkRatio(row.residualQty, avgVal('residualQty')) > 1.5) {
-    flags.push({ emoji: '🔴', text: 'Residual tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
+    flags.push({ dot: 'red', text: 'Residual tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
   }
   if (checkRatio(row.sales, avgVal('sales')) < 0.8 && avgVal('sales') > 0) {
-    flags.push({ emoji: '🟡', text: 'Sales rendah', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/30' });
+    flags.push({ dot: 'amber', text: 'Sales rendah', color: 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30' });
   }
 
   const allNormal =
@@ -150,7 +150,7 @@ export function computePeerAnomalyFlags(row: PeerRow, peerAvg: PeerAverages): An
     Math.abs(row.sales - avgVal('sales')) <= avgVal('sales') * 0.2;
 
   if (allNormal) {
-    flags.push({ emoji: '🟢', text: 'Normal', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30' });
+    flags.push({ dot: 'emerald', text: 'Normal', color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30' });
   }
 
   return flags;

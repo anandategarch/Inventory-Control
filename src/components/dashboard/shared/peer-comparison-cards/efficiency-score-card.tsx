@@ -27,7 +27,7 @@ export const EfficiencyScoreCard = memo(function EfficiencyScoreCard({
   footnote,
 }: EfficiencyScoreCardProps) {
   const color = score > 70 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-red-500';
-  const textColor = score > 70 ? 'text-emerald-600' : score >= 50 ? 'text-amber-600' : 'text-red-600';
+  const textColor = score > 70 ? 'text-emerald-700 dark:text-emerald-400' : score >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-red-600';
   const label = score > 70 ? 'Di atas peer average' : score >= 50 ? 'Sekitar peer average' : 'Di bawah peer average';
 
   // Marker position: peerAvgScore=100 → right edge (100%).
@@ -37,7 +37,7 @@ export const EfficiencyScoreCard = memo(function EfficiencyScoreCard({
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 shrink-0">
             <Gauge className="h-3.5 w-3.5" />
           </span>
           Efficiency Score

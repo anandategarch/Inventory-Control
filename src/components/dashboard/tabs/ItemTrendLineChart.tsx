@@ -138,7 +138,7 @@ function buildRow(
   const pairs = flips ? getFlipsForPeriod(flips, pk).filter((f) => f.isFlip) : [];
   const flipInfo = pairs.map((f) => {
     const otherLabel = f.period1Key === pk ? f.period2Label : f.period1Label;
-    return `🔀 Flip detected vs ${otherLabel} (${Math.round(f.disparityPct)}% disparity)`;
+    return `Flip detected vs ${otherLabel} (${Math.round(f.disparityPct)}% disparity)`;
   });
   return {
     period: `${p.monthLabel.slice(0, 3)} ${p.weekLabel.replace('WEEK ', 'W')}`,
@@ -180,13 +180,13 @@ function CustomTooltip({ active, payload, metric }: CustomTooltipProps) {
       <p className="font-semibold text-foreground">{row.fullLabel}</p>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">{METRIC_LABELS[metric]}:</span>
-        <span className="font-medium tabular-nums text-amber-600 dark:text-amber-400">
+        <span className="font-medium tabular-nums text-amber-700 dark:text-amber-400">
           {row.qty.toLocaleString('id-ID', { maximumFractionDigits: 1 })}
         </span>
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">QTY Deviasi (signed):</span>
-        <span className={`font-medium tabular-nums ${row.qtyDeviasiSigned < 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+        <span className={`font-medium tabular-nums ${row.qtyDeviasiSigned < 0 ? 'text-red-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
           {row.qtyDeviasiSigned.toLocaleString('id-ID', { maximumFractionDigits: 1 })}
         </span>
       </div>
@@ -201,7 +201,7 @@ function CustomTooltip({ active, payload, metric }: CustomTooltipProps) {
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Z-Score:</span>
         <span className={`font-bold tabular-nums ${zColorClass}`}>
-          {z == null ? '— (n<4)' : `${z > 0 ? '+' : ''}${fmtDecimal(z, 2)}`}
+          {z == null ? '– (n<4)' : `${z > 0 ? '+' : ''}${fmtDecimal(z, 2)}`}
         </span>
       </div>
       <div className="flex justify-between gap-4">
@@ -334,7 +334,7 @@ export const ItemTrendLineChart = memo(function ItemTrendLineChart({ periods, me
   if (data.length === 1) {
     return (
       <div className="text-center text-muted-foreground text-sm py-12">
-        Hanya 1 periode data tersedia — butuh minimal 2 periode untuk menampilkan tren
+        Hanya 1 periode data tersedia: butuh minimal 2 periode untuk menampilkan tren
       </div>
     );
   }
@@ -344,7 +344,7 @@ export const ItemTrendLineChart = memo(function ItemTrendLineChart({ periods, me
       <p className="text-xs text-muted-foreground">
         Tren <span className="font-medium text-foreground">{METRIC_LABELS[metric]}</span> lintas {data.length} periode
         {' · '}
-        <span className="text-amber-600 dark:text-amber-400">▮ QTY</span>
+        <span className="text-amber-700 dark:text-amber-400">▮ QTY</span>
         {' · '}
         <span className="text-muted-foreground">▮ Mean Historis (baseline)</span>
         {' · '}
@@ -352,7 +352,7 @@ export const ItemTrendLineChart = memo(function ItemTrendLineChart({ periods, me
         {data.some(d => d.hasFlip) && (
           <>
             {' · '}
-            <span className="text-amber-600 dark:text-amber-400">⬤ Flip detected (amber dashed ring)</span>
+            <span className="text-amber-700 dark:text-amber-400">⬤ Flip detected (amber dashed ring)</span>
           </>
         )}
       </p>
@@ -375,7 +375,7 @@ export const ItemTrendLineChart = memo(function ItemTrendLineChart({ periods, me
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" className="opacity-60" />
           <XAxis
             dataKey="period"
-            fontSize={10}
+            fontSize={11}
             stroke="var(--muted-foreground)"
             tickLine={false}
             axisLine={false}
@@ -399,7 +399,7 @@ export const ItemTrendLineChart = memo(function ItemTrendLineChart({ periods, me
               if (abs >= 1_000) return `${(v / 1_000).toFixed(0)}Rb`;
               return v.toFixed(0);
             }}
-            fontSize={10}
+            fontSize={11}
             stroke="var(--muted-foreground)"
             tickLine={false}
             axisLine={false}
@@ -412,7 +412,7 @@ export const ItemTrendLineChart = memo(function ItemTrendLineChart({ periods, me
             domain={[-4, 4]}
             ticks={[-3, -2, -1, 0, 1, 2, 3]}
             tickFormatter={(v: number) => (v > 0 ? `+${v}` : `${v}`)}
-            fontSize={10}
+            fontSize={11}
             stroke="var(--muted-foreground)"
             tickLine={false}
             axisLine={false}

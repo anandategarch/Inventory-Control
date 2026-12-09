@@ -68,7 +68,7 @@ export const DeltaBar = memo(function DeltaBar({
   const barColor = isNeutral ? 'bg-muted-foreground/40' : isGood ? 'bg-emerald-500' : 'bg-red-500';
   const labelColor = isNeutral
     ? 'text-muted-foreground'
-    : isGood ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400';
+    : isGood ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400';
 
   return (
     <div className={`flex items-center gap-2 ${className ?? ''}`}>

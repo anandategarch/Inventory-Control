@@ -113,10 +113,10 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <CalendarRange className="h-3.5 w-3.5" />
           </span>
-          Deret Bulanan — Same-Week ({currentWeek})
+          Deret Bulanan: Same-Week ({currentWeek})
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
-          Deret {currentWeek} lintas bulan untuk <span className="font-medium text-foreground">{outletCode}</span> — maks. {DASHBOARD_LOOKBACK_MONTHS} bulan terakhir
+          Deret {currentWeek} lintas bulan untuk <span className="font-medium text-foreground">{outletCode}</span>, maks. {DASHBOARD_LOOKBACK_MONTHS} bulan terakhir
           (termasuk bulan berjalan). Minggu bersifat kumulatif (snapshot tgl 1–25), jadi perbandingan antar bulan HANYA valid pada minggu yang sama.
           Net Cost Ratio = (Total Loss − Total Surplus) / Sales.
         </p>
@@ -126,12 +126,12 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
             {total.abnormalCount > 0 && (
               <Badge
                 variant="outline"
-                className="text-[10px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5 gap-1"
+                className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5 gap-1"
               >
                 {total.abnormalCount} bulan abnormal
               </Badge>
             )}
-            <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5">
+            <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5">
               Σ Sales {fmtIDR(total.sales)}
             </Badge>
           </div>
@@ -169,7 +169,7 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
                     <TableCell className="text-xs font-medium">{r.monthLabel}</TableCell>
                     <TableCell className="text-right text-xs tabular-nums">{fmtIDR(r.sales)}</TableCell>
                     <TableCell className={`text-right text-xs tabular-nums ${r.salesMoM != null ? growthColor(r.salesMoM) : 'text-muted-foreground'}`}>
-                      {r.salesMoM != null ? fmtGrowth(r.salesMoM) : '—'}
+                      {r.salesMoM != null ? fmtGrowth(r.salesMoM) : '–'}
                     </TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtNum(r.qtyBom)}</TableCell>
                     <TableCell className={`text-right text-xs tabular-nums font-semibold ${numberColorNeg(r.nominalDeviasi)}`}>
@@ -179,17 +179,17 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
                       {fmtPct(r.devBom, false)}
                     </TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-red-600 dark:text-red-400">{fmtIDR(r.totalLoss)}</TableCell>
-                    <TableCell className="text-right text-xs tabular-nums text-emerald-600 dark:text-emerald-400">{fmtIDR(r.totalSurplus)}</TableCell>
+                    <TableCell className="text-right text-xs tabular-nums text-emerald-700 dark:text-emerald-400">{fmtIDR(r.totalSurplus)}</TableCell>
                     <TableCell className={`text-right text-xs tabular-nums ${growthColorClass(r.netCostRatio)}`}>
                       {fmtPct(r.netCostRatio, false)}
                     </TableCell>
                     <TableCell className="text-center">
                       {r.abnormal ? (
-                        <Badge variant="outline" className="text-[10px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5">
+                        <Badge variant="outline" className="text-[11px] font-normal text-red-600 dark:text-red-400 border-red-300/70 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/30 h-5">
                           Abnormal
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground h-5">
+                        <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground h-5">
                           Stabil
                         </Badge>
                       )}
@@ -200,14 +200,14 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
                   <TableRow className="h-9 bg-muted/50 dark:bg-zinc-800/40 font-semibold border-t-2">
                     <TableCell className="text-xs font-semibold">TOTAL / {total.months} BULAN</TableCell>
                     <TableCell className="text-right text-xs tabular-nums">{fmtIDR(total.sales)}</TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground">—</TableCell>
+                    <TableCell className="text-right text-xs text-muted-foreground">–</TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-muted-foreground">{fmtNum(total.qtyBom)}</TableCell>
                     <TableCell className={`text-right text-xs tabular-nums ${numberColorNeg(total.nominalDeviasi)}`}>
                       {fmtIDR(total.nominalDeviasi)}
                     </TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground">—</TableCell>
+                    <TableCell className="text-right text-xs text-muted-foreground">–</TableCell>
                     <TableCell className="text-right text-xs tabular-nums text-red-600 dark:text-red-400">{fmtIDR(total.totalLoss)}</TableCell>
-                    <TableCell className="text-right text-xs tabular-nums text-emerald-600 dark:text-emerald-400">{fmtIDR(total.totalSurplus)}</TableCell>
+                    <TableCell className="text-right text-xs tabular-nums text-emerald-700 dark:text-emerald-400">{fmtIDR(total.totalSurplus)}</TableCell>
                     <TableCell className={`text-right text-xs tabular-nums ${growthColorClass(total.netCostRatio)}`}>
                       {fmtPct(total.netCostRatio, false)}
                     </TableCell>
@@ -220,8 +220,8 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
             </Table>
           </div>
         )}
-        <p className="px-4 py-2.5 text-[10px] text-muted-foreground border-t">
-          Abnormal = Dev/BOM &gt; toleransi ({fmtPct(devBomTolerance, false, 0)}) ATAU Total Loss &gt; ambang P1 ({fmtIDR(highLossNominal)}) —
+        <p className="px-4 py-2.5 text-[11px] text-muted-foreground border-t">
+          Abnormal = Dev/BOM &gt; toleransi ({fmtPct(devBomTolerance, false, 0)}) ATAU Total Loss &gt; ambang P1 ({fmtIDR(highLossNominal)}),
           definisi yang sama dengan rekurensi outlet (Riwayat/REKUREN). Sales = MODE(nominalSales) per periode. Net Ratio positif (rugi bersih) merah.
         </p>
       </CardContent>

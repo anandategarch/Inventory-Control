@@ -73,13 +73,13 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({ data }: { data: A
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
               <Coins className="h-3.5 w-3.5" />
             </span>
             Gap Analysis: Rank BOM vs Rank Nasional
             <InfoTooltip content="Gap = Rank BOM - Rank Nasional. +N (merah) = qty BOM lebih dominan → cek portioning/operasional. -N (kuning) = nominal lebih dominan → cek harga/procurement." />
           </CardTitle>
-          {itemGaps.length > 0 && <Badge variant="secondary" className="text-[10px]">{itemGaps.length} item</Badge>}
+          {itemGaps.length > 0 && <Badge variant="secondary" className="text-[11px]">{itemGaps.length} item</Badge>}
         </div>
       </CardHeader>
       <CardContent className="pt-0">
@@ -91,7 +91,7 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({ data }: { data: A
           // The outlet detail has a different column set than the main rows,
           // so the expansion follows the AnomaliOutletExpansion pattern: a
           // colSpan row containing a nested table at the intentional denser
-          // detail density (text-[10px] h-7 headers, py-1.5 cells).
+          // detail density (text-[11px] h-7 headers, py-1.5 cells).
           <div className="overflow-x-auto max-h-[400px] overflow-y-auto border rounded-lg">
             <Table>
               <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
@@ -122,7 +122,7 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({ data }: { data: A
                             <span className="truncate font-medium" title={item.itemName}>{item.itemName}</span>
                           </span>
                         </TableCell>
-                        <TableCell className={`text-xs px-3 py-2 text-right font-bold tabular-nums ${isQtyDriven ? 'text-red-600 dark:text-red-400' : isPriceDriven ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>{gap > 0 ? `+${gap}` : gap}</TableCell>
+                        <TableCell className={`text-xs px-3 py-2 text-right font-bold tabular-nums ${isQtyDriven ? 'text-red-600 dark:text-red-400' : isPriceDriven ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}>{gap > 0 ? `+${gap}` : gap}</TableCell>
                         <TableCell className="text-xs px-3 py-2 text-right text-muted-foreground tabular-nums">{item.outletCount}</TableCell>
                       </TableRow>
                       {isExpanded && item.sortedOutlets.length > 0 && (
@@ -133,12 +133,12 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({ data }: { data: A
                                 <Table>
                                   <TableHeader>
                                     <TableRow>
-                                      <TableHead className="text-[10px] h-7 px-2 w-8 text-center">#</TableHead>
-                                      <TableHead className="text-[10px] h-7 px-2">Outlet</TableHead>
-                                      <TableHead className="text-center text-[10px] h-7 px-2">Rank N</TableHead>
-                                      <TableHead className="text-center text-[10px] h-7 px-2">Rank B</TableHead>
-                                      <TableHead className="text-center text-[10px] h-7 px-2">Gap</TableHead>
-                                      <TableHead className="text-right text-[10px] h-7 px-2">Nominal</TableHead>
+                                      <TableHead className="text-[11px] h-7 px-2 w-8 text-center">#</TableHead>
+                                      <TableHead className="text-[11px] h-7 px-2">Outlet</TableHead>
+                                      <TableHead className="text-center text-[11px] h-7 px-2">Rank N</TableHead>
+                                      <TableHead className="text-center text-[11px] h-7 px-2">Rank B</TableHead>
+                                      <TableHead className="text-center text-[11px] h-7 px-2">Gap</TableHead>
+                                      <TableHead className="text-right text-[11px] h-7 px-2">Nominal</TableHead>
                                     </TableRow>
                                   </TableHeader>
                                   <TableBody>
@@ -154,7 +154,7 @@ export const GapAnalysisCard = memo(function GapAnalysisCard({ data }: { data: A
                                           <TableCell className="text-[11px] px-2 py-1.5 font-medium" title={o.outletCode}>{o.outletCode}</TableCell>
                                           <TableCell className="text-[11px] px-2 py-1.5 text-center tabular-nums">{o.rankNominal}</TableCell>
                                           <TableCell className="text-[11px] px-2 py-1.5 text-center tabular-nums">{o.rankBom}</TableCell>
-                                          <TableCell className={`text-[11px] px-2 py-1.5 text-center font-bold tabular-nums ${oGap > 0 ? 'text-red-600 dark:text-red-400' : oGap < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>{oGap > 0 ? `+${oGap}` : oGap}</TableCell>
+                                          <TableCell className={`text-[11px] px-2 py-1.5 text-center font-bold tabular-nums ${oGap > 0 ? 'text-red-600 dark:text-red-400' : oGap < 0 ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}>{oGap > 0 ? `+${oGap}` : oGap}</TableCell>
                                           {/* P23 B1: signed VALUE column — minus-red only (PDF negColor). */}
                                           <TableCell className={`text-[11px] px-2 py-1.5 text-right font-medium tabular-nums ${numberColorNeg(o.nominalDeviasi)}`}>{fmtIDR(o.nominalDeviasi)}</TableCell>
                                         </TableRow>

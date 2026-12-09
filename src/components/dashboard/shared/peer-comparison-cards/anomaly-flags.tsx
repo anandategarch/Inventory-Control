@@ -4,7 +4,7 @@
 //  Anomaly Flags — presentational component + helper
 //  --------------------------------------------------------
 //  The AnomalyFlags component renders a list of pre-computed
-//  flag badges (emoji + sr-only text). Pure presentational —
+//  flag badges (status dot + sr-only text). Pure presentational —
 //  caller computes the flags.
 //
 //  The `computeAnomalyFlags` helper implements the Item Trend
@@ -17,12 +17,20 @@
 import { memo } from 'react';
 import type { AnomalyFlag } from './types';
 
+// Status dot background per semantic tone (red = bad, amber = watch,
+// emerald = good). Static strings so Tailwind's scanner sees each class.
+const DOT_BG: Record<AnomalyFlag['dot'], string> = {
+  red: 'bg-red-500',
+  amber: 'bg-amber-500',
+  emerald: 'bg-emerald-500',
+};
+
 export interface AnomalyFlagsProps {
   /** Pre-computed flags (caller decides which checks to run). */
   flags: AnomalyFlag[];
   /** Font size for the flag text. Peer Tab uses 11px, Item Tab uses 10px. */
   textSize?: '11px' | '10px';
-  /** Whether to show the placeholder "—" when flags array is empty. Default true. */
+  /** Whether to show the placeholder "–" when flags array is empty. Default true. */
   showPlaceholderWhenEmpty?: boolean;
 }
 
@@ -33,10 +41,10 @@ export const AnomalyFlags = memo(function AnomalyFlags({
 }: AnomalyFlagsProps) {
   if (flags.length === 0) {
     if (!showPlaceholderWhenEmpty) return null;
-    return <span className="text-muted-foreground text-xs">—</span>;
+    return <span className="text-muted-foreground text-xs">–</span>;
   }
 
-  const textClass = textSize === '10px' ? 'text-[10px]' : 'text-[11px]';
+  const textClass = textSize === '10px' ? 'text-[11px]' : 'text-[11px]';
 
   return (
     <div className="flex flex-col items-center gap-0.5">
@@ -46,7 +54,7 @@ export const AnomalyFlags = memo(function AnomalyFlags({
           className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 ${textClass} font-medium ${f.color}`}
           title={f.text}
         >
-          <span aria-hidden>{f.emoji}</span>
+          <span aria-hidden className={`h-2 w-2 rounded-full ${DOT_BG[f.dot]}`} />
           <span className="sr-only">{f.text}</span>
         </span>
       ))}
@@ -92,14 +100,14 @@ export function computeAnomalyFlags(opts: ComputeAnomalyFlagsOpts): AnomalyFlag[
 
   // 🔴 Dev/BOM tinggi — abs dev/bom > 1.5× peer avg.
   if (opts.devBom != null && checkRatio(Math.abs(opts.devBom), peerAbsDevBom) > 1.5) {
-    flags.push({ emoji: '🔴', text: 'Dev/BOM tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
+    flags.push({ dot: 'red', text: 'Dev/BOM tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
   }
   // 🔴 LOSS tinggi — nominal < 0 AND abs > 1.5× peer avg.
   const isLoss = opts.signedNominal != null
     ? opts.signedNominal < 0
     : opts.direction === 'LOSS';
   if (isLoss && checkRatio(opts.absNominal, opts.peerAvgNominal) > 1.5) {
-    flags.push({ emoji: '🔴', text: 'LOSS tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
+    flags.push({ dot: 'red', text: 'LOSS tinggi', color: 'text-red-600 bg-red-50 dark:bg-red-950/30' });
   }
   // 🟢 Normal — no flags + within ±20% of peer avg on both metrics.
   if (flags.length === 0) {
@@ -107,7 +115,7 @@ export function computeAnomalyFlags(opts: ComputeAnomalyFlagsOpts): AnomalyFlag[
       || Math.abs(Math.abs(opts.devBom) - peerAbsDevBom) <= peerAbsDevBom * 0.2;
     const nominalNear = Math.abs(opts.absNominal - opts.peerAvgNominal) <= opts.peerAvgNominal * 0.2;
     if (devBomNear && nominalNear) {
-      flags.push({ emoji: '🟢', text: 'Normal', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30' });
+      flags.push({ dot: 'emerald', text: 'Normal', color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30' });
     }
   }
 

@@ -30,9 +30,9 @@
 //  Pre-computed value shapes consumed by the shared cards
 // ------------------------------------------------------------
 
-/** One anomaly flag row (emoji + text + tailwind color class). */
+/** One anomaly flag row (status dot tone + text + tailwind color class). */
 export interface AnomalyFlag {
-  emoji: string;
+  dot: 'red' | 'amber' | 'emerald';
   text: string;
   color: string;
 }

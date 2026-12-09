@@ -406,7 +406,7 @@ export async function queryRestoRecommendations(
       // FIX DRILLDOWN: expose signal scores + weights for Priority Summary breakdown
       signalScores: [
         { name: 'Dev/BOM vs Peer', score: Math.round(s1Score), weight: 0.15, value: `${devBomRatio.toFixed(2)}×` },
-        { name: 'Deviasi Growth', score: Math.round(s2Score), weight: 0.10, value: `MoM: ${deviasiGrowth != null ? (deviasiGrowth * 100).toFixed(0) + '%' : '—'} | Hist: ${deviasiGrowthHistorical != null ? (deviasiGrowthHistorical * 100).toFixed(0) + '%' : '—'}` },
+        { name: 'Deviasi Growth', score: Math.round(s2Score), weight: 0.10, value: `MoM: ${deviasiGrowth != null ? (deviasiGrowth * 100).toFixed(0) + '%' : '–'} | Hist: ${deviasiGrowthHistorical != null ? (deviasiGrowthHistorical * 100).toFixed(0) + '%' : '–'}` },
         { name: 'Deviasi >50% BOM', score: Math.round(s3Score), weight: 0.10, value: `${highDevBomCount} item` },
         { name: 'Residual Ratio', score: Math.round(s4Score), weight: 0.10, value: `${(residualRatio * 100).toFixed(0)}%` },
         { name: 'Loss/Sales', score: Math.round(s5Score), weight: 0.08, value: `${(lossToSales * 100).toFixed(1)}%` },

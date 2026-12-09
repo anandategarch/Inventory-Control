@@ -212,7 +212,7 @@ export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: Analysi
                   <p className="text-xs font-bold">
                     <span className="text-red-600">{lossCount}L</span>
                     {' / '}
-                    <span className="text-emerald-600">{surplusCount}S</span>
+                    <span className="text-emerald-700 dark:text-emerald-400">{surplusCount}S</span>
                   </p>
                 </div>
               </div>
@@ -323,7 +323,7 @@ export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: Analysi
                       <TableBody>
                         {drilldownQuery.data.records.slice(0, 8).map((r: DrilldownRecord, i: number) => (
                           <TableRow key={r.id}>
-                            <TableCell className="text-[11px] px-3 py-1.5 text-muted-foreground">{r.period?.weekLabel || '—'}</TableCell>
+                            <TableCell className="text-[11px] px-3 py-1.5 text-muted-foreground">{r.period?.weekLabel || '–'}</TableCell>
                             <TableCell className="text-[11px] px-3 py-1.5 text-right">{fmtNum(r.qty?.deviasi)}</TableCell>
                             <TableCell className="text-[11px] px-3 py-1.5 text-right font-semibold">{fmtIDR(r.nominal?.deviasi ?? r.derived?.absNominalDeviasi)}</TableCell>
                           </TableRow>
@@ -346,8 +346,8 @@ export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: Analysi
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={trendData} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
                         <CartesianGrid strokeDasharray="3 3" className="stroke-muted/30" />
-                        <XAxis dataKey="weekLabel" tick={{ fontSize: 9 }} interval={0} angle={-45} textAnchor="end" height={30} />
-                        <YAxis tick={{ fontSize: 9 }} tickFormatter={(v) => `${v.toFixed(0)}%`} />
+                        <XAxis dataKey="weekLabel" tick={{ fontSize: 11 }} interval={0} angle={-45} textAnchor="end" height={30} />
+                        <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v.toFixed(0)}%`} />
                         {/* FIX (UIUX-D D4): desimal titik → koma via fmtDecimal —
                             paritas format dengan 8 tab non-Waste lain; devBom
                             (dan histAvgDevBom) sudah skala persen. */}
@@ -356,7 +356,7 @@ export const ItemDeepDive = memo(function ItemDeepDive({ data }: { data: Analysi
                           formatter={(value: number) => [`${fmtDecimal(value, 1)}%`, 'Dev/BOM']}
                           labelFormatter={(label) => `Periode: ${label}`}
                         />
-                        <ReferenceLine y={histAvgDevBom} stroke="var(--chart-surplus, #10b981)" strokeDasharray="5 5" label={{ value: `Avg: ${fmtDecimal(histAvgDevBom, 1)}%`, fontSize: 9, fill: 'var(--chart-surplus, #10b981)' }} />
+                        <ReferenceLine y={histAvgDevBom} stroke="var(--chart-surplus, #10b981)" strokeDasharray="5 5" label={{ value: `Avg: ${fmtDecimal(histAvgDevBom, 1)}%`, fontSize: 11, fill: 'var(--chart-surplus, #10b981)' }} />
                         {/* PERF (AUDIT-FE): isAnimationActive={false} — ~1.5s entrance
                             animation replays on every dialog open (Dialog unmounts on close)
                             and on every period-change refetch; the double-fetch fix removed

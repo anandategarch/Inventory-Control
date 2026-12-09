@@ -43,8 +43,8 @@ const INSIGHT_ICONS: Record<InsightIcon, React.ReactNode> = {
 // SPEC-1 (§6.1): hover explanations for each certainty level.
 const CERTAINTY_TOOLTIPS: Record<Insight['certainty'], string> = {
   TERUKUR: 'Temuan langsung dari nilai/kalkulasi yang dapat diverifikasi pada data.',
-  INDIKASI: 'Pola kuat dari data — bukan root cause. Perlu validasi lanjutan.',
-  HIPOTESIS: 'Kemungkinan penyebab yang masih perlu validasi — bukan kesimpulan.',
+  INDIKASI: 'Pola kuat dari data, bukan root cause. Perlu validasi lanjutan.',
+  HIPOTESIS: 'Kemungkinan penyebab yang masih perlu validasi, bukan kesimpulan.',
 };
 
 const SEVERITY_STYLES: Record<Insight['severity'], {
@@ -59,7 +59,7 @@ const SEVERITY_STYLES: Record<Insight['severity'], {
   },
   warning: {
     container: 'border-amber-400 bg-amber-50/40 dark:bg-amber-950/20',
-    icon: 'text-amber-600 dark:text-amber-400',
+    icon: 'text-amber-700 dark:text-amber-400',
     title: 'text-amber-700 dark:text-amber-400',
   },
   info: {
@@ -69,7 +69,7 @@ const SEVERITY_STYLES: Record<Insight['severity'], {
   },
   positive: {
     container: 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20',
-    icon: 'text-emerald-600 dark:text-emerald-400',
+    icon: 'text-emerald-700 dark:text-emerald-400',
     title: 'text-emerald-700 dark:text-emerald-400',
   },
 };
@@ -129,7 +129,7 @@ export const InsightsPanel = memo(function InsightsPanel({ data }: { data: Analy
       <CardHeader className="pb-3 border-b">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-start gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
               <Lightbulb className="h-3.5 w-3.5" />
             </span>
             <div>
@@ -195,7 +195,7 @@ export const InsightsPanel = memo(function InsightsPanel({ data }: { data: Analy
                         must not fight the severity colors (§11.1). */}
                     <p
                       title={CERTAINTY_TOOLTIPS[insight.certainty]}
-                      className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70"
+                      className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
                     >
                       {insight.certainty}
                     </p>

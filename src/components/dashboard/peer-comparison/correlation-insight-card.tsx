@@ -35,7 +35,7 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
       const pctAbove = fmtDecimal((devBomRatio - 1) * 100, 0);
       out.push({
         type: 'warn',
-        text: `Dev/BOM ${fmtDecimal(target.devBom * 100, 1)}% adalah ${pctAbove}% di atas rata-rata peer — outlier.`,
+        text: `Dev/BOM ${fmtDecimal(target.devBom * 100, 1)}% adalah ${pctAbove}% di atas rata-rata peer, outlier.`,
       });
     }
 
@@ -57,7 +57,7 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
     if (highSalesLowDev.length > 0) {
       out.push({
         type: 'good',
-        text: `${highSalesLowDev.length} peer dengan sales tinggi tapi deviasi rendah — kemungkinan praktik yang bisa direplikasi.`,
+        text: `${highSalesLowDev.length} peer dengan sales tinggi tapi deviasi rendah, kemungkinan praktik yang bisa direplikasi.`,
       });
     }
 
@@ -70,7 +70,7 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
         // number in the card goes through fmtIDR/fmtNum/fmtDecimal.
         // P23 D2: 'data entry error' → 'kesalahan input data' (validator.ts
         // uses 'salah input'); 'fraud' stays — established loanword.
-        text: `Residual ${fmtNum(target.residualQty)} adalah ${fmtDecimal(residualRatio, 1)}× rata-rata peer — potensi kesalahan input data atau fraud.`,
+        text: `Residual ${fmtNum(target.residualQty)} adalah ${fmtDecimal(residualRatio, 1)}× rata-rata peer, potensi kesalahan input data atau fraud.`,
       });
     }
 
@@ -79,7 +79,7 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
     if (lossRatio > 1.5) {
       out.push({
         type: 'warn',
-        text: `Total LOSS ${fmtIDR(target.totalLoss)} adalah ${fmtDecimal((lossRatio - 1) * 100, 0)}% di atas rata-rata peer — investigasi penyebab utama.`,
+        text: `Total LOSS ${fmtIDR(target.totalLoss)} adalah ${fmtDecimal((lossRatio - 1) * 100, 0)}% di atas rata-rata peer, investigasi penyebab utama.`,
       });
     }
 
@@ -89,7 +89,7 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
       out.push({
         type: 'info',
         // P23 D2: '±10% band' → 'rentang ±10%' (EN/ID mix fix).
-        text: `Sales ${fmtIDR(target.sales)} adalah ${fmtDecimal((1 - salesRatio) * 100, 0)}% di bawah rata-rata peer — walaupun masih dalam rentang ±10%, target ada di sisi bawah.`,
+        text: `Sales ${fmtIDR(target.sales)} adalah ${fmtDecimal((1 - salesRatio) * 100, 0)}% di bawah rata-rata peer, walaupun masih dalam rentang ±10%, target ada di sisi bawah.`,
       });
     }
 
@@ -98,7 +98,7 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
       out.push({
         type: 'good',
         // P23 D2: 'best in class' → Indonesian; 'practice' → 'praktik'.
-        text: `Target adalah yang terbaik di peer group untuk Dev/BOM — pertahankan praktik saat ini.`,
+        text: `Target adalah yang terbaik di peer group untuk Dev/BOM, pertahankan praktik saat ini.`,
       });
     }
 
@@ -116,18 +116,11 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
         ? 'border-l-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/20'
         : 'border-l-amber-500 bg-amber-50/60 dark:bg-amber-950/20';
 
-  const iconByType = (t: string) =>
-    t === 'warn'
-      ? '⚠️'
-      : t === 'good'
-        ? '✅'
-        : '💡';
-
   return (
     <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0">
             <Lightbulb className="h-3.5 w-3.5" />
           </span>
           Correlation Insight
@@ -142,7 +135,6 @@ export const CorrelationInsightCard = memo(function CorrelationInsightCard({
               insights rebuild per outlet/period; the text itself is the identity. */}
           {insights.map((ins) => (
             <li key={ins.text} className={`text-xs rounded-md border-l-4 px-3 py-2 ${colorByType(ins.type)}`}>
-              <span className="mr-1">{iconByType(ins.type)}</span>
               <span className="text-foreground">{ins.text}</span>
             </li>
           ))}

@@ -33,7 +33,7 @@ export function OutletHeaderCard({ data, profile, isFetching, isLoading }: Outle
   // score).
   const healthScore = profile?.investigation?.healthScore ?? 0;
   const scoreRing = healthScore < 30 ? 'stroke-red-500' : healthScore < 50 ? 'stroke-amber-500' : healthScore < 70 ? 'stroke-yellow-500' : 'stroke-emerald-500';
-  const scoreText = healthScore < 30 ? 'text-red-600 dark:text-red-400' : healthScore < 50 ? 'text-amber-600 dark:text-amber-400' : healthScore < 70 ? 'text-yellow-600 dark:text-yellow-400' : 'text-emerald-600 dark:text-emerald-400';
+  const scoreText = healthScore < 30 ? 'text-red-600 dark:text-red-400' : healthScore < 50 ? 'text-amber-700 dark:text-amber-400' : healthScore < 70 ? 'text-yellow-600 dark:text-yellow-400' : 'text-emerald-700 dark:text-emerald-400';
   const radius = 26;
   const circ = 2 * Math.PI * radius;
   const dash = (healthScore / 100) * circ;

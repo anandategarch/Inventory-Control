@@ -40,13 +40,13 @@ export function GeneralizedNested({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
               <ChevronDown className="h-3.5 w-3.5" />
             </span>
             {DIM_LABELS[parentDim]} → {DIM_LABELS[childDim]} Breakdown
             <InfoTooltip content={`Top 10 ${DIM_LABELS[parentDim].toLowerCase()} berdasarkan |nominalDeviasi|, dengan breakdown per ${DIM_LABELS[childDim].toLowerCase()} (cutoff 80%).`} />
           </CardTitle>
-          <Badge variant="secondary" className="text-[10px]">Klik untuk expand</Badge>
+          <Badge variant="secondary" className="text-[11px]">Klik untuk expand</Badge>
         </div>
       </CardHeader>
       <CardContent>
@@ -61,7 +61,7 @@ export function GeneralizedNested({
             Mirrors QuadrantCard's overflow-auto + Table min-w-[600px] pattern. */}
         <div className="overflow-x-auto">
           <div className="min-w-[480px]">
-        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 pb-1 border-b border-border/40 mb-1">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60 pb-1 border-b border-border/40 mb-1">
           <span className="w-5 shrink-0">#</span>
           <span className="w-3 shrink-0"></span>
           <span className="min-w-[120px] flex-1 shrink-0">Nama</span>
@@ -91,7 +91,7 @@ export function GeneralizedNested({
                 </button>
                 {isExpanded && item.children.length > 0 && (
                   <div className="ml-10 mr-2 mb-1 border-l-2 border-border/40 pl-2 space-y-0.5">
-                    <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 py-0.5">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 py-0.5">
                       <span className="w-4 shrink-0"></span>
                       <span className="min-w-[100px] flex-1 shrink-0">{DIM_LABELS[childDim]}</span>
                       <span className="w-20 text-right shrink-0">QTY</span>

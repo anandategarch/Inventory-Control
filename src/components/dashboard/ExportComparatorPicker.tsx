@@ -135,17 +135,17 @@ export function ExportComparatorPicker({
         <p className={`text-xs font-medium flex items-center gap-1.5 ${single ? 'text-teal-800 dark:text-teal-300' : 'text-amber-800 dark:text-amber-300'}`}>
           <Building2 className="h-3.5 w-3.5" />
           {single
-            ? 'Resto pembanding — Mode Versus (seluruh laporan)'
-            : 'Pembanding — Section 13. Komparasi Pilihan'}
+            ? 'Resto pembanding: Mode Versus (seluruh laporan)'
+            : 'Pembanding: Section 13. Komparasi Pilihan'}
         </p>
         <p className="text-[11px] leading-tight text-muted-foreground">
           {single
  ? (
             <>
-              Pilih SATU resto pembanding — seluruh section 1–12 menjadi laporan
+              Pilih SATU resto pembanding, seluruh section 1–12 menjadi laporan
               versus (resto fokus vs resto ini). Resto fokus:{' '}
               {focusLabel ? (
-                <Badge variant="outline" className="font-mono text-[10px] mx-0.5 py-0">
+                <Badge variant="outline" className="font-mono text-[11px] mx-0.5 py-0">
                   {focusLabel}
                 </Badge>
               ) : (
@@ -158,7 +158,7 @@ export function ExportComparatorPicker({
             <>
               Pilih resto dan/atau area pembanding. Resto fokus:{' '}
               {focusLabel ? (
-                <Badge variant="outline" className="font-mono text-[10px] mx-0.5 py-0">
+                <Badge variant="outline" className="font-mono text-[11px] mx-0.5 py-0">
                   {focusLabel}
                 </Badge>
               ) : (
@@ -184,13 +184,13 @@ export function ExportComparatorPicker({
               aria-label="Cari resto pembanding"
             />
           </div>
-          <Badge variant="secondary" className="text-[10px] shrink-0">
+          <Badge variant="secondary" className="text-[11px] shrink-0">
             {single ? '1 resto' : `${pickedOutletCount}/${MAX_COMPARE_OUTLETS} resto`}
           </Badge>
         </div>
         {!single && atOutletCap && (
-          <p className="text-[10px] leading-tight text-amber-700 dark:text-amber-400">
-            Maksimal {MAX_COMPARE_OUTLETS} resto pembanding — untuk cakupan lebih
+          <p className="text-[11px] leading-tight text-amber-700 dark:text-amber-400">
+            Maksimal {MAX_COMPARE_OUTLETS} resto pembanding, untuk cakupan lebih
             luas, gunakan pilihan area di bawah (satu area membawa seluruh resto di dalamnya).
           </p>
         )}
@@ -230,7 +230,7 @@ export function ExportComparatorPicker({
                   <span className="text-[11px] leading-tight truncate flex-1" title={o.name}>
                     {o.name}
                   </span>
-                  <span className="text-[10px] leading-tight text-muted-foreground shrink-0">
+                  <span className="text-[11px] leading-tight text-muted-foreground shrink-0">
                     {o.area}
                   </span>
                 </label>
@@ -292,7 +292,7 @@ export function ExportComparatorPicker({
                 <Badge
                   key={`o-${c}`}
                   variant="secondary"
-                  className="text-[10px] gap-1 py-0.5 font-mono"
+                  className="text-[11px] gap-1 py-0.5 font-mono"
                 >
                   {o ? `${o.name} · ${c}` : c}
                   <button
@@ -310,7 +310,7 @@ export function ExportComparatorPicker({
             <Badge
               key={`a-${a}`}
               variant="outline"
-              className="text-[10px] gap-1 py-0.5"
+              className="text-[11px] gap-1 py-0.5"
             >
               {a}
               <button

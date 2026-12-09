@@ -103,16 +103,16 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
             <Layers className="h-3.5 w-3.5" />
           </span>
           Top Items Across Peers
-          <InfoTooltip content={`Top item = SUM |nominal deviasi| per item (agregat) di tiap resto setara (sales ±10%). 'Top di' = 3 resto dengan |nominal deviasi| terbesar untuk item ini — termasuk ${tn} bila termasuk. 'Rangking ${tn}' = peringkat ${tn} di antara resto selevel yang mencatat deviasi item ini (urut |nominal deviasi| terbesar). Rata-rata resto setara dihitung ABSOLUTE dari |kuantiti deviasi|. Angka minus = kekurangan (merah).`} />
+          <InfoTooltip content={`Top item = SUM |nominal deviasi| per item (agregat) di tiap resto setara (sales ±10%). 'Top di' = 3 resto dengan |nominal deviasi| terbesar untuk item ini: termasuk ${tn} bila termasuk. 'Rangking ${tn}' = peringkat ${tn} di antara resto selevel yang mencatat deviasi item ini (urut |nominal deviasi| terbesar). Rata-rata resto setara dihitung ABSOLUTE dari |kuantiti deviasi|. Angka minus = kekurangan (merah).`} />
         </CardTitle>
         <p className="text-[11px] text-muted-foreground ml-9">
-          Top {topN} item di tiap resto setara{totalPeers > 0 ? ` (${totalPeers} resto)` : ''} — masalah bersama vs khusus {tn}.
+          Top {topN} item di tiap resto setara{totalPeers > 0 ? ` (${totalPeers} resto)` : ''}: masalah bersama vs khusus {tn}.
         </p>
       </CardHeader>
       <CardContent>
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-amber-600 dark:text-amber-400" />
           </div>
         ) : !data && !error ? (
           // FIX FE-2 convention (items-table): when the query is disabled
@@ -123,7 +123,7 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
         ) : error || !data?.success ? (
           // P23 D5: "Error: … || 'Unknown'" → Indonesian headline + fallback.
           <div className="py-6 text-center space-y-2">
-            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat top item peer — {error?.message || data?.error || 'Tidak diketahui'}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">Gagal memuat top item peer: {error?.message || data?.error || 'Tidak diketahui'}</p>
             <Button onClick={retry} variant="outline" size="sm">
               <RotateCcw className="h-3.5 w-3.5" /> Coba Lagi
             </Button>
@@ -176,13 +176,13 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
                         className="text-xs py-1.5 max-w-[200px] truncate"
                         title={topDi || undefined}
                       >
-                        {item.topDiNames.length > 0 ? topDi : '—'}
+                        {item.topDiNames.length > 0 ? topDi : '–'}
                       </TableCell>
                       {/* PEERTOP-R1: "#3/9" — peringkat di antara resto
                           selevel yang mencatat deviasi item ini. */}
                       <TableCell className="text-xs py-1.5 text-center font-mono tabular-nums">
                         {item.target == null ? (
-                          <span title={`Tidak ada di ${tn} (blind spot)`}>—</span>
+                          <span title={`Tidak ada di ${tn} (blind spot)`}>–</span>
                         ) : (
                           <span title={`Peringkat ${tn} di antara ${item.target.itemOutletCount} resto selevel yang mencatat deviasi item ini (urut |nominal deviasi| terbesar)`}>
                             #{item.target.itemRank}/{item.target.itemOutletCount}
@@ -190,7 +190,7 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
                         )}
                       </TableCell>
                       <TableCell className={`text-xs py-1.5 text-right font-mono tabular-nums ${inTargetTop ? 'font-semibold' : 'text-muted-foreground'}`}>
-                        {item.target == null ? '—' : fmtIDR(item.target.absNominal)}
+                        {item.target == null ? '–' : fmtIDR(item.target.absNominal)}
                       </TableCell>
                       {/* PEERTOP-R1: kuantiti deviasi NILAI ASLI (signed) —
                           replaces the Arah column; minus = kekurangan → red. */}
@@ -199,10 +199,10 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
                           qtyDev != null && qtyDev < 0 ? 'text-red-600 dark:text-red-400' : ''
                         }`}
                       >
-                        {qtyDev == null ? '—' : fmtNum(qtyDev)}
+                        {qtyDev == null ? '–' : fmtNum(qtyDev)}
                       </TableCell>
                       <TableCell className="text-xs py-1.5 text-right font-mono tabular-nums">
-                        {item.peerTopCount === 0 ? '—' : fmtNum(item.peerAvgAbsQty)}
+                        {item.peerTopCount === 0 ? '–' : fmtNum(item.peerAvgAbsQty)}
                       </TableCell>
                     </TableRow>
                   );
@@ -212,7 +212,7 @@ export const TopItemsAcrossPeers = memo(function TopItemsAcrossPeers({
           </div>
         )}
         <p className="text-[11px] text-muted-foreground mt-3 pt-3 border-t">
-          💡 Baris atas = item yang jadi top deviasi di banyak resto setara (kemungkinan masalah sistemik — cek BOM/resep). &apos;Top di&apos; = 3 resto dengan deviasi |nominal| terbesar untuk item itu ({tn} ikut bila termasuk). &apos;—&apos; = item tidak ada di {tn} (blind spot). Angka <span className="text-red-600 dark:text-red-400 font-medium">minus</span> pada QTY Deviasi = sisi kekurangan.
+          Baris atas = item yang jadi top deviasi di banyak resto setara (kemungkinan masalah sistemik: cek BOM/resep). &apos;Top di&apos; = 3 resto dengan deviasi |nominal| terbesar untuk item itu ({tn} ikut bila termasuk). &apos;–&apos; = item tidak ada di {tn} (blind spot). Angka <span className="text-red-600 dark:text-red-400 font-medium">minus</span> pada QTY Deviasi = sisi kekurangan.
         </p>
       </CardContent>
     </Card>

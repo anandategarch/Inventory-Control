@@ -79,7 +79,7 @@ export function FilterBar() {
           the header — saves ~100px vertical (no double padding, no labels, no stats row). */}
       {isLoading && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin text-amber-500" />
+          <Loader2 className="h-3 w-3 animate-spin text-amber-600 dark:text-amber-400" />
           <span>Memuat filter...</span>
         </div>
       )}
@@ -97,7 +97,7 @@ export function FilterBar() {
               variant="outline"
               className="h-8 shrink-0 rounded-lg border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30 text-xs font-medium"
               aria-label={`${activeFilterCount} filter aktif`}
-              title={`${activeFilterCount} filter aktif — klik Reset untuk membersihkan`}
+              title={`${activeFilterCount} filter aktif, klik Reset untuk membersihkan`}
             >
               Filter ({activeFilterCount})
             </Badge>

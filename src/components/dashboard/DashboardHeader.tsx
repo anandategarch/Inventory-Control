@@ -18,6 +18,7 @@ import { useEffect, useRef } from 'react';
 import { FilterBar } from '@/components/filters/FilterBar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useTheme } from 'next-themes';
 import {
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger,
 } from '@/components/ui/sheet';
@@ -25,7 +26,7 @@ import {
   Tooltip, TooltipContent, TooltipTrigger,
 } from '@/components/ui/tooltip';
 import {
-  Activity, Boxes, Clock3, FileDown, Keyboard, Loader2, RefreshCw, SlidersHorizontal,
+  Activity, Boxes, Clock3, FileDown, Keyboard, Loader2, Moon, RefreshCw, SlidersHorizontal, Sun,
 } from 'lucide-react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useShallow } from 'zustand/shallow';
@@ -71,6 +72,10 @@ export function DashboardHeader({
     comparisonMonth: s.comparisonMonth,
   })));
 
+  // Anti-slop audit-001 #14: theme toggle (R-21) — resolvedTheme drives the
+  // click direction only (icons themselves are CSS-driven, no mounted state).
+  const { resolvedTheme, setTheme } = useTheme();
+
   // Single line "{month} · {week} · vs {compareWeek} {compareMonth}" —
   // built from the store's existing strings AS-IS (spec forbids new date
   // formatting). Segments only render when their value exists, so the
@@ -114,11 +119,11 @@ export function DashboardHeader({
       <div className="px-6 py-1.5 flex items-center justify-between gap-2 max-w-[1600px] mx-auto">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Logo — compact 28px (was 40px) */}
-          <div className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-400 dark:to-orange-500 text-white shadow-sm shadow-amber-500/20 ring-1 ring-amber-500/20 shrink-0">
+          <div className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-amber-600 to-orange-700 dark:from-amber-400 dark:to-orange-500 text-white shadow-sm shadow-amber-500/20 ring-1 ring-amber-500/20 shrink-0">
             <Boxes className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex items-center gap-2">
-            <h1 className="text-sm font-semibold tracking-tight truncate leading-tight text-foreground">
+            <h1 className="text-sm font-semibold tracking-tight leading-tight text-foreground whitespace-nowrap">
               Inventory Control
             </h1>
             {status?.stats && (
@@ -155,25 +160,23 @@ export function DashboardHeader({
               variant="outline"
               // QW-B (Phase C item 5): surface the SWR `stale` flag — backend
               // injects "stale":true when the response came from an EXPIRED
-              // DB-cache entry while a background recompute runs (validate-
-              // and-resolve.ts). Amber styling + native title so the user
-              // knows the numbers on screen may be one generation behind.
-              title={analysisData.stale
-                ? 'Data dari cache kedaluwarsa — versi terbaru sedang dihitung ulang di latar belakang'
-                : undefined}
-              className={`text-[11px] h-6 inline-flex gap-1.5 rounded-full px-2.5 ${analysisData.stale
+              // DB-cache entry while a background recompute runs.
+              // Anti-slop audit-001 #19: desktop-only (mobile header stays
+              // compact — audit found 3 stacked badge rows at 390px).
+              title={analysisData.stale ? 'Data dari cache kedaluwarsa, versi terbaru sedang dihitung ulang di latar belakang' : undefined}
+              className={`hidden md:inline-flex text-[11px] h-6 gap-1.5 rounded-full px-2.5 ${analysisData.stale
                 ? 'border-amber-300/70 dark:border-amber-800/70 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30'
                 : 'text-muted-foreground'}`}
             >
               <Activity className="h-3 w-3" />
-              <span className="tabular-nums">{analysisData.stale ? 'cache lama' : analysisData.cached ? 'cache' : 'langsung'} · {analysisData.durationMs}ms</span>
+              <span className="tabular-nums">{analysisData.stale ? 'cache lama' : analysisData.cached ? 'cache' : 'langsung'}</span>
             </Badge>
           )}
           {analysisData && (
             <Button
               variant="default"
               size="sm"
-              className="h-8 gap-1.5 text-xs font-medium shadow-sm hover:shadow-md bg-amber-600 hover:bg-amber-700 text-white press-scale"
+              className="h-8 gap-1.5 text-xs font-medium shadow-sm hover:shadow-md bg-amber-700 hover:bg-amber-800 text-white press-scale"
               disabled={isExporting}
               onClick={onExportClick}
               aria-label="Export laporan PDF"
@@ -244,6 +247,26 @@ export function DashboardHeader({
                 <li className="flex items-center justify-between gap-3"><span>Tutup dialog</span><kbd className="font-mono">Esc</kbd></li>
               </ul>
             </TooltipContent>
+          </Tooltip>
+          {/* Anti-slop audit-001 #14: light/dark toggle — the hundreds of dark:
+              variants in the codebase were dead weight without a user-reachable
+              switch. Same 32px icon-button language as the refresh & keyboard
+              buttons. Icons are CSS-driven (dark:hidden / hidden dark:block) —
+              no mounted-state needed, hydration-safe: the correct icon appears
+              as soon as next-themes sets the .dark class on <html>. */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+                aria-label="Ganti mode terang/gelap"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+              >
+                <Sun className="h-3.5 w-3.5 hidden dark:block" aria-hidden />
+                <Moon className="h-3.5 w-3.5 dark:hidden" aria-hidden />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="end">Ganti mode terang/gelap</TooltipContent>
           </Tooltip>
         </div>
       </div>

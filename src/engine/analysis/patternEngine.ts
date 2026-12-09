@@ -251,7 +251,7 @@ function detectSystemicItems(
       title: `Item sistemik: ${item.itemName}`,
       description:
         `Item ${item.itemName} deviasi di ${outletCount} dari ${totalOutlets} outlet ` +
-        `(${pct}%) — potensi masalah recipe / supplier / price. ` +
+        `(${pct}%), potensi masalah recipe / supplier / price. ` +
         `Total |nominal| ${formatNominal(item.totalAbsNominal)}, avg Dev/BOM ${(item.avgDevBom * 100).toFixed(1)}%.`,
       affectedItems: [item.itemName],
       recommendation:
@@ -304,10 +304,10 @@ function detectIsolatedOutlets(
     return {
       type: 'ISOLATED_OUTLET' as const,
       severity,
-      title: `Outlet terisolasi: ${outlet.outletCode} — ${outlet.outletName}`,
+      title: `Outlet terisolasi: ${outlet.outletCode}, ${outlet.outletName}`,
       description:
         `Outlet ${outlet.outletCode} punya ${deviating} dari ${total} item deviasi ` +
-        `(${pct}%) — masalah spesifik outlet (staff / proses / potensi fraud). ` +
+        `(${pct}%), masalah spesifik outlet (staff / proses / potensi fraud). ` +
         `Health score ${Math.round(outlet.healthScore)}/100, area ${outlet.area}.`,
       affectedOutlets: [outlet.outletCode],
       recommendation:
@@ -351,7 +351,7 @@ function detectAreaLevel(
       title: `Area bermasalah: ${area.area}`,
       description:
         `Area ${area.area} avg deviasi ${areaPct}% vs network ${networkPct}% ` +
-        `(${factor.toFixed(2)}×) — masalah area-level (supervisor / logistik). ` +
+        `(${factor.toFixed(2)}×), masalah area-level (supervisor / logistik). ` +
         `${area.outletCount} outlet terdampak.`,
       affectedAreas: [area.area],
       recommendation:

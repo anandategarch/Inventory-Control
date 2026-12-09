@@ -113,7 +113,7 @@ export const OutletPriorityPanel = memo(function OutletPriorityPanel({ data }: {
           <InfoTooltip content={TOOLTIP_TEXT} />
         </CardTitle>
         {/* VH-7 (§21): question-first subtitle. */}
-        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Resto mana yang perlu perhatian duluan?</span> — empat lensa prioritas</p>
+        <p className="text-xs text-muted-foreground ml-9"><span className="font-medium text-foreground/70">Resto mana yang perlu perhatian duluan?</span>: empat lensa prioritas</p>
         {/* Lens toggle — same Tabs pattern as ItemPriorityPanel (D5-b). */}
         <div className="ml-9">
           <Tabs value={lens} onValueChange={handleLensChange}>
@@ -148,7 +148,7 @@ export const OutletPriorityPanel = memo(function OutletPriorityPanel({ data }: {
           </div>
         ) : lens === 'peluang' && oppResp && !oppResp.success ? (
           // P23 D5: "Error: … || 'Unknown'" → Indonesian headline + fallback.
-          <p className="py-4 text-center text-xs text-red-600 dark:text-red-400">Gagal memuat peluang perbaikan — {oppResp.error || 'Tidak diketahui'}</p>
+          <p className="py-4 text-center text-xs text-red-600 dark:text-red-400">Gagal memuat peluang perbaikan: {oppResp.error || 'Tidak diketahui'}</p>
         ) : lens === 'perubahan' && chgLoading && shown.length === 0 ? (
           Array.from({ length: 3 }).map((_, i) => <PulseRow key={i} />)
         ) : lens === 'perubahan' && chgError ? (
@@ -160,17 +160,17 @@ export const OutletPriorityPanel = memo(function OutletPriorityPanel({ data }: {
           </div>
         ) : lens === 'perubahan' && chgResp && !chgResp.success ? (
           // P23 D5: "Error: … || 'Unknown'" → Indonesian headline + fallback.
-          <p className="py-4 text-center text-xs text-red-600 dark:text-red-400">Gagal memuat analisa perubahan — {chgResp.error || 'Tidak diketahui'}</p>
+          <p className="py-4 text-center text-xs text-red-600 dark:text-red-400">Gagal memuat analisa perubahan: {chgResp.error || 'Tidak diketahui'}</p>
         ) : shown.length === 0 ? (
           <p className="py-6 text-center text-xs text-muted-foreground">
             {lens === 'prioritas' && 'Tidak ada resto prioritas pada periode ini.'}
             {lens === 'kondisi' && 'Tidak ada data outlet dengan deviasi pada periode ini.'}
             {lens === 'peluang' && (oppResp && oppResp.totalOpportunityRp === 0
-              ? 'Tidak ada peluang — semua resto sudah di bawah median areanya.'
+              ? 'Tidak ada peluang: semua resto sudah di bawah median areanya.'
               : 'Tidak ada data peluang pada periode ini.')}
             {lens === 'perubahan' && (chgResp && chgResp.outlets.length === 0
               ? 'Belum ada data perubahan pada periode ini.'
-              : `Semua resto masih riwayat kurang — butuh ≥ ${chgResp?.thresholds?.minPairs ?? 4} pasangan same-week.`)}
+              : `Semua resto masih riwayat kurang: butuh ≥ ${chgResp?.thresholds?.minPairs ?? 4} pasangan same-week.`)}
           </p>
         ) : shown.map((r, i) => (
           <CompactRowView
@@ -215,7 +215,7 @@ export const OutletPriorityPanel = memo(function OutletPriorityPanel({ data }: {
         {/* Footer coverage caption (UX-NAVLINK-1: no "lihat semua" — the
             full versions stay reachable via the tab bar). */}
         {footer && shown.length > 0 ? (
-          <p className="pt-1 text-[10px] text-muted-foreground border-t">{footer}</p>
+          <p className="pt-1 text-[11px] text-muted-foreground border-t">{footer}</p>
         ) : null}
       </CardContent>
     </Card>

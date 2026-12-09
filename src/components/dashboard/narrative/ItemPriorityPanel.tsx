@@ -42,7 +42,7 @@ type Variant = 'nominal' | 'devbom';
 const COMPACT_MAX = 10;
 
 const TOOLTIP_TEXT =
-  'Nominal: ranking berdasarkan |NOMINAL DEVIASI| (dampak finansial). Dev/BOM: |QTY Deviasi| / |QTY BOM| (abnormalitas ternormalisasi terhadap volume — merah saat melewati toleransi). Klik baris untuk drill-down; versi lengkap ada di tab Item.';
+  'Nominal: ranking berdasarkan |NOMINAL DEVIASI| (dampak finansial). Dev/BOM: |QTY Deviasi| / |QTY BOM| (abnormalitas ternormalisasi terhadap volume, merah saat melewati toleransi). Klik baris untuk drill-down; versi lengkap ada di tab Item.';
 
 /** Normalized display row (variant-agnostic) — keeps the two payload list
  *  types out of the render path and the mini-bar scale simple. */
@@ -97,7 +97,7 @@ export const ItemPriorityPanel = memo(function ItemPriorityPanel({ data }: { dat
           // (emerald=surplus, same as TopItems' BarList), and the VALUE text
           // matches its bar per PDF chart conventions (§9 / HEAT-SIGN green
           // surplus). The neutral-positive VALUE-column rule does not apply.
-          valueCls: it.nominalDeviasi < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400',
+          valueCls: it.nominalDeviasi < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400',
           barCls: it.nominalDeviasi < 0 ? 'bg-red-500' : 'bg-emerald-500',
         }))
       : devBomItems.slice(0, limit).map((it) => {
@@ -205,7 +205,7 @@ export const ItemPriorityPanel = memo(function ItemPriorityPanel({ data }: { dat
             from the tab bar). */}
         <div className="flex items-center border-t pt-2.5">
           <p className="text-xs text-muted-foreground tabular-nums">
-            Top {shown.length} item — {variant === 'nominal' ? 'dampak finansial' : 'abnormalitas ternormalisasi'}
+            Top {shown.length} item: {variant === 'nominal' ? 'dampak finansial' : 'abnormalitas ternormalisasi'}
           </p>
         </div>
       </CardContent>

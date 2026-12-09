@@ -148,7 +148,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     onSuccess: (data) => {
       if (data.success) {
         toast({
-          title: '✅ Pengaturan tersimpan',
+          title: 'Pengaturan tersimpan',
           description: data.updated > 0 ? `${data.updated} pengaturan diperbarui` : 'Tidak ada perubahan',
         });
         setHasEdits(false);
@@ -160,7 +160,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         invalidateAllData(queryClient);
       } else {
         toast({
-          title: '❌ Gagal menyimpan',
+          title: 'Gagal menyimpan',
           description: data.error || 'Error tidak diketahui',
           variant: 'destructive',
         });
@@ -168,7 +168,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     },
     onError: (e: any) => {
       toast({
-        title: '❌ Gagal menyimpan',
+        title: 'Gagal menyimpan',
         description: (e instanceof Error ? e.message : 'Network error'),
         variant: 'destructive',
       });
@@ -197,7 +197,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         invalidateAllData(queryClient);
       } else {
         toast({
-          title: '❌ Reset gagal',
+          title: 'Reset gagal',
           description: data.error || 'Error tidak diketahui',
           variant: 'destructive',
         });
@@ -254,7 +254,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           title: '✓ Migration selesai',
           description: updated > 0
             ? `${updated} record diperbaiki. LOSS: ${data.before.LOSS} → ${data.after.LOSS}, SURPLUS: ${data.before.SURPLUS} → ${data.after.SURPLUS}`
-            : 'Data sudah benar — 0 record perlu diperbaiki.',
+            : 'Data sudah benar: 0 record perlu diperbaiki.',
         });
         // Invalidate all queries that depend on direction
         // FIX (H-14/T3): flip-ranking/flip-drilldown/item-anomali-outlets are
@@ -321,7 +321,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <span>⚙️ Pengaturan Standar</span>
+              <span>Pengaturan Standar</span>
             </span>
             {/* FIX (UIUX-B S10): konfirmasi reset SEMUA via AlertDialog styled
                 (pola "Reset Semua Data" DataManagementDialog) — menggantikan
@@ -424,7 +424,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                                     {s.description}
                                   </p>
                                 </div>
-                                <Badge variant="outline" className="text-[9px] shrink-0">
+                                <Badge variant="outline" className="text-[11px] shrink-0">
                                   {s.dataType === 'percent' ? '%' : s.dataType}
                                 </Badge>
                               </div>
@@ -440,13 +440,13 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                                 />
                                 <div className="text-[11px] text-muted-foreground shrink-0 min-w-[80px] text-right">
                                   {isChanged ? (
-                                    <span className="text-amber-600">
+                                    <span className="text-amber-700 dark:text-amber-400">
                                       sebelumnya: {formatValueDisplay(s.value, s.dataType)}
                                     </span>
                                   ) : isDefault ? (
                                     <span className="text-muted-foreground/60">default</span>
                                   ) : (
-                                    <span className="text-emerald-600">kustom</span>
+                                    <span className="text-emerald-700 dark:text-emerald-400">kustom</span>
                                   )}
                                 </div>
                                 {!isDefault && (
@@ -513,12 +513,12 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                     </AlertDialogContent>
                   </AlertDialog>
                   {dirty ? (
-                    <span className="text-xs text-amber-600 flex items-center gap-1">
+                    <span className="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1">
                       <AlertCircle className="h-3 w-3" />
                       {changedCount} perubahan belum disimpan
                     </span>
                   ) : (
-                    <span className="text-xs flex items-center gap-1 text-emerald-600">
+                    <span className="text-xs flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="h-3 w-3" />
                       Semua perubahan tersimpan
                     </span>

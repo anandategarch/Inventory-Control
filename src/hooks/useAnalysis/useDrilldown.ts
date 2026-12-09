@@ -15,7 +15,7 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 export interface DrilldownRecord {
   id: number;
   // FIX H5 (AUDIT-4): nested objects made optional — API mapper now guards with
-  // `?? '—'` fallbacks, but frontend should also be type-safe against partial data
+  // `?? '–'` fallbacks, but frontend should also be type-safe against partial data
   // (e.g. soft-deleted relations, future schema changes).
   outlet?: { code: string; name: string; area: string };
   item?: { name: string; satuan: string | null };

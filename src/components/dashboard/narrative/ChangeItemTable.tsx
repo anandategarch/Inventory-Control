@@ -101,7 +101,7 @@ function fmtSignedIDR(v: number | null | undefined): string {
 function StatusChip({ label, tone }: { label: string; tone: 'red' | 'amber' }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-medium leading-4 ${
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-1.5 py-px text-[11px] font-medium leading-4 ${
         tone === 'red'
           ? 'border-red-300 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400'
           : 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400'
@@ -162,11 +162,11 @@ export const ChangeItemTable = memo(function ChangeItemTable({
       {/* Header — outlet context + the Navigation Bridge to the Resto tab. */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold leading-tight">Item penggerak — {outletName}</p>
+          <p className="text-xs font-semibold leading-tight">Item penggerak: {outletName}</p>
           {outlet && outlet.deltaNominal != null && (
-            <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums" title="Δ resto vs kebiasaan geraknya (same-week)">
+            <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums" title="Δ resto vs kebiasaan geraknya (same-week)">
               Δ resto {fmtSignedIDR(outlet.deltaNominal)} · gerak biasa ±{fmtIDR(outlet.avgSwingNominal)} ·{' '}
-              {outlet.ratioNominal != null ? `${fmtDecimal(outlet.ratioNominal, 1)}× kebiasaannya` : outlet.status === 'BARU_BERGERAK' ? 'mulai bergerak (riwayat datar)' : '—'}
+              {outlet.ratioNominal != null ? `${fmtDecimal(outlet.ratioNominal, 1)}× kebiasaannya` : outlet.status === 'BARU_BERGERAK' ? 'mulai bergerak (riwayat datar)' : '–'}
               {outlet.isFlip ? ' · ↺ arah berbalik' : ''}
             </p>
           )}
@@ -184,7 +184,7 @@ export const ChangeItemTable = memo(function ChangeItemTable({
           aria-label="Hanya arah melawan resto"
         />
         Hanya arah melawan resto{opposingCount > 0 ? ` (${opposingCount})` : ''}
-        <InfoTooltip content="Item yang bergerak berlawanan dengan arah resto — mis. waste memburuk +8Jt tapi susut membaik −6Jt tertutup net +2Jt. Aktifkan untuk melihat pergerakan yang saling meniadakan." />
+        <InfoTooltip content="Item yang bergerak berlawanan dengan arah resto: mis. waste memburuk +8Jt tapi susut membaik −6Jt tertutup net +2Jt. Aktifkan untuk melihat pergerakan yang saling meniadakan." />
       </label>
 
       {isLoading ? (
@@ -224,8 +224,8 @@ export const ChangeItemTable = memo(function ChangeItemTable({
                 <TableRow key={it.itemName} className={it.isAnomali ? 'bg-red-50/60 dark:bg-red-950/20' : undefined}>
                   <TableCell className="py-1.5 text-xs font-medium">
                     <span title={it.itemName}>{it.itemName}</span>
-                    {it.satuan ? <span className="ml-1 text-[10px] font-normal text-muted-foreground">({it.satuan})</span> : null}
-                    {it.opposesOutlet ? <span className="ml-1 text-[10px] font-normal text-muted-foreground" title="Bergerak melawan arah resto">⇄</span> : null}
+                    {it.satuan ? <span className="ml-1 text-[11px] font-normal text-muted-foreground">({it.satuan})</span> : null}
+                    {it.opposesOutlet ? <span className="ml-1 text-[11px] font-normal text-muted-foreground" title="Bergerak melawan arah resto">⇄</span> : null}
                   </TableCell>
                   <TableCell className={`py-1.5 text-right text-xs tabular-nums ${growthColorClass(it.deltaQty)}`}>
                     {fmtFullSigned(it.deltaQty ?? 0)}
@@ -234,10 +234,10 @@ export const ChangeItemTable = memo(function ChangeItemTable({
                     {fmtSignedIDR(it.deltaNominal)}{it.isFlip ? ' ↺' : ''}
                   </TableCell>
                   <TableCell className="py-1.5 text-right text-xs tabular-nums">
-                    {it.contributionPct != null ? fmtPct(it.contributionPct / 100, false, 0) : '—'}
+                    {it.contributionPct != null ? fmtPct(it.contributionPct / 100, false, 0) : '–'}
                   </TableCell>
                   <TableCell className="py-1.5 text-right text-xs tabular-nums" title={it.avgSwingNominal > 0 ? `Gerak biasa ±${fmtIDR(it.avgSwingNominal)}` : 'Riwayat gerak datar / kurang'}>
-                    {it.ratioNominal != null ? `${fmtDecimal(it.ratioNominal, 1)}×` : '—'}
+                    {it.ratioNominal != null ? `${fmtDecimal(it.ratioNominal, 1)}×` : '–'}
                   </TableCell>
                   <TableCell className="py-1.5 text-xs">
                     {it.isAnomali ? (
@@ -245,7 +245,7 @@ export const ChangeItemTable = memo(function ChangeItemTable({
                     ) : it.isNew ? (
                       <StatusChip label="BARU" tone="amber" />
                     ) : (
-                      <span className="text-[10px] text-muted-foreground">—</span>
+                      <span className="text-[11px] text-muted-foreground">–</span>
                     )}
                   </TableCell>
                 </TableRow>
@@ -256,8 +256,8 @@ export const ChangeItemTable = memo(function ChangeItemTable({
       )}
 
       {/* Footnote — semantics reminder (compact, one line). */}
-      <p className="text-[10px] text-muted-foreground border-t pt-1.5">
-        Δ per periode same-week ({week ?? '—'}) · + = deviasi membesar (memburuk), − = mengecil (membaik) · Rasio = gerak sekarang ÷ rata-rata gerak item itu sendiri · Kontribusi = porsi |Δ| terhadap total gerak resto.
+      <p className="text-[11px] text-muted-foreground border-t pt-1.5">
+        Δ per periode same-week ({week ?? '–'}) · + = deviasi membesar (memburuk), − = mengecil (membaik) · Rasio = gerak sekarang ÷ rata-rata gerak item itu sendiri · Kontribusi = porsi |Δ| terhadap total gerak resto.
       </p>
     </div>
   );

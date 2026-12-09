@@ -32,7 +32,7 @@ export function ProfileCards({ profile, allItems }: ProfileCardsProps) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {/* 1. Performance */}
         <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
-          <CardHeader className="pb-2 border-b"><CardTitle className="text-sm flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shrink-0"><TrendingUp className="h-3 w-3" /></span>Performance</CardTitle></CardHeader>
+          <CardHeader className="pb-2 border-b"><CardTitle className="text-sm flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 shrink-0"><TrendingUp className="h-3 w-3" /></span>Performance</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-xs pt-3">
             <Row label="Sales" value={fmtIDR(profile.performance.sales)} />
             {/* FIX (BUG-INT-03): QTY BOM is volume metric (up=good, more sales), not inverse.
@@ -48,7 +48,7 @@ export function ProfileCards({ profile, allItems }: ProfileCardsProps) {
 
         {/* 2. Behavior */}
         <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
-          <CardHeader className="pb-2 border-b"><CardTitle className="text-sm flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0"><Activity className="h-3 w-3" /></span>Behavior</CardTitle></CardHeader>
+          <CardHeader className="pb-2 border-b"><CardTitle className="text-sm flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0"><Activity className="h-3 w-3" /></span>Behavior</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-xs pt-3">
             <Row label="Total LOSS" value={fmtIDR(profile.behavior.lossNominal)} sub={fmtPct(profile.behavior.lossPct)} />
             <Row label="Total SURPLUS" value={fmtIDR(profile.behavior.surplusNominal)} sub={fmtPct(profile.behavior.surplusPct)} />
@@ -70,9 +70,9 @@ export function ProfileCards({ profile, allItems }: ProfileCardsProps) {
             <div className="flex items-center gap-2 pt-1.5 mt-1.5 border-t">
               {/* P23 C7: trend colors were light-mode-only — add dark: variants. */}
               {profile.historical.trend === 'DETERIORATING' && <TrendingUp className="h-4 w-4 text-red-600 dark:text-red-400" />}
-              {profile.historical.trend === 'IMPROVING' && <TrendingDown className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+              {profile.historical.trend === 'IMPROVING' && <TrendingDown className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />}
               {profile.historical.trend === 'STABLE' && <Minus className="h-4 w-4 text-muted-foreground" />}
-              <span className={`font-semibold text-xs ${profile.historical.trend === 'DETERIORATING' ? 'text-red-600 dark:text-red-400' : profile.historical.trend === 'IMPROVING' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+              <span className={`font-semibold text-xs ${profile.historical.trend === 'DETERIORATING' ? 'text-red-600 dark:text-red-400' : profile.historical.trend === 'IMPROVING' ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
                 {profile.historical.trend}
               </span>
             </div>
@@ -86,7 +86,7 @@ export function ProfileCards({ profile, allItems }: ProfileCardsProps) {
             <Row label="Outlet Dev/BOM" value={fmtPct(profile.benchmark.outletDevBom)} />
             <Row label="Area Avg Dev/BOM" value={fmtPct(profile.benchmark.areaAvgDevBom)} />
             <Row label="Semua Resto Avg Dev/BOM" value={fmtPct(profile.benchmark.allRestoAvgDevBom)} />
-            <Row label="Area Multiplier" value={profile.benchmark.areaMultiplier != null ? `${fmtDecimal(profile.benchmark.areaMultiplier, 2)}×` : '—'} />
+            <Row label="Area Multiplier" value={profile.benchmark.areaMultiplier != null ? `${fmtDecimal(profile.benchmark.areaMultiplier, 2)}×` : '–'} />
           </CardContent>
         </Card>
 
@@ -107,7 +107,7 @@ export function ProfileCards({ profile, allItems }: ProfileCardsProps) {
 
         {/* 6. Investigation */}
         <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
-          <CardHeader className="pb-2 border-b"><CardTitle className="text-sm flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0"><ShieldAlert className="h-3 w-3" /></span>Investigation</CardTitle></CardHeader>
+          <CardHeader className="pb-2 border-b"><CardTitle className="text-sm flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0"><ShieldAlert className="h-3 w-3" /></span>Investigation</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-xs pt-3">
             <Row label="Normal" value={profile.investigation.normal.toString()} />
             <Row label="Warning" value={profile.investigation.warning.toString()} />
@@ -124,7 +124,7 @@ export function ProfileCards({ profile, allItems }: ProfileCardsProps) {
         <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
           <CardContent className="py-8 text-center">
             <div className="flex flex-col items-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 mb-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 mb-3">
                 <Gauge className="h-6 w-6" />
               </div>
               <p className="text-sm font-medium text-amber-700 dark:text-amber-400">Profil outlet belum tersedia untuk periode ini</p>

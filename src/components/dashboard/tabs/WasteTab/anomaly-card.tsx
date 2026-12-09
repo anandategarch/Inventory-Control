@@ -60,7 +60,7 @@ function buildFindings(outlets: WasteOutletRow[], monthly: WasteMonthlyRow[]): W
         outletCode: o.outletCode,
         outletName: o.outletName,
         title: 'Waste ≈ 0 dengan loss besar',
-        detail: `Total waste hanya ${fmtIDR(o.waste)} selama ${o.months} bulan, tapi total loss ${fmtIDR(o.totalLoss)} — kerugian besar tanpa pencatatan waste (dicurigai tidak tercatat / salah posting).`,
+        detail: `Total waste hanya ${fmtIDR(o.waste)} selama ${o.months} bulan, tapi total loss ${fmtIDR(o.totalLoss)}, kerugian besar tanpa pencatatan waste (dicurigai tidak tercatat / salah posting).`,
       });
     }
     const spikeMonths = spikeMonthsByOutlet.get(o.outletCode) ?? [];
@@ -71,7 +71,7 @@ function buildFindings(outlets: WasteOutletRow[], monthly: WasteMonthlyRow[]): W
         outletCode: o.outletCode,
         outletName: o.outletName,
         title: `Lonjakan waste > 2σ (${spikeMonths.length}×)`,
-        detail: `Waste/sales meledak di atas mean + 2σ riwayat window sendiri pada: ${spikeMonths.join(', ')} — cek kejadian operasional (salah resep, spoilage massal, atau error input).`,
+        detail: `Waste/sales meledak di atas mean + 2σ riwayat window sendiri pada: ${spikeMonths.join(', ')}, cek kejadian operasional (salah resep, spoilage massal, atau error input).`,
       });
     }
     if (o.residualDominant) {
@@ -80,8 +80,8 @@ function buildFindings(outlets: WasteOutletRow[], monthly: WasteMonthlyRow[]): W
         severity: 'SEDANG',
         outletCode: o.outletCode,
         outletName: o.outletName,
-        title: 'Residual dominan — waste tidak menjelaskan loss',
-        detail: `Residual ${fmtPct(o.residualShare, false, 0)} dari loss sementara waste hanya ${fmtPct(o.wasteShareOfLoss, false, 1)} — selisih tak terjelaskan mendominasi, perlu investigasi dokumen.`,
+        title: 'Residual dominan: waste tidak menjelaskan loss',
+        detail: `Residual ${fmtPct(o.residualShare, false, 0)} dari loss sementara waste hanya ${fmtPct(o.wasteShareOfLoss, false, 1)}, selisih tak terjelaskan mendominasi, perlu investigasi dokumen.`,
       });
     }
     if (o.underRecording) {
@@ -91,7 +91,7 @@ function buildFindings(outlets: WasteOutletRow[], monthly: WasteMonthlyRow[]): W
         outletCode: o.outletCode,
         outletName: o.outletName,
         title: 'Waste/sales < 0,1% (kronis)',
-        detail: `Rasio waste/sales hanya ${fmtPct(o.wasteToSales, false, 2)} selama ${o.months} bulan dengan sales ${fmtIDR(o.sales)} — indikasi under-recording waste kronis.`,
+        detail: `Rasio waste/sales hanya ${fmtPct(o.wasteToSales, false, 2)} selama ${o.months} bulan dengan sales ${fmtIDR(o.sales)}, indikasi under-recording waste kronis.`,
       });
     }
   }
@@ -136,7 +136,7 @@ export const WasteAnomalyCard = memo(function WasteAnomalyCard({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-300 shrink-0">
             <AlertTriangle className="h-3.5 w-3.5" />
           </span>
-          Anomali Waste — Temuan Ber-Severity
+          Anomali Waste: Temuan Ber-Severity
         </CardTitle>
         <p className="text-xs text-muted-foreground ml-9">
           Maks. 20 temuan pada scope aktif, terurut severity: KRITIS (waste ≈ 0 + loss besar) → TINGGI (lonjakan &gt; 2σ) →
@@ -148,7 +148,7 @@ export const WasteAnomalyCard = memo(function WasteAnomalyCard({
       <CardContent className="p-0">
         {findings.length === 0 ? (
           <div className="p-6 text-center text-sm text-muted-foreground">
-            Tidak ada temuan anomali waste pada scope ini — semua outlet dalam batas normal.
+            Tidak ada temuan anomali waste pada scope ini: semua outlet dalam batas normal.
           </div>
         ) : (
           <div className="max-h-96 overflow-auto divide-y">
@@ -160,14 +160,14 @@ export const WasteAnomalyCard = memo(function WasteAnomalyCard({
                 className="flex items-start gap-3 px-4 py-2.5 hover:bg-muted/40 dark:hover:bg-zinc-800/30 cursor-pointer"
                 {...clickableRowProps(() => handleFindingDrill(f.outletCode))}
               >
-                <Badge variant="outline" className={`text-[10px] font-semibold shrink-0 mt-0.5 ${severityBadgeClass(f.severity)}`}>
+                <Badge variant="outline" className={`text-[11px] font-semibold shrink-0 mt-0.5 ${severityBadgeClass(f.severity)}`}>
                   {f.severity}
                 </Badge>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium">
                     <span className="font-semibold">{f.outletCode}</span>
                     <span className="text-muted-foreground font-normal"> · {f.outletName}</span>
-                    <span className="text-muted-foreground"> — {f.title}</span>
+                    <span className="text-muted-foreground">: {f.title}</span>
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{f.detail}</p>
                 </div>
