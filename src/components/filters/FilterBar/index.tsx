@@ -25,17 +25,27 @@
 
 import { useState } from 'react';
 import { RotateCcw, AlertTriangle, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useFilterBarState } from './use-filter-bar-state';
 import { useIngest } from './use-ingest';
 import { PeriodSelects } from './PeriodSelects';
 import { OrgSelects } from './OrgSelects';
 import { FilterActions } from './FilterActions';
+import { SavedViews } from './SavedViews';
 import { SettingsDialog, DataManagementDialog, PicManagementDialog } from './lazy-dialogs';
 
-export function FilterBar() {
+/** UX-P0-1 (Smart Filter Experience): render mode for this bar.
+ *  - 'inline' (default): the desktop toolbar row — period + org selects
+ *    + actions in one wrapping row (layout IDENTICAL to before).
+ *  - 'sheet': the mobile bottom-sheet body — vertical stack, full-width
+ *    44px-touch triggers (spec §3: "mobile/tablet: layout vertikal").
+ * Both bind to the SAME zustand store fields (no parallel state). */
+export type FilterBarLayout = 'inline' | 'sheet';
+
+export function FilterBar({ layout = 'inline' }: { layout?: FilterBarLayout }) {
+  const stacked = layout === 'sheet';
   const {
     monthLabel,
     currentWeek,
@@ -57,7 +67,6 @@ export function FilterBar() {
     kelompokOptions,
     allComparePeriods,
     compareValue,
-    activeFilterCount,
     hasActiveFilter,
     handleMonthChange,
     handleWeekChange,
@@ -83,28 +92,20 @@ export function FilterBar() {
           <span>Memuat filter...</span>
         </div>
       )}
-      {/* Filters row — left side: dropdowns, right side: actions.
-          DESKTOP-ONLY (mobile drawer removed): single row layout. */}
-      <div className="flex flex-row items-center gap-3">
+      {/* Filters — DESKTOP: single wrapping row. MOBILE SHEET (UX-P0-1):
+          vertical stack with full-width controls.
+          NOTE (UX-P0-1): the old "Filter (n)" aggregate count badge was
+          REMOVED — the header's ActiveFilterChips now show each active
+          filter individually (removable), so the count badge would be the
+          same information twice (spec: "jangan menampilkan informasi yang
+          sama dua kali"). */}
+      <div className={stacked ? 'flex flex-col gap-2' : 'flex flex-row items-center gap-3'}>
         {/* Filter dropdowns (no labels; placeholder in dropdown is clear enough) */}
-        <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
-          {/* D7: active-filter count badge — at-a-glance signal of how many
-              of the 4 filters are constraining the data (amber = watch).
-              (BUGHUNT-R2 comment sync: was "5 filters" — outlet was dropped
-              from the count by FILTERDROP-1, see use-filter-bar-state.ts.) */}
-          {activeFilterCount > 0 && (
-            <Badge
-              variant="outline"
-              className="h-8 shrink-0 rounded-lg border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30 text-xs font-medium"
-              aria-label={`${activeFilterCount} filter aktif`}
-              title={`${activeFilterCount} filter aktif, klik Reset untuk membersihkan`}
-            >
-              Filter ({activeFilterCount})
-            </Badge>
-          )}
+        <div className={stacked ? 'flex flex-col gap-2' : 'flex flex-wrap items-center gap-1.5 flex-1 min-w-0'}>
           {/* SPEC-1 (§16.1): fields rendered via the shared PeriodSelects /
               OrgSelects subcomponents (single desktop layout). */}
           <PeriodSelects
+            stacked={stacked}
             isLoading={isLoading}
             status={status}
             months={months}
@@ -123,6 +124,7 @@ export function FilterBar() {
           />
 
           <OrgSelects
+            stacked={stacked}
             pics={pics}
             areas={areas}
             kelompokOptions={kelompokOptions}
@@ -140,7 +142,7 @@ export function FilterBar() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 px-2 text-xs text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 press-scale"
+                  className={stacked ? 'h-11 w-full text-sm justify-start text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 press-scale' : 'h-8 px-2 text-xs text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 press-scale'}
                   onClick={reset}
                   aria-label="Reset filter aktif"
                 >
@@ -151,10 +153,18 @@ export function FilterBar() {
               <TooltipContent side="bottom">Reset filter aktif</TooltipContent>
             </Tooltip>
           )}
+
+          {/* UX-P1-1 (Saved Analysis Views): save/apply/rename/delete the
+              current filter+tab combination — display preferences only,
+              localStorage-backed (see SavedViews.tsx contract notes). */}
+          <SavedViews stacked={stacked} />
         </div>
 
-        {/* Vertical divider */}
-        <div className="w-px self-stretch bg-border/60 my-0.5" aria-hidden />
+        {/* Divider — vertical rule on desktop; section break in the sheet */}
+        <div
+          className={stacked ? 'h-px w-full bg-border/60' : 'w-px self-stretch bg-border/60 my-0.5'}
+          aria-hidden
+        />
 
         {/* Actions — secondary icon-only (with tooltips) + primary actions */}
         <FilterActions

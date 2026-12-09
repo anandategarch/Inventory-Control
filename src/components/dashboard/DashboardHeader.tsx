@@ -14,8 +14,9 @@
 //  Tier 2: FilterBar (bare, no Card wrapper) — only when hasData
 // ============================================================
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FilterBar } from '@/components/filters/FilterBar';
+import { ActiveFilterChips } from '@/components/filters/FilterBar/ActiveFilterChips';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
@@ -76,6 +77,10 @@ export function DashboardHeader({
   // click direction only (icons themselves are CSS-driven, no mounted state).
   const { resolvedTheme, setTheme } = useTheme();
 
+  // UX-P0-1: mobile filter sheet — controlled open state so the sheet's
+  // "Selesai" footer button (and Escape/X, via onOpenChange) can close it.
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+
   // Single line "{month} · {week} · vs {compareWeek} {compareMonth}" —
   // built from the store's existing strings AS-IS (spec forbids new date
   // formatting). Segments only render when their value exists, so the
@@ -92,7 +97,18 @@ export function DashboardHeader({
   if (monthLabel) periodParts.push(monthLabel);
   if (currentWeek) periodParts.push(currentWeek);
   if (compareLabel) periodParts.push(`vs ${compareLabel}`);
+  // UX-P0-1 (Smart Filter Experience — analysis-context summary): the
+  // Tier-1.5 line now carries the COMPLETE active analysis context in one
+  // glance: period + pembanding as text, then every active org filter as a
+  // REMOVABLE chip (ActiveFilterChips). Built ONLY from live store values
+  // (no static text), so it reads like the spec's example:
+  //   "Desember 2026 · WEEK 2 · vs November 2026 · [Area: BAKSO ×]"
+  // The old aggregate "Filter (n)" badge in FilterBar was REMOVED so no
+  // filter info is displayed twice. When no compare period could be
+  // resolved (auto-compare found no same-week prior month), an honest
+  // inline hint states that instead of silence.
   const showPeriodLabel = hasData && periodParts.length > 0;
+  const compareMissing = hasData && !compareLabel && Boolean(monthLabel);
 
   // VH-4 (spec §4 L6 / §6.5 — layered sticky): publish the header's ACTUAL
   // height as a CSS variable so the L6 tab strip can dock exactly below it
@@ -135,8 +151,8 @@ export function DashboardHeader({
         </div>
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
           {analysisFetching && analysisData && (
-            <Badge variant="outline" className="text-[11px] h-6 gap-1.5 rounded-full px-2.5 border-amber-300/70 dark:border-amber-800/70 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30">
-              <Loader2 className="h-3 w-3 animate-spin" />
+            <Badge variant="outline" role="status" className="text-[11px] h-6 gap-1.5 rounded-full px-2.5 border-amber-300/70 dark:border-amber-800/70 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/30">
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
               <span className="inline">Memperbarui...</span>
             </Badge>
           )}
@@ -271,21 +287,30 @@ export function DashboardHeader({
         </div>
       </div>
 
-      {/* Tier 1.5 (VH-1): global period label — spec §4 L0
+      {/* Tier 1.5 (VH-1 + UX-P0-1): analysis-context row — period text
           ("text-xs font-medium text-muted-foreground tracking-wide
-          tabular-nums"). Rendered only when a period is resolved and data
-          exists; changing the filter updates it without scrolling. */}
+          tabular-nums") + per-filter removable chips inline. Wraps on
+          narrow viewports (chips flow to a second line, never clipped). */}
       {showPeriodLabel && (
-        <div className="px-6 max-w-[1600px] mx-auto">
+        <div className="px-6 max-w-[1600px] mx-auto flex flex-wrap items-center gap-x-3 gap-y-1 pb-0.5 min-w-0">
           <p className="text-xs font-medium text-muted-foreground tracking-wide tabular-nums">
             {periodParts.join(' · ')}
+            {compareMissing && (
+              <span
+                title="Tidak ada periode pembanding yang tersedia untuk minggu ini"
+                className="italic"
+              >
+                {' · Pembanding belum tersedia'}
+              </span>
+            )}
           </p>
+          <ActiveFilterChips />
         </div>
       )}
 
       {/* Tier 2: FilterBar (bare, no Card wrapper) — only shown when data exists.
           VH-4: id="l1-filter" completes the §6.6 anchor set (l1-filter … l6-deep).
-          FIX (UIUX-A T3): Tier-2 kini responsif — desktop (md+) FilterBar inline
+          FIX (UIUX-A T3): Tier-2 responsif — desktop (md+) FilterBar inline
           (layout & lebar IDENTIK dengan sebelumnya); mobile (<md) disembunyikan di
           balik satu tombol "Filter & Aksi" yang membuka bottom Sheet berisi
           FilterBar yang sama. Header sticky mobile turun ±377px → ±140px (56% →
@@ -294,7 +319,11 @@ export function DashboardHeader({
           keduanya store-driven (useFilterBarState baca store yang sama), status
           query ter-dedupe queryKey oleh TanStack, dialog management di dalamnya
           lazy-load dan hanya terbuka via klik pada instansi yang terlihat —
-          CSS-only visibility (hidden md:block vs md:hidden), nol hydration branch. */}
+          CSS-only visibility (hidden md:block vs md:hidden), nol hydration branch.
+          UX-P0-1 (sheet mode): instansi mobile kini layout="sheet" — stack
+          vertikal full-width + trigger 44px + tombol "Selesai" besar (spec §3:
+          mobile sheet nyaman dipakai, jangan filter kekecilan; Escape tetap
+          menutup via handler native Radix Sheet). */}
       {hasData && (
         <div id="l1-filter">
           {/* Desktop (md+): FilterBar inline — layout & lebar identik dengan sebelumnya */}
@@ -303,10 +332,10 @@ export function DashboardHeader({
           </div>
           {/* Mobile (<md): satu tombol full-width membuka bottom Sheet (FIX UIUX-A T3) */}
           <div className="md:hidden px-6 pb-1.5 max-w-[1600px] mx-auto">
-            <Sheet>
+            <Sheet open={filterSheetOpen} onOpenChange={setFilterSheetOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8 w-full gap-1.5 text-xs">
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                <Button variant="outline" size="sm" className="h-11 w-full gap-1.5 text-sm">
+                  <SlidersHorizontal className="h-4 w-4" />
                   Filter & Aksi
                 </Button>
               </SheetTrigger>
@@ -318,9 +347,20 @@ export function DashboardHeader({
                   <SheetTitle className="text-sm">Filter & Aksi</SheetTitle>
                   <SheetDescription className="text-xs">
                     Filter periode & organisasi, upload/import file, dan pengaturan data.
+                    Semua perubahan langsung diterapkan.
                   </SheetDescription>
                 </SheetHeader>
-                <FilterBar />
+                {/* UX-P0-1: layout="sheet" — vertical stack + 44px triggers */}
+                <FilterBar layout="sheet" />
+                <div className="sticky bottom-0 -mx-4 mt-3 border-t bg-background/95 backdrop-blur px-4 pt-3 pb-1">
+                  <Button
+                    onClick={() => setFilterSheetOpen(false)}
+                    aria-label="Selesai menutup panel filter"
+                    className="h-11 w-full text-sm font-medium bg-amber-700 hover:bg-amber-800 text-white press-scale"
+                  >
+                    Selesai
+                  </Button>
+                </div>
               </SheetContent>
             </Sheet>
           </div>

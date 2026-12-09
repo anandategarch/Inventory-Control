@@ -29,7 +29,12 @@ export type OrgSelectsProps = Pick<
   | 'setPic'
   | 'setArea'
   | 'setKelompok'
->;
+> & {
+  /** UX-P0-1 (sheet layout): mobile bottom-sheet renders the comboboxes
+   * full-width with 44px triggers (spec §3 "mobile/tablet: layout
+   * vertikal, jangan membuat filter menjadi terlalu kecil"). */
+  stacked?: boolean;
+};
 
 export function OrgSelects(props: OrgSelectsProps) {
   const {
@@ -42,7 +47,11 @@ export function OrgSelects(props: OrgSelectsProps) {
     setPic,
     setArea,
     setKelompok,
+    stacked = false,
   } = props;
+  // UX-P0-1: sheet (mobile) combobox buttons are full-width h-11; inline
+  // desktop keeps the exact pre-existing min-w sizing.
+  const btn = stacked ? 'w-full h-11 text-sm' : 'min-w-[120px]';
 
   return (
     <>
@@ -54,7 +63,7 @@ export function OrgSelects(props: OrgSelectsProps) {
         searchPlaceholder="Cari PIC..."
         emptyText="PIC tidak ditemukan."
         allOptionLabel={`Semua PIC (${pics.length})`}
-        buttonClassName="min-w-[120px]"
+        buttonClassName={btn}
         ariaLabel="Filter PIC"
       />
 
@@ -66,7 +75,7 @@ export function OrgSelects(props: OrgSelectsProps) {
         searchPlaceholder="Cari area..."
         emptyText="Area tidak ditemukan."
         allOptionLabel={`Semua Area (${areas.length})`}
-        buttonClassName="min-w-[120px]"
+        buttonClassName={btn}
         ariaLabel="Filter Area"
       />
 
@@ -82,7 +91,7 @@ export function OrgSelects(props: OrgSelectsProps) {
         searchPlaceholder="Cari kelompok..."
         emptyText="Kelompok tidak ditemukan."
         allOptionLabel={`Semua Kelompok (${kelompokOptions.length})`}
-        buttonClassName="min-w-[120px]"
+        buttonClassName={btn}
         ariaLabel="Filter Kelompok"
       />
     </>

@@ -35,7 +35,12 @@ export type PeriodSelectsProps = Pick<
   | 'handleMonthChange'
   | 'handleWeekChange'
   | 'setCompareWeek'
->;
+> & {
+  /** UX-P0-1 (sheet layout): mobile bottom-sheet renders the selects
+   * full-width with 44px triggers (spec §3 "mobile/tablet: layout
+   * vertikal, jangan membuat filter menjadi terlalu kecil"). */
+  stacked?: boolean;
+};
 
 export function PeriodSelects(props: PeriodSelectsProps) {
   const {
@@ -54,13 +59,22 @@ export function PeriodSelects(props: PeriodSelectsProps) {
     handleMonthChange,
     handleWeekChange,
     setCompareWeek,
+    stacked = false,
   } = props;
   const prefetchAnalysis = usePrefetchAnalysis();
+  // UX-P0-1: sheet (mobile) triggers are full-width h-11; inline desktop
+  // keeps the exact pre-existing sizing.
+  const triggerClass = stacked
+    ? 'h-11 w-full text-sm bg-background hover:bg-muted/40 transition-colors'
+    : 'h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[120px]';
+  const compareTriggerClass = stacked
+    ? 'h-11 w-full text-sm bg-background hover:bg-muted/40 transition-colors'
+    : 'h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[150px]';
 
   return (
     <>
       <Select value={monthLabel || ''} onValueChange={handleMonthChange} disabled={isLoading}>
-        <SelectTrigger aria-label="Bulan" className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[120px]"><SelectValue placeholder="Bulan" /></SelectTrigger>
+        <SelectTrigger aria-label="Bulan" className={triggerClass}><SelectValue placeholder="Bulan" /></SelectTrigger>
         <SelectContent>
           {months.map((m) => (
             <SelectItem
@@ -104,7 +118,7 @@ export function PeriodSelects(props: PeriodSelectsProps) {
       </Select>
 
       <Select value={currentWeek || ''} onValueChange={handleWeekChange} disabled={!monthLabel}>
-        <SelectTrigger aria-label="Minggu" className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[90px]"><SelectValue placeholder="Minggu" /></SelectTrigger>
+        <SelectTrigger aria-label="Minggu" className={stacked ? 'h-11 w-full text-sm bg-background hover:bg-muted/40 transition-colors' : 'h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[90px]'}><SelectValue placeholder="Minggu" /></SelectTrigger>
         <SelectContent>
           {weeks.map((w) => (
             <SelectItem
@@ -154,7 +168,7 @@ export function PeriodSelects(props: PeriodSelectsProps) {
         }}
         disabled={!currentWeek}
       >
-        <SelectTrigger aria-label="Pembanding periode" className="h-8 text-xs bg-background hover:bg-muted/40 transition-colors min-w-[150px]"><SelectValue placeholder="Pembanding (otomatis)" /></SelectTrigger>
+        <SelectTrigger aria-label="Pembanding periode" className={compareTriggerClass}><SelectValue placeholder="Pembanding (otomatis)" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="auto" className="text-xs">Otomatis (periode sebelumnya)</SelectItem>
           {allComparePeriods.map((p) => (
