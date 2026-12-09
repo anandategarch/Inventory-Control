@@ -119,6 +119,21 @@ export const earlyWarningQuerySchema = z.object({
   pic: picSchema,
 });
 
+// /api/price-analysis?month=&week=&area=&kelompok=&outlet=&item=&pic=
+// (PRICE-ANALYSIS — Analisa Harga Implisit × Dampak Kuantitas:
+// harga implisit per item = Σ|nominalDeviasi| ÷ Σ|qtyDeviasi|,
+// liga harga, tier tercile, elastisitas lintas item). Same filter
+// family as /api/analysis + /api/early-warning.
+export const priceAnalysisQuerySchema = z.object({
+  month: monthLabelSchema,
+  week: weekLabelSchema,
+  area: areaSchema,
+  kelompok: kelompokSchema,
+  outlet: outletCodeSchema,
+  item: itemNameSchema,
+  pic: picSchema,
+});
+
 // /api/change-analysis?month=&week=&kelompok=  (CHANGE-1 — lens "Perubahan")
 export const changeAnalysisQuerySchema = z.object({
   month: monthLabelSchema,

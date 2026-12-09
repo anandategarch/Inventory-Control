@@ -23,6 +23,7 @@ import { BarChart3 } from 'lucide-react';
 import { TopItemsByNominal, TopItemsByDevBom } from '@/components/dashboard/TopItems';
 import { ItemConsistencyAnalysis } from '@/components/dashboard/AdvancedAnalysis';
 import { ItemTrendTab } from '@/components/dashboard/tabs/ItemTrendTab';
+import { PriceAnalysisSection } from '@/components/dashboard/price-analysis';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { SectionHeader } from '@/components/dashboard/shared';
 import type { AnalysisData } from '@/hooks/useAnalysis';
@@ -60,6 +61,21 @@ export const ItemTab = memo(function ItemTab({ data }: ItemTabProps) {
             <TopItemsByDevBom data={data} />
           </ErrorBoundary>
         </div>
+      </section>
+
+      {/* ====== ANALISA HARGA (implisit × dampak kuantitas) ====== */}
+      {/* PRICE-ANALYSIS (user request 10 Des 2026): "analisa khusus
+          untuk harga — harga per item beda-beda, impact-nya berapa
+          terhadap kuantitas; harga = nominal deviasi ÷ kuantitas
+          deviasi". Self-fetching section (/api/price-analysis) —
+          the Item tab is the item-centric home for it; the L5
+          narrative's PriceEffectCard (Bennet Δ vs compare period)
+          stays untouched — this is the complementary CROSS-ITEM
+          landscape of the CURRENT period. */}
+      <section>
+        <ErrorBoundary label="Analisa Harga">
+          <PriceAnalysisSection />
+        </ErrorBoundary>
       </section>
 
       {/* ====== TREND ITEM (per-item QTY timeline + Z-Score) ====== */}

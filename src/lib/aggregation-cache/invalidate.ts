@@ -221,6 +221,12 @@ export async function invalidateAnalysisCache(): Promise<void> {
     // every mutation (ingest/settings/pic/delete/migrate) must kill its
     // 30-min TTL rows like the DEEP-RESTO-1 siblings.
     'early-warning',
+    // PRICE-ANALYSIS (10 Des 2026): /api/price-analysis — Analisa Harga
+    // Implisit × Dampak Kuantitas. One per-item GROUP BY over the
+    // current period (Σ|qtyDeviasi| / Σ|nominalDeviasi| / outlets), so
+    // every mutation (ingest/settings/pic/delete/migrate) must kill its
+    // 5-min TTL rows like the analysis-family siblings.
+    'price-analysis',
   ];
   await Promise.all(routes.map(r => invalidateCache(`${r}\x1f`)));
 }

@@ -140,16 +140,22 @@ SWR contract:
 8. **Envelope flags rebuilt per request** — `cached`/`stale` are NEVER stored in
    the cached payload (poisoning the cache with stale flags would freeze them).
 
-### Cached Routes (21)
+### Cached Routes (19)
 
-`analysis`, `pareto`, `recommendations`, `resto-bahan-matrix`, `export-report`,
-`heatmap`, `outlet-items`, `item-history`, `drilldown`, `item-trend`,
+`analysis`, `pareto`, `recommendations`, `export-report`,
+`outlet-items`, `item-history`, `drilldown`, `item-trend`,
 `item-peer-comparison`, `item-trend-rank`, `flip-ranking`, `flip-ranking-drilldown`,
 `item-anomali-outlets`, `peer-comparison`, `peer-comparison-items`,
-`peer-comparison-trend` (P3-HYG-3), `compliance`, `chronic-outlets` (PAKET E),
-`price-effect` (Task W).
+`peer-comparison-trend` (P3-HYG-3), `price-effect` (Task W),
+`early-warning` (EW-1..EW-4), `price-analysis` (Analisa Harga Implisit).
 
-All 21 are invalidated on any mutation via `invalidateAnalysisCache()` (clears
+(DOC-PRICE-1: dead entries `resto-bahan-matrix`, `heatmap`, `compliance`,
+`chronic-outlets` removed — their routes were deleted with their tabs
+(HEATMAP-REMOVE / H-2b); authoritative registry = the `routes` array in
+`invalidateAnalysisCache()` (aggregation-cache/invalidate.ts), which also
+covers the shared `q-*` query rows.)
+
+All 19 are invalidated on any mutation via `invalidateAnalysisCache()` (clears
 every prefix in the list). The `extra` field on `buildCacheKey` carries
 route-specific params (e.g. `metric + itemLimit + mode` for heatmap,
 `parentDim + childDim` for pareto, `priority + limit` for resto-bahan-matrix,
