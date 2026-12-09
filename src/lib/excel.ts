@@ -142,8 +142,28 @@ export async function parseExcelFile(filePath: string): Promise<ParsedWorkbook> 
   const fileName = path.basename(filePath);
   const sheets: ParsedSheet[] = [];
 
+  // FIX (AUDIT-002-SEC-11) — decompression-bomb guard: exceljs loads
+  // the whole workbook into RAM and the row loop below materializes
+  // EVERY row of every visible sheet, so a crafted .xlsx within the
+  // 50MB upload cap can expand to millions of rows → OOM before any
+  // DB write. Real monthly inventory files are ~5-50K rows and a
+  // handful of sheets; these generous caps reject the bomb shape
+  // with a clear message instead of OOM-ing the server process.
+  const MAX_PARSE_SHEETS = 32;
+  const MAX_PARSE_ROWS_PER_SHEET = 200_000;
+  const visibleCount = wb.worksheets.filter((ws) => ws.state === 'visible').length;
+  if (visibleCount > MAX_PARSE_SHEETS) {
+    throw new Error(
+      `Workbook has ${visibleCount} visible sheets (max ${MAX_PARSE_SHEETS}) — file rejected by the decompression guard.`,
+    );
+  }
   for (const ws of wb.worksheets) {
     if (ws.state !== 'visible') continue;
+    if ((ws.rowCount || 0) > MAX_PARSE_ROWS_PER_SHEET) {
+      throw new Error(
+        `Sheet "${ws.name}" has ${ws.rowCount} rows (max ${MAX_PARSE_ROWS_PER_SHEET}) — file rejected by the decompression guard.`,
+      );
+    }
     const headerRow = ws.getRow(1);
     const headers: { raw: string; canonical: string; index: number }[] = [];
     // Bug 9 fix: cap column loop to prevent performance issues with merged cells

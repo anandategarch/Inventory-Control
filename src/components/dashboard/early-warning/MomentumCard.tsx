@@ -22,7 +22,7 @@ import { Timer } from 'lucide-react';
 import { FormulaInfo } from '@/components/dashboard/FormulaInfo';
 import { useDashboard } from '@/hooks/useDashboard';
 import { clickableRowProps } from '@/lib/a11y';
-import { fmtIDR, fmtNum } from '@/lib/format';
+import { fmtIDR } from '@/lib/format';
 import type { MomentumResult } from '@/lib/queries/early-warning';
 import { SubBlockHead, EmptyRow } from './parts';
 
@@ -116,11 +116,14 @@ export const MomentumCard = memo(function MomentumCard({
                     </TableCell>
                     {it.weeks.map((w) => (
                       <TableCell key={`${it.itemName}-${w.weekLabel}`} className="text-xs px-3 py-2 text-right tabular-nums text-muted-foreground whitespace-nowrap">
-                        {fmtNum(w.dailyPace)}
+                        {/* AUDIT-002-FMT: fmtIDR — money rates carry the app-wide Rp
+                            prefix; fmtNum left "114,7Rb"/"521" bare next to Rp-prefixed
+                            neighbors. Null pace (unreported week) renders a dash. */}
+                        {fmtIDR(w.dailyPace)}
                       </TableCell>
                     ))}
                     <TableCell className="text-xs px-3 py-2 text-right tabular-nums font-semibold text-red-600 dark:text-red-400 whitespace-nowrap">
-                      {it.paceChange != null ? `+${fmtNum(it.paceChange)}/hr` : '–'}
+                      {it.paceChange != null ? `+${fmtIDR(it.paceChange)}/hr` : '–'}
                     </TableCell>
                     <TableCell className="text-xs px-3 py-2 text-right tabular-nums whitespace-nowrap">
                       {fmtIDR(it.projectedTotal)}
@@ -164,11 +167,12 @@ export const MomentumCard = memo(function MomentumCard({
                     </TableCell>
                     {o.weeks.map((w) => (
                       <TableCell key={`${o.outletCode}-${w.weekLabel}`} className="text-xs px-3 py-2 text-right tabular-nums text-muted-foreground whitespace-nowrap">
-                        {fmtNum(w.dailyPace)}
+                        {/* AUDIT-002-FMT: fmtIDR — see item table note. */}
+                        {fmtIDR(w.dailyPace)}
                       </TableCell>
                     ))}
                     <TableCell className="text-xs px-3 py-2 text-right tabular-nums font-semibold text-red-600 dark:text-red-400 whitespace-nowrap">
-                      {o.paceChange != null ? `+${fmtNum(o.paceChange)}/hr` : '–'}
+                      {o.paceChange != null ? `+${fmtIDR(o.paceChange)}/hr` : '–'}
                     </TableCell>
                     <TableCell className="text-xs px-3 py-2 text-right tabular-nums whitespace-nowrap">
                       {fmtIDR(o.projectedTotal)}

@@ -333,9 +333,9 @@ The app supports **single-user mode** (default for solo operators) and **token m
 | Not set               | **Fail-open**: all mutations allowed (no auth).     | Local dev, single-user deploy.    |
 | Set                   | **Fail-closed**: mutations require matching token.  | Production / shared deployment.   |
 
-### 5.2 Middleware Enforcement
+### 5.2 Proxy Enforcement (was Middleware — AUDIT-002-NEXT16 rename)
 
-`src/middleware.ts` (Edge runtime) protects:
+`src/proxy.ts` (Edge runtime — renamed from `middleware.ts` per the Next.js 16 proxy convention) protects:
 
 - **Methods**: `POST`, `PUT`, `DELETE` (mutations).
 - **Routes**: 10 prefixes — `analysis`, `data`, `ingest-*`, `pic`, `pic/import`, `settings`, `migrate-direction`, `export-report`, `resto-bahan-matrix`, `recommendations`.
@@ -889,7 +889,7 @@ src/
 │   └── format.ts                          # fmtNum / fmtIDR / fmtPctAbs / fmtHeatmapCompact
 ├── config/
 │   └── rules.yaml                         # 19 anomaly rules — SPEC deklaratif (eksekusi = lib/queries/rule-evaluation.ts; rules.ts + legacy JS evaluator deleted as dead code)
-├── middleware.ts                          # Auth gate (Edge runtime) — ADMIN_TOKEN middleware (fixed in DOC-UPDATE)
+├── proxy.ts                               # Auth gate (Edge runtime) — ADMIN_TOKEN (renamed from middleware.ts per Next.js 16 proxy convention)
 └── next.config.ts                         # CSP, optimizePackageImports (16 packages — was 5), prod-only immutable Cache-Control
 
 .githooks/

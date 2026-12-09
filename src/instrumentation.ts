@@ -17,4 +17,24 @@ export async function register() {
       return Number(this);
     };
   }
+
+  // FIX (AUDIT-002-SEC-1): the middleware fails OPEN when
+  // ADMIN_TOKEN is unset (deliberate single-user mode — no auth UI,
+  // documented in middleware.ts + .env.example). There is no
+  // NODE_ENV gate, so a public production deploy without the token
+  // exposes every destructive endpoint. The auth model itself is a
+  // documented design decision and stays as-is; this one-time
+  // startup advisory makes the posture impossible to miss in the
+  // server logs of any production deployment.
+  try {
+    if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_TOKEN) {
+      // Lazy import keeps the logger out of the edge-critical path.
+      const { logger } = await import('@/lib/logger');
+      logger.warn(
+        '[security] ADMIN_TOKEN is NOT set — destructive endpoints (ingest, import, settings, delete) are UNPROTECTED (single-user fail-open mode). Set ADMIN_TOKEN in the environment for any internet-facing deployment.',
+      );
+    }
+  } catch {
+    // Advisory only — never break startup over logging.
+  }
 }

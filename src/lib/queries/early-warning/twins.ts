@@ -51,7 +51,9 @@ export interface TwinRow {
   /** Median sales over the window (the matching key). */
   salesMedian: number;
   twinSalesMedian: number;
-  /** |median diff| / outlet median — 0..1 (null when median 0). */
+  /** |median diff| / outlet median — 0..∞ (can exceed 1 when the twin is
+   *  much smaller; the UI renders it as e.g. "103%" — AUDIT-002 doc fix,
+   *  the old "0..1" comment was wrong). Null when median 0. */
   salesGapPct: number | null;
   series: TwinMonthPoint[];
   /** Latest month's gap (Rp). */
@@ -90,18 +92,12 @@ export function computeTwins(
   }
 
   // Median sales per scoped outlet (the twin matching key).
+  // (AUDIT-002-DEADCODE: the unused rowsByMonth map that used to sit
+  // here was removed — the gap series actually reads rowsByOutlet +
+  // twinByMonthKey below.)
   const salesMedianByOutlet = new Map<string, number>();
   for (const [code, rows] of rowsByOutlet) {
     salesMedianByOutlet.set(code, medianOf(rows.map((r) => r.sales)));
-  }
-
-  // Rows by month for the gap series intersection.
-  const rowsByMonth = new Map<string, PeerBandScanRow[]>();
-  for (const r of scan.rows) {
-    if (!scope.has(r.outletCode)) continue;
-    const list = rowsByMonth.get(r.monthKey);
-    if (list) list.push(r);
-    else rowsByMonth.set(r.monthKey, [r]);
   }
 
   const pairs: TwinRow[] = [];
@@ -176,14 +172,27 @@ export function computeTwins(
     });
   }
 
-  // Worst divergence first: biggest current gap desc (the outlet
-  // drifting furthest ABOVE its twin leads; negative gaps = the
-  // outlet is BETTER than its twin — still informative, but the
-  // early-warning list prioritizes widening positives).
-  pairs.sort((a, b) => b.currentGap - a.currentGap || a.outletCode.localeCompare(b.outletCode));
+  // Early-warning ordering (FIX AUDIT-002-EW2-2): ALERTING pairs are
+  // pinned first — previously the sort was pure currentGap-desc, so
+  // an alerting pair (widening + ≥ Rp 5jt) could fall outside the
+  // TWINS_TOP_N slice while the header still counted it, showing
+  // "N melebar signifikan" with no alerting row rendered. Alerts first,
+  // then biggest current gap desc (the outlet drifting furthest ABOVE
+  // its twin leads; negative gaps = the outlet is BETTER than its
+  // twin — still informative, but the list prioritizes widening
+  // positives). Deterministic outletCode tie-breaks throughout.
+  pairs.sort(
+    (a, b) =>
+      Number(b.alert) - Number(a.alert) ||
+      b.currentGap - a.currentGap ||
+      a.outletCode.localeCompare(b.outletCode),
+  );
+  // alertCount mirrors the SLICED list — the header count and the
+  // rendered rows can no longer disagree.
+  const sliced = pairs.slice(0, TWINS_TOP_N);
   return {
-    pairs: pairs.slice(0, TWINS_TOP_N),
+    pairs: sliced,
     pairsEvaluated: pairs.length,
-    alertCount: pairs.filter((p) => p.alert).length,
+    alertCount: sliced.filter((p) => p.alert).length,
   };
 }

@@ -93,6 +93,23 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    // FIX (AUDIT-002-EW-4): a well-formed but non-canonical week
+    // ("week 1" lowercase, "WEEK 9") previously matched zero rows
+    // and the mostly-empty result was cached for 30 minutes — unlike
+    // the month side, which 400s. Mirror the month guard: resolve
+    // the week against the month's actual Week rows and 400 instead
+    // of caching an empty shell.
+    const monthWeeks = await db.week.findMany({
+      where: { monthKey: currentMonthKey },
+      select: { weekLabel: true },
+    });
+    if (!monthWeeks.some((w) => w.weekLabel === week)) {
+      return NextResponse.json(
+        { success: false, error: `Minggu "${week}" tidak ditemukan untuk bulan "${month}"` },
+        { status: 400 },
+      );
+    }
+
     // PIC → outlet codes (sentinel '__NO_MATCH__' yields empty scope).
     const picOutletCodes = await resolvePICOutletCodes(picParam);
 

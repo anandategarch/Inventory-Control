@@ -126,6 +126,14 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
+          // AUDIT-002-SEC-18 hardening: Cross-Origin-Opener-Policy /
+          // Cross-Origin-Resource-Policy — same-origin app, no cross-site
+          // embedding needed. COOP isolates window.open references (anti
+          // cross-window snooping); CORP blocks other origins from
+          // embedding this origin's resources (anti clickjacking /
+          // resource pinning). Neither affects same-origin behavior.
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           // DS-10 + SEC-06: Content-Security-Policy — prevents XSS, injection, exfiltration.
           // Production: 'unsafe-inline' only (no unsafe-eval). Dev: allows unsafe-eval for HMR.

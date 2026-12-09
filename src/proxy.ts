@@ -1,5 +1,10 @@
 // ============================================================
-//  Middleware — protect destructive endpoints
+//  Proxy (was middleware) — protect destructive endpoints
+//  FIX (AUDIT-002-NEXT16): renamed middleware.ts → proxy.ts with the
+//  exported `middleware` → `proxy` per the Next.js 16 convention
+//  (the middleware file is deprecated — the dev server warned:
+//  "To migrate automatically, run npx @next/codemod@canary
+//  middleware-to-proxy"). Behavior and config matcher unchanged.
 //
 //  Auth model: simple token-based via ADMIN_TOKEN env var
 //  - Dashboard & GET endpoints (read-only): PUBLIC (no auth)
@@ -19,11 +24,18 @@ import { logger } from '@/lib/logger';
 // FIX: `crypto.timingSafeEqual` is a Node.js module not available in Edge Runtime.
 // Implement a runtime-agnostic constant-time string comparison (XOR + accumulate).
 // This prevents timing attacks without depending on Node's `crypto` module.
+// FIX (AUDIT-002-SEC-4): the old version returned early on length mismatch,
+// leaking the token LENGTH through timing. The loop now runs a FIXED 256
+// iterations (independent of either input's length) and a length mismatch
+// folds into the accumulator instead of an early return. Tokens are
+// effectively capped at 256 chars — longer inputs are rejected outright.
 function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let result = 0;
-  for (let i = 0; i < a.length; i++) {
-    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  if (a.length > 256 || b.length > 256) return false;
+  let result = a.length === b.length ? 0 : 1;
+  for (let i = 0; i < 256; i++) {
+    const ca = i < a.length ? a.charCodeAt(i) : 0;
+    const cb = i < b.length ? b.charCodeAt(i) : 0;
+    result |= ca ^ cb;
   }
   return result === 0;
 }
@@ -49,7 +61,7 @@ const PROTECTED_PATHS = [
 
 const PROTECTED_METHODS = ['POST', 'PUT', 'DELETE', 'PATCH'];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const method = req.method;
 
