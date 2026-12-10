@@ -25,13 +25,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { fmtDecimal } from '@/lib/format';
 import { BENCHMARK_MIN_COMPARABLE } from '@/lib/queries/identitas-resto/shared';
 import type { BenchmarkSection } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow, ScrollableHint, pct1 } from './parts';
+import { SectionShell, EmptyRow, ScrollableHint, pct1 } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
 
 export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchmark: BenchmarkSection }) {
   return (
-    <CardShell
+    <SectionShell
       icon={<Scale className="h-3.5 w-3.5" />}
       iconCls="bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400"
       title="Benchmark per Item (Unit Sama)"
@@ -57,12 +57,12 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
           {benchmark.weakNote}
         </p>
       )}
-      {/* DESKTOP-UIUX: ScrollArea h-auto max-h-96 lama mengklip baris
-          bawah tanpa scrollbar berfungsi (radix#1546) + 7 kolom numerik
-          mepet di kartu setengah-lebar (grid xl:grid-cols-2) — idiom div
-          overflow-auto + min-w + hint "geser". */}
+      {/* FULL-WIDTH-SECTIONS: tanpa min-w — 7 kolom numerik memuat
+          lebar penuh seksi TANPA scroll horizontal. ScrollableHint
+          (max-h-96 vertikal + thead sticky) tetap; hint 'geser' hanya
+          muncul bila jendela lebih sempit dari tabel. */}
       <ScrollableHint scrollCls="max-h-96">
-        <Table className="min-w-[760px]">
+        <Table>
           <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
             <TableRow className="hover:bg-transparent">
               <TableHead className={`${headCls} text-left`}>Item</TableHead>
@@ -171,6 +171,6 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
         signature satuan IDENTIK (mix satuan ditandai ⚠ dan tidak digabung). Persentil dihitung atas pembanding yang sah.
         Dev/BOM null bila Σ|qtyBom| = 0.
       </p>
-    </CardShell>
+    </SectionShell>
   );
 });

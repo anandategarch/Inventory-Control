@@ -187,7 +187,15 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
           </CardContent>
         </Card>
       ) : data ? (
-        <div className="space-y-4 min-w-0">
+        <div className="space-y-6 min-w-0">
+          {/* FULL-WIDTH-SECTIONS (permintaan pengguna): keenam bagian
+              A–F ditumpuk VERTIKAL sebagai seksi penuh-lebar — tidak
+              lagi grid xl:grid-cols-2 kartu setengah-lebar, tidak lagi
+              kartu berbingkai. Tabel 7–9 kolom (timeline/benchmark/
+              kebiasaan) kini memuat lebar penuh (±1232px @1280)
+              TANPA scroll horizontal. space-y-6 memberi ritme dokumen
+              antar-seksi; ErrorBoundary per-seksi tetap (satu seksi
+              rusak ≠ tab mati). */}
           {/* Baris konteks: picker (state sama dengan tab Resto) + jendela */}
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-muted/25 px-3 py-2 min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">
@@ -211,7 +219,7 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
             <NarrativeCard narrative={data.narrative} outletLabel={outletLabel} />
           </ErrorBoundary>
 
-          {/* B — tabel kebiasaan deviasi (full-width) */}
+          {/* B — tabel kebiasaan deviasi (seksi penuh-lebar) */}
           <ErrorBoundary label="Identitas — Kebiasaan Deviasi">
             <DeviationHabitsCard
               habits={data.itemHabits}
@@ -222,33 +230,27 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
             />
           </ErrorBoundary>
 
-          {/* C + D — profil W/S/T & benchmark */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 min-w-0">
-            <div className="min-w-0">
-              <ErrorBoundary label="Identitas — Profil W/S/T">
-                <WstProfileCard profile={data.wstProfile} />
-              </ErrorBoundary>
-            </div>
-            <div className="min-w-0">
-              <ErrorBoundary label="Identitas — Benchmark per Item">
-                <BenchmarkCard benchmark={data.benchmark} />
-              </ErrorBoundary>
-            </div>
-          </div>
+          {/* C — profil W/S/T (seksi penuh-lebar) */}
+          <ErrorBoundary label="Identitas — Profil W/S/T">
+            <WstProfileCard profile={data.wstProfile} />
+          </ErrorBoundary>
 
-          {/* E + F — habit vs anomaly & timeline */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 min-w-0">
-            <div className="min-w-0">
-              <ErrorBoundary label="Identitas — Habit vs Anomaly">
-                <HabitAnomalyCard section={data.habitAnomaly} />
-              </ErrorBoundary>
-            </div>
-            <div className="min-w-0">
-              <ErrorBoundary label="Identitas — Perubahan Karakteristik">
-                <CharacteristicsTimelineCard timeline={data.timeline} />
-              </ErrorBoundary>
-            </div>
-          </div>
+          {/* D — benchmark per item (seksi penuh-lebar — 7 kolom
+              numerik + n pembanding kini terlihat penuh tanpa geser) */}
+          <ErrorBoundary label="Identitas — Benchmark per Item">
+            <BenchmarkCard benchmark={data.benchmark} />
+          </ErrorBoundary>
+
+          {/* E — habit vs anomaly (seksi penuh-lebar) */}
+          <ErrorBoundary label="Identitas — Habit vs Anomaly">
+            <HabitAnomalyCard section={data.habitAnomaly} />
+          </ErrorBoundary>
+
+          {/* F — perubahan karakteristik (seksi penuh-lebar — 9
+              kolom timeline kini terlihat utuh tanpa scroll kanan) */}
+          <ErrorBoundary label="Identitas — Perubahan Karakteristik">
+            <CharacteristicsTimelineCard timeline={data.timeline} />
+          </ErrorBoundary>
 
           {/* Keterbatasan data — epistemic footer (DESKTOP-UIUX: ukuran
               teks dinaikkan 10/11px → 11px/text-xs — catatan keterbatasan

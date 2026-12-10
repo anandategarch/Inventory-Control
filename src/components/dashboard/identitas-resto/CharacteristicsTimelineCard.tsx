@@ -35,7 +35,7 @@ import { GitBranch } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtIDR, fmtDecimal } from '@/lib/format';
 import type { TimelinePoint, TimelineSection, WstKey } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow, MiniBar, ScrollableHint, TrendTagView, wstMeta } from './parts';
+import { SectionShell, EmptyRow, MiniBar, ScrollableHint, TrendTagView, wstMeta } from './parts';
 
 const ARAH_META: Record<TimelinePoint['arah'], { label: string; cls: string }> = {
   LOSS: { label: 'Defisit', cls: 'text-red-600 dark:text-red-400' },
@@ -66,7 +66,7 @@ export const CharacteristicsTimelineCard = memo(function CharacteristicsTimeline
   );
 
   return (
-    <CardShell
+    <SectionShell
       icon={<GitBranch className="h-3.5 w-3.5" />}
       iconCls="bg-zinc-50 dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
       title="Perubahan Karakteristik per Periode"
@@ -89,10 +89,13 @@ export const CharacteristicsTimelineCard = memo(function CharacteristicsTimeline
       }
     >
       <ScrollableHint scrollCls="max-h-[440px]">
-        {/* min-w 1000px: di kartu setengah-lebar, urutan kolom memastikan
-            paint pertama berisi CERITA (bulan + arah + penyimpang) —
-            kolom angka berikutnya terjangkau lewat scroll + hint. */}
-        <Table className="min-w-[1000px]">
+        {/* FULL-WIDTH-SECTIONS: tanpa min-w — 9 kolom memuat lebar
+            penuh seksi (±1232px @1280) TANPA scroll horizontal;
+            urutan kolom tetap cerita-dulu (periode + arah +
+            penyimpang). ScrollableHint tinggal jaring pengaman di
+            jendela lebih sempit (fade + chip 'geser' hanya muncul
+            bila benar-benar overflow). */}
+        <Table>
           <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
             <TableRow className="hover:bg-transparent">
               <TableHead className={`${headCls} text-left`} aria-sort="ascending">
@@ -219,6 +222,6 @@ export const CharacteristicsTimelineCard = memo(function CharacteristicsTimeline
           <TrendTagView trend={timeline.trialTrend} />
         </span>
       </div>
-    </CardShell>
+    </SectionShell>
   );
 });

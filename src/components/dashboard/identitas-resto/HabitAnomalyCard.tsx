@@ -20,7 +20,7 @@ import { Activity } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtIDR, fmtDecimal } from '@/lib/format';
 import type { HabitAnomalySection, ZMetricRow } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow, ScrollableHint } from './parts';
+import { SectionShell, EmptyRow, ScrollableHint } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
 
@@ -44,7 +44,7 @@ function flagView(flag: ZMetricRow['flag']) {
 
 export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { section: HabitAnomalySection }) {
   return (
-    <CardShell
+    <SectionShell
       icon={<Activity className="h-3.5 w-3.5" />}
       iconCls="bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"
       title="Habit vs Anomaly (Z-Score Historis)"
@@ -162,6 +162,6 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
         {section.disclaimer} Ambang: z &gt; 2,0 kritis · z &gt; 1,5 peringatan (runtime Settings, sama dengan tab
         Historical). Stddev 0 → &quot;terlalu homogen&quot;, bukan z = 0.
       </p>
-    </CardShell>
+    </SectionShell>
   );
 });

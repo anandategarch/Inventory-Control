@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtDecimal } from '@/lib/format';
 import type { ItemHabitRow } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow, KategoriBadge, ScrollableHint, TrendTagView, arahCls, arahLabel, pct1 } from './parts';
+import { SectionShell, EmptyRow, KategoriBadge, ScrollableHint, TrendTagView, arahCls, arahLabel, pct1 } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
 
@@ -45,7 +45,7 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
   );
 
   return (
-    <CardShell
+    <SectionShell
       icon={<ClipboardList className="h-3.5 w-3.5" />}
       iconCls="bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"
       title="Kebiasaan Deviasi per Item"
@@ -172,6 +172,6 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
         Total deviasi = Σ|deviasi| per bulan lalu dijumlah (abs-per-periode, konvensi BUG-2-9). Satuan tidak pernah
         dijumlah lintas item; hover badge kategori untuk alasan klasifikasi rule-based.
       </p>
-    </CardShell>
+    </SectionShell>
   );
 });
