@@ -99,6 +99,10 @@ export interface ItemPeriodAgg {
   item: string;
   itemId: number;
   satuan: string | null;
+  /** Signature satuan DISTINCT item×bulan ini ('' = baris satuan NULL,
+   *  'A|B' = campuran) — basis comparability benchmark (UNIT-SYNC).
+   *  Deterministik: bagian terurut abjad, dipisah '|'. */
+  satuanSig: string;
   monthKey: string;
   monthLabel: string;
   /** Σ qtyDeviasi (BERTANDA — negatif = LOSS, konvensi Excel). */
@@ -131,6 +135,13 @@ export interface OutletPeriodAgg {
   wasteNom: number;
   susutNom: number;
   trialNom: number;
+  /** Bulan ini punya ≥1 baris dengan nominalWaste IS NOT NULL —
+   *  NULL ≠ nol (pipeline import toNum: sel kosong → NULL):
+   *  covered=false berarti nilai waste bulan ini TIDAK TERBUKTI,
+   *  bukan nol. Coverage per metrik INDEPENDEN (COVERAGE-SPLIT). */
+  wasteCovered: boolean;
+  susutCovered: boolean;
+  trialCovered: boolean;
   absQtyDev: number;
   qtyBom: number;
   /** Σ|nominalDeviasi| (GROSS). */
@@ -141,12 +152,19 @@ export interface OutletPeriodAgg {
   hasData: boolean;
 }
 
-/** Satu agregat (outlet × item) jaringan untuk benchmark. */
+/** Satu agregat (outlet × item) jaringan untuk benchmark.
+ *  absQtyDev = Σ|Σ qtyDeviasi per bulan| (GRAIN-SYNC): peer
+ *  diagregasi pada grain yang SAMA dengan outlet fokus — jumlah
+ *  BERTANDA per (outlet×item×bulan) dulu, baru ABS, baru dijumlah
+ *  lintas bulan (bukan SUM(ABS) per baris mentah). */
 export interface NetworkItemAgg {
   item: string;
   itemId: number;
   outletCode: string;
   outletArea: string | null;
+  /** Signature satuan DISTINCT (outlet×item, seluruh jendela) —
+   *  identik dengan satuanSig outlet fokus → unit-comparable. */
+  satuanSig: string;
   absQtyDev: number;
   qtyBom: number;
   /** Bulan dengan data untuk pasangan outlet×item ini. */
@@ -160,6 +178,9 @@ export interface NetworkOutletAgg {
   wasteNom: number;
   susutNom: number;
   trialNom: number;
+  /** ≥1 baris nominalTrial non-NULL dalam jendela — syarat populasi
+   *  Trial-to-Sales (outlet punya DATA trial, bukan sekadar sales). */
+  trialCovered: boolean;
   absQtyDev: number;
   qtyBom: number;
   /** Σ MODE sales bulanan dalam jendela (null bila tidak ada). */
@@ -214,18 +235,21 @@ export type WstKey = 'waste' | 'susut' | 'trial';
 export interface WstMetricProfile {
   key: WstKey;
   label: string;
-  /** Σ|nominal| jendela (Rp). */
+  /** Σ|nominal| jendela (Rp) — hanya dari bulan covered. */
   totalNominal: number;
-  /** Bulan dengan nominal > 0. */
+  /** Bulan covered dengan nominal > 0. */
   frequency: number;
-  /** Bulan dengan data apa pun. */
+  /** Bulan dengan data inventori apa pun (denominator konteks). */
   monthsWithData: number;
+  /** Bulan dengan nilai metrik ini TERBUKTI (≥1 baris non-NULL) —
+   *  denominator frekuensi/tren/vsPrev (COVERAGE-SPLIT). */
+  monthsCovered: number;
   topContributor: { item: string; satuan: string | null; nominal: number; qty: number } | null;
   trend: TrendTag;
-  /** Paruh akhir ÷ paruh awal (null bila paruh awal 0 / < 2 bulan). */
+  /** Paruh akhir ÷ paruh awal (null bila paruh awal 0 / < 2 bulan covered). */
   trendRatio: number | null;
-  perPeriod: { monthLabel: string; nominal: number }[];
-  /** Bulan terakhir vs bulan sebelumnya (null bila < 2 bulan). */
+  perPeriod: { monthLabel: string; nominal: number | null; covered: boolean }[];
+  /** Bulan covered terakhir vs bulan covered sebelumnya (null bila < 2). */
   vsPrevPct: number | null;
   /** Saham dari Σ(w+s+t) jendela (null bila explained 0). */
   shareOfExplainedPct: number | null;
@@ -238,8 +262,12 @@ export interface TrialVsNetwork {
   networkMedianTrialSharePct: number | null;
   outletTrialToSalesPct: number | null;
   networkMedianTrialToSalesPct: number | null;
-  /** Outlet jaringan dengan explained > 0 (denumerator sah). */
+  /** Outlet PEMBANDING (≠ outlet fokus — FOCUS-EXCLUDE) dengan
+   *  explained (w+s+t) > 0 — populasi sah median saham trial. */
   comparableOutlets: number;
+  /** Outlet PEMBANDING dengan sales > 0 DAN data trial — populasi
+   *  Trial-to-Sales (denominator ≠ populasi saham — POPLIT-SPLIT). */
+  salesComparable: number;
   verdict: 'DI_ATAS_JARINGAN' | 'SESUAI_JARINGAN' | 'DI_BAWAH_JARINGAN' | 'TIDAK_TERBANDING';
   /** comparableOutlets < BENCHMARK_MIN_COMPARABLE → LEMAH. */
   weak: boolean;
@@ -270,14 +298,22 @@ export interface BenchmarkItemRow {
   outletDevBom: number | null;
   areaMedianPerPeriod: number | null;
   areaMedianDevBom: number | null;
-  /** Resto pembanding dalam AREA outlet (selain dirinya, dengan data). */
+  /** Resto PEMBANDING dalam AREA outlet (≠ outlet ini, satuan sama,
+   *  dengan data item) — FOCUS-EXCLUDE + UNIT-SYNC. */
   areaComparable: number;
   networkMedianPerPeriod: number | null;
   networkMedianDevBom: number | null;
-  /** Resto pembanding dalam scope filter (selain dirinya, dengan data). */
+  /** Resto PEMBANDING dalam scope filter (≠ outlet ini, satuan sama,
+   *  dengan data item). */
   networkComparable: number;
-  /** % resto jaringan yang lebih RENDAH dari outlet ini. */
+  /** % resto pembanding (populasi sama dengan median) yang lebih
+   *  RENDAH dari outlet ini. */
   percentilePct: number | null;
+  /** Pembanding dikeluarkan karena signature satuan ≠ outlet fokus
+   *  (tidak pernah digabung diam-diam — UNIT-SYNC). */
+  unitExcluded: number;
+  /** Keterbatasan satuan (eksplisit, bahasa manusia) bila ada. */
+  unitNote: string | null;
   weak: boolean;
   epistemicLabel: 'TERUKUR' | 'INDIKASI';
 }
@@ -330,9 +366,14 @@ export interface TimelinePoint {
   arah: 'LOSS' | 'SURPLUS' | 'NEUTRAL' | 'TIDAK_ADA';
   lossNominal: number;
   surplusNominal: number;
+  /** Nol bila bulan itu TIDAK covered metrik tsb — cek covered*
+   *  sebelum membaca (NULL ≠ nol, COVERAGE-SPLIT). */
   wasteNom: number;
   susutNom: number;
   trialNom: number;
+  wasteCovered: boolean;
+  susutCovered: boolean;
+  trialCovered: boolean;
   sales: number | null;
   /** Item deviasi terbesar bulan itu (|Σ qtyDeviasi|, qty). */
   topDevItem: string | null;

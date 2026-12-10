@@ -5,11 +5,16 @@
 //  --------------------------------------------------------
 //  TIGA sub-blok independen (spec C: waste, susut, trial tidak
 //  dicampur): masing-masing menampilkan total (Rp), frekuensi
-//  (bulan dengan nominal > 0), kontributor terbesar (item + qty
-//  satuan), tren, vs bulan sebelumnya, dan sebaran per-periode
-//  (bar = nominal relatif max bulan — visual proporsional, bukan
-//  dekoratif). Trial diberi blok "vs jaringan" (median, bukan
-//  mean; denumerator = outlet dengan data W/S/T).
+//  (bulan COVERED dengan nominal > 0 — NULL ≠ nol), kontributor
+//  terbesar (item + qty satuan), tren (atas bulan covered),
+//  vs bulan covered sebelumnya, dan sebaran per-periode (bar =
+//  nominal relatif max bulan — visual proporsional, bukan
+//  dekoratif). Bulan data-tapi-tidak-covered ditampilkan
+//  "tidak tercatat" — bukan 0 palsu (COVERAGE-SPLIT). Trial
+//  diberi blok "vs jaringan" (median; populasi POPLIT-SPLIT:
+//  saham = peer dengan explained > 0; trial/sales = peer dengan
+//  sales > 0 DAN data trial — dua populasi tidak pernah dicampur,
+//  dan outlet fokus tidak pernah jadi pembanding dirinya).
 //
 //  Unit: nominal Rp (satuan item tidak dijumlah lintas item —
 //  qty hanya per item kontributor).
@@ -31,14 +36,22 @@ const ICONS: Record<WstKey, { icon: React.ReactNode; cls: string }> = {
 
 function MetricBlock({ m }: { m: WstMetricProfile }) {
   const meta = wstMeta(m.key);
-  const maxNom = useMemo(() => Math.max(...m.perPeriod.map((p) => p.nominal), 0), [m.perPeriod]);
+  const maxNom = useMemo(() => Math.max(...m.perPeriod.map((p) => p.nominal ?? 0), 0), [m.perPeriod]);
   return (
     <div className="min-w-0">
       <SubBlockHead
         label={m.label}
         right={
           <>
-            Σ {fmtIDR(m.totalNominal)} · {m.frequency}/{m.monthsWithData} bulan aktif
+            Σ {fmtIDR(m.totalNominal)} · {m.frequency}/{m.monthsCovered} bulan tercatat
+            {m.monthsCovered !== m.monthsWithData && m.monthsWithData > 0 && (
+              <span
+                className="text-muted-foreground/70"
+                title={`${m.monthsWithData - m.monthsCovered} bulan berdata tapi kolom ${m.label.toLowerCase()} kosong (NULL ≠ nol — tidak dihitung frekuensi/tren)`}
+              >
+                {' '}({m.monthsCovered}/{m.monthsWithData} terbukti)
+              </span>
+            )}
             {m.shareOfExplainedPct != null && <> · {pct1(m.shareOfExplainedPct)} dari explained</>}
           </>
         }
@@ -46,6 +59,11 @@ function MetricBlock({ m }: { m: WstMetricProfile }) {
       {m.monthsWithData === 0 ? (
         <p className="px-3 py-3 text-xs text-muted-foreground">
           Belum ada data pada jendela ini — frekuensi dan tren belum bisa dihitung.
+        </p>
+      ) : m.monthsCovered === 0 ? (
+        <p className="px-3 py-3 text-xs text-muted-foreground">
+          Ada {m.monthsWithData} bulan dengan data inventori, tetapi kolom {m.label.toLowerCase()} kosong semua —
+          nilai belum terbukti (NULL ≠ nol), frekuensi/tren tidak dihitung.
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 px-3 py-2.5">
@@ -93,7 +111,7 @@ function MetricBlock({ m }: { m: WstMetricProfile }) {
           {/* Sebaran per periode */}
           <div className="sm:col-span-2 min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-              Sebaran per bulan (bar = nominal bulan itu)
+              Sebaran per bulan (bar = nominal bulan itu; “–” = kolom kosong, ≠ nol)
             </p>
             <div className="grid grid-cols-1 gap-1 max-h-28 overflow-y-auto pr-1">
               {m.perPeriod.map((p) => (
@@ -102,10 +120,13 @@ function MetricBlock({ m }: { m: WstMetricProfile }) {
                     {p.monthLabel}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <MiniBar value={p.nominal} max={maxNom} cls={meta.bar} />
+                    <MiniBar value={p.covered ? (p.nominal ?? 0) : 0} max={maxNom} cls={p.covered ? meta.bar : 'bg-muted-foreground/20'} />
                   </span>
-                  <span className="w-16 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground">
-                    {fmtIDR(p.nominal)}
+                  <span
+                    className={`w-16 shrink-0 text-right text-[10px] tabular-nums ${p.covered ? 'text-muted-foreground' : 'text-muted-foreground/50 italic'}`}
+                    title={p.covered ? undefined : 'Bulan ini tidak punya nilai tercatat untuk metrik ini (NULL ≠ nol)'}
+                  >
+                    {p.covered ? fmtIDR(p.nominal) : '–'}
                   </span>
                 </div>
               ))}
@@ -126,9 +147,9 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
       iconCls={ICONS.waste.cls}
       title="Profil Waste / Susut / Trial"
       info={{
-        formula: 'Σ|nominal| per metrik per bulan (satuan tersimpan negatif → ABS, idiom network/query.ts)',
+        formula: 'Σ|nominal| per metrik atas bulan COVERED saja (satuan tersimpan negatif → ABS, idiom network/query.ts)',
         description:
-          'UNTUK APA: Tiga "keran explained loss" dianalisis TERPISAH — resto bisa waste-driven (prep), susut-driven (penyimpanan/cold-chain), atau trial-driven (R&D vs keran pembuangan).\nCARA BACA: Frekuensi = bulan dengan nominal > 0. Bar sebaran proporsional terhadap bulan terbesar. Trial vs jaringan memakai MEDIAN (tahan outlier), bukan rata-rata.\nACTION: Trial DI ATAS jaringan → audit pemakaian akun trial (apakah masih R&D).',
+          'UNTUK APA: Tiga "keran explained loss" dianalisis TERPISAH — resto bisa waste-driven (prep), susut-driven (penyimpanan/cold-chain), atau trial-driven (R&D vs keran pembuangan).\nCARA BACA: Frekuensi = bulan COVERED dengan nominal > 0 — bulan dengan kolom kosong (NULL ≠ nol) tidak dihitung. Trial vs jaringan memakai MEDIAN (tahan outlier) atas resto PEMBANDING (≠ outlet ini); populasi saham trial ≠ populasi trial/sales.\nACTION: Trial DI ATAS jaringan → audit pemakaian akun trial (apakah masih R&D).',
       }}
       sub={
         dominantLabel ? (
@@ -149,7 +170,23 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
           <div className="min-w-0">
             <SubBlockHead
               label="Trial vs Jaringan"
-              right={<>{tv.comparableOutlets} resto pembanding dengan data W/S/T</>}
+              right={
+                <>
+                  {tv.comparableOutlets} resto pembanding dengan data W/S/T
+                  <span
+                    className="text-muted-foreground/70"
+                    title="Populasi median saham trial: outlet PEMBANDING (≠ outlet ini) dengan waste+susut+trial > 0"
+                  >
+                    {' '}(saham)
+                  </span>
+                  <span
+                    className="text-muted-foreground/70"
+                    title={`Populasi median trial/sales: outlet PEMBANDING dengan sales > 0 DAN data trial tercatat — ${tv.salesComparable} resto (NULL ≠ nol: outlet tanpa data trial tidak ikut)`}
+                  >
+                    {' '}· {tv.salesComparable} trial/sales
+                  </span>
+                </>
+              }
             />
             <div className="px-3 py-2.5 space-y-1.5">
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
@@ -168,11 +205,21 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
                 {tv.outletTrialToSalesPct != null && (
                   <>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Trial/Sales outlet</p>
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        Trial/Sales outlet
+                        <span className="font-normal normal-case" title="Syarat: outlet punya data trial terbukti DAN sales > 0">
+                          {' '}(n terbukti)
+                        </span>
+                      </p>
                       <p className="text-xs tabular-nums">{pct1(tv.outletTrialToSalesPct)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Median Trial/Sales jaringan</p>
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        Median Trial/Sales jaringan
+                        <span className="font-normal normal-case" title="Populasi: pembanding dengan sales > 0 DAN data trial (POPLIT-SPLIT)">
+                          {' '}(n={tv.salesComparable})
+                        </span>
+                      </p>
                       <p className="text-xs tabular-nums">
                         {tv.networkMedianTrialToSalesPct == null ? '–' : pct1(tv.networkMedianTrialToSalesPct)}
                       </p>
@@ -193,9 +240,11 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
                 {tv.verdict === 'SESUAI_JARINGAN' && 'Posisi trial sesuai level jaringan — pemakaian trial wajar relatif populasi.'}
                 {tv.verdict === 'DI_BAWAH_JARINGAN' && 'Posisi trial di bawah level jaringan — tidak ada indikasi pemakaian berlebih.'}
                 {tv.verdict === 'TIDAK_TERBANDING' &&
-                  (tv.comparableOutlets > 0
-                    ? `Saham trial outlet 0% atau data tidak lengkap — belum bisa dibandingkan.`
-                    : `Tidak ada resto pembanding dengan data W/S/T pada scope filter ini.`)}
+                  (profile.trial.monthsCovered === 0
+                    ? `Outlet belum punya data trial terbukti pada jendela ini (kolom kosong ≠ nol) — posisi vs jaringan belum bisa dinilai.`
+                    : tv.comparableOutlets > 0
+                      ? `Saham trial outlet 0% atau populasi pembanding < ${BENCHMARK_MIN_COMPARABLE} — belum bisa dibandingkan.`
+                      : `Tidak ada resto pembanding dengan data W/S/T pada scope filter ini.`)}
                 {tv.weak && ` Kesimpulan LEMAH: pembanding < ${BENCHMARK_MIN_COMPARABLE} resto.`}
               </p>
             </div>

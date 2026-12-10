@@ -43,6 +43,7 @@ export {
   buildTimeline,
   buildNarrative,
   halfRatioTrend,
+  mergeSatuanSigs,
   roundTo,
 } from './compute';
 export {
@@ -75,16 +76,25 @@ export interface IdentitasRestoParams {
   currentMonthKey: string;
   outletCode: string;
   filters: SqlFilterOpts;
+  /** Identitas outlet hasil guard route (LOOKUP-REUSE — route
+   *  sudah SELECT outlet sebelum cache; lewatkan query ulang).
+   *  Opsional: pemanggil internal tanpa guard tetap dapat memakai
+   *  jalur lookup otomatis. */
+  outletIdentity?: {
+    code: string; name: string | null; area: string | null; outletId: number;
+  } | null;
 }
 
 /**
  * Sidik jari operasional satu outlet. `outletCode` wajib valid
- * (divalidasi route sebelum cache — guard AUDIT-002-EW-4).
+ * (divalidasi route sebelum cache — guard AUDIT-002-EW-4);
+ * lewatkan `outletIdentity` dari route supaya guard + orchestrator
+ * memakai SATU lookup (P1 PERF: tanpa query identitas ganda).
  */
 export async function queryIdentitasResto(params: IdentitasRestoParams): Promise<IdentitasRestoResult> {
-  const { monthLabel, weekLabel, currentMonthKey, outletCode, filters } = params;
+  const { monthLabel, weekLabel, currentMonthKey, outletCode, filters, outletIdentity } = params;
 
-  const outlet = await queryOutletIdentity(outletCode);
+  const outlet = outletIdentity ?? (await queryOutletIdentity(outletCode));
   if (!outlet) {
     // Caller (route) memvalidasi keberadaan outlet SEBELUM cache —
     // titik ini hanya jaring pengaman untuk pemanggil internal.

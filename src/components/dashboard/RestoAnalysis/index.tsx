@@ -25,7 +25,7 @@ import { SectionHeader } from '@/components/dashboard/shared';
 import { SearchableComboBox } from '@/components/filters/SearchableComboBox';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AnalysisData } from '@/hooks/useAnalysis';
-import { useStatus } from '@/hooks/useAnalysis';
+import { useOutletPickerOptions } from '@/hooks/useOutletPickerOptions';
 import { useOutletItems, usePrefetchOutletItems } from '@/hooks/useOutletItems';
 import { useRecommendations, useSharedRecommendationForOutlet } from '@/hooks/useRecommendations';
 
@@ -57,24 +57,23 @@ export type {
 };
 
 export function RestoAnalysis({ analysisData }: { analysisData?: AnalysisData }) {
-  // H-11 (#4b): area/kelompok/pic no longer destructured here — the
-  // recommendations fetch moved to the shared hook (which reads them from
-  // useDashboard itself); the outlet-items query doesn't use them.
-  // UX-RESTOFILTER-1 (user request 2025-12): area/kelompok/pic ARE back for
+  // UX-RESTOFILTER-1 (user request 2025-12): area/kelompok/pic back for
   // the in-tab Filter Resto outlet list consistency filter, plus
   // setFocusOutlet for the picker itself.
   // FILTERDROP-1 (opsi A): outletCode removed — the global FilterBar outlet
   // filter no longer exists; this tab's outlet comes ONLY from the in-tab
   // picker / cross-tab focus links (focusOutlet).
-  const { focusOutlet, monthLabel, currentWeek, comparisonWeek, comparisonMonth, area, kelompok, pic, setFocusOutlet } = useDashboard(useShallow((s) => ({
+  // P1 filter (OUTLET-FINGERPRINT-CORRECTION): the picker LIST moved to
+  // useOutletPickerOptions — ONE shared hook with the identitas-resto
+  // tab (no more verbatim duplication). kelompok stays here only as a
+  // PROP for child components (FIX INT-1 ride-along params).
+  const { focusOutlet, monthLabel, currentWeek, comparisonWeek, comparisonMonth, kelompok, setFocusOutlet } = useDashboard(useShallow((s) => ({
     focusOutlet: s.focusOutlet,
     monthLabel: s.monthLabel,
     currentWeek: s.currentWeek,
     comparisonWeek: s.comparisonWeek,
     comparisonMonth: s.comparisonMonth,
-    area: s.area,
     kelompok: s.kelompok,
-    pic: s.pic,
     setFocusOutlet: s.setFocusOutlet,
   })));
   // The in-tab picker's selection (focusOutlet from the picker itself or a
@@ -83,22 +82,10 @@ export function RestoAnalysis({ analysisData }: { analysisData?: AnalysisData })
   const [rankingTab, setRankingTab] = useState('financial');
   const [selectedItem, setSelectedItem] = useState<{ outletCode: string; itemName: string } | null>(null);
 
-  // UX-RESTOFILTER-1: outlet list for the in-tab picker. Mirrors the global
-  // FilterBar exactly — useStatus cache (no extra request) + the same
-  // area/pic/kelompok consistency filter (BUG-FE-2), so the dropdown never
-  // offers an outlet the active filters would hide.
-  const { data: status } = useStatus();
-  const outletOptions = useMemo(() => (status?.outlets || []).filter((o) => {
-    if (area && o.area !== area) return false;
-    if (pic && o.pic !== pic) return false;
-    if (kelompok) {
-      // Same extraction as backend + FilterBar: last dot-segment, first 3 chars
-      const segs = o.code.split('.');
-      const oKelompok = (segs[segs.length - 1] || '').substring(0, 3).toUpperCase();
-      if (oKelompok !== kelompok.toUpperCase()) return false;
-    }
-    return true;
-  }), [status?.outlets, area, pic, kelompok]);
+  // UX-RESTOFILTER-1: outlet list for the in-tab picker — mirrors the global
+  // FilterBar exactly (useStatus cache, no extra request; area/pic/kelompok
+  // consistency filter BUG-FE-2) via the SHARED hook.
+  const outletOptions = useOutletPickerOptions();
 
   /** UX-RESTOFILTER-1: the in-tab Resto picker — picks the outlet this tab
    *  analyzes (setFocusOutlet scopes ONLY this tab; it does not refilter

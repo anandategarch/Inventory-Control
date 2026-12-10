@@ -21,7 +21,7 @@
 //  terpisah (WasteTab conventions — satu kartu rusak ≠ tab mati).
 // ============================================================
 
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import { Fingerprint, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ import { SectionHeader } from '@/components/dashboard/shared';
 import { SearchableComboBox } from '@/components/filters/SearchableComboBox';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useShallow } from 'zustand/shallow';
-import { useStatus } from '@/hooks/useAnalysis';
+import { useOutletPickerOptions } from '@/hooks/useOutletPickerOptions';
 import { useIdentitasResto } from '@/hooks/useIdentitasResto';
 import type { IdentitasRestoData } from '@/hooks/useIdentitasResto';
 import { IDENTITAS_WINDOW_MONTHS } from '@/lib/queries/identitas-resto/shared';
@@ -113,25 +113,12 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
   );
   const activeOutlet = focusOutlet;
 
-  // Opsi outlet — cache useStatus yang SAMA dengan picker Resto
-  // (tanpa request tambahan) + konsistensi area/pic/kelompok
-  // (BUG-FE-2 — dropdown tidak menawarkan outlet yang disembunyikan
-  // filter aktif; ekstraksi kelompok identik backend).
-  const { data: status } = useStatus();
-  const outletOptions = useMemo(
-    () =>
-      (status?.outlets || []).filter((o) => {
-        if (area && o.area !== area) return false;
-        if (pic && o.pic !== pic) return false;
-        if (kelompok) {
-          const segs = o.code.split('.');
-          const oKelompok = (segs[segs.length - 1] || '').substring(0, 3).toUpperCase();
-          if (oKelompok !== kelompok.toUpperCase()) return false;
-        }
-        return true;
-      }),
-    [status?.outlets, area, pic, kelompok],
-  );
+  // Opsi outlet — SHARED hook dengan tab Resto (useOutletPickerOptions:
+  // cache useStatus yang sama, tanpa request tambahan) + konsistensi
+  // area/pic/kelompok (BUG-FE-2 — dropdown tidak menawarkan outlet
+  // yang disembunyikan filter aktif; ekstraksi kelompok identik
+  // backend via kelompok-code.ts — P1 filter, tanpa duplikasi).
+  const outletOptions = useOutletPickerOptions();
 
   const outletPicker = (className: string) => (
     <SearchableComboBox

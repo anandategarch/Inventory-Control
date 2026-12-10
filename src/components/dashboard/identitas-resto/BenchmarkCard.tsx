@@ -3,15 +3,20 @@
 // ============================================================
 //  BenchmarkCard — Bagian D: "Benchmark per Item"
 //  --------------------------------------------------------
-//  Bandingkan outlet vs resto lain untuk ITEM yang SAMA, unit
-//  yang SAMA (satuan item — tidak pernah lintas satuan):
-//    · rata-rata |qtyDeviasi| per bulan dengan data (absolut)
-//    · Dev/BOM = Σ|qtyDeviasi| ÷ Σ|qtyBom| (ternormalisasi —
-//      metrik kedua bila tingkat pemakaian beda)
+//  Bandingkan outlet vs resto PEMBANDING (≠ outlet ini) untuk
+//  item yang sama (identitas = itemId), satuan yang SAMA
+//  (signature satuan identik — perbandingan qty lintas satuan
+//  TIDAK pernah dilakukan):
+//    · rata-rata |Σ qtyDeviasi/bulan| per bulan dengan data
+//      (GRAIN-SYNC — peer diagregasi pada grain yang sama)
+//    · Dev/BOM = Σ|Σ qtyDeviasi/bulan| ÷ Σ|qtyBom| (ternormalisasi
+//      — metrik kedua bila tingkat pemakaian beda)
 //  Median area & jaringan (BUKAN mean — anti-outlier), jumlah
 //  resto pembanding SELALU ditampilkan, persentil posisi outlet,
-//  dan bendera LEMAH bila pembanding < 5. TIDAK ada skor komposit
-//  (spec D: hanya metrik mentah + median + persentil).
+//  bendera LEMAH bila pembanding < 5, dan jumlah pembanding yang
+//  DIELUARKAN karena beda satuan (unitExcluded — eksplisit,
+//  tidak digabung paksa). TIDAK ada skor komposit (spec D:
+//  hanya metrik mentah + median + persentil).
 // ============================================================
 
 import { memo } from 'react';
@@ -32,9 +37,9 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
       iconCls="bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400"
       title="Benchmark per Item (Unit Sama)"
       info={{
-        formula: 'Outlet = Σ|qtyDeviasi| ÷ bulan dengan data; pembanding = MEDIAN (bukan mean)',
+        formula: 'Outlet = Σ|Σ qtyDeviasi/bulan| ÷ bulan dengan data; pembanding = MEDIAN resto LAIN dengan satuan sama',
         description:
-          'UNTUK APA: Menempatkan kebiasaan outlet dalam konteks — "Air mineral 10 botol/bulan itu besar atau normal?" dijawab dengan median resto lain untuk item & satuan yang sama.\nCARA BACA: n pembanding = resto dengan data item itu pada scope filter. Dev/BOM menormalkan terhadap pemakaian teoretis (Σ|qtyBom|) untuk perbandingan adil. LEMAH = pembanding < 5 resto (median jadi aritmetika, bukan bukti).\nCONTOH: Persentil 85 = 85% resto pembanding lebih rendah dari outlet ini untuk item tersebut.',
+          'UNTUK APA: Menempatkan kebiasaan outlet dalam konteks — "Air mineral 10 botol/bulan itu besar atau normal?" dijawab dengan median resto PEMBANDING (≠ outlet ini) untuk item & satuan yang sama.\nCARA BACA: n pembanding = resto ≠ outlet ini dengan data item itu DAN signature satuan identik, pada scope filter. Dev/BOM menormalkan terhadap pemakaian teoretis (Σ|qtyBom|) untuk perbandingan adil. LEMAH = pembanding < 5 resto (median jadi aritmetika, bukan bukti).\nCONTOH: Persentil 85 = 85% resto pembanding lebih rendah dari outlet ini untuk item tersebut.',
       }}
       sub={
         benchmark.scopeArea ? (
@@ -58,20 +63,20 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
           <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
             <TableRow className="hover:bg-transparent">
               <TableHead className={`${headCls} text-left`}>Item</TableHead>
-              <TableHead className={`${headCls} text-right`} title="Rata-rata |qtyDeviasi| per bulan dengan data (satuan item)">
+              <TableHead className={`${headCls} text-right`} title="Rata-rata |Σ qtyDeviasi per bulan| (bertanda per bulan dulu — grain sama dengan pembanding), satuan item">
                 Outlet/Bulan
               </TableHead>
               <TableHead className={`${headCls} text-right`}>Dev/BOM</TableHead>
-              <TableHead className={`${headCls} text-right`} title="Median area outlet — resto dengan data item ini, satuan sama">
+              <TableHead className={`${headCls} text-right`} title="Median area — resto PEMBANDING (≠ outlet ini) dengan data item ini, satuan sama">
                 Median Area
               </TableHead>
-              <TableHead className={`${headCls} text-right`} title="Median seluruh scope filter (jaringan)">
+              <TableHead className={`${headCls} text-right`} title="Median seluruh scope filter (jaringan) — resto pembanding ≠ outlet ini, satuan sama">
                 Median Jaringan
               </TableHead>
-              <TableHead className={`${headCls} text-right`} title="% resto pembanding yang lebih rendah dari outlet ini">
+              <TableHead className={`${headCls} text-right`} title="% resto pembanding (satuan sama, ≠ outlet ini) yang lebih rendah dari outlet ini">
                 Persentil
               </TableHead>
-              <TableHead className={`${headCls} text-right`} title="Resto dengan data item ini (area / scope)">
+              <TableHead className={`${headCls} text-right`} title="Resto PEMBANDING ≠ outlet ini dengan data item ini + satuan sama (area / scope)">
                 n Pembanding
               </TableHead>
             </TableRow>
@@ -94,6 +99,14 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
                         {r.item}
                       </span>
                       {r.satuan && <span className="block text-[10px] text-muted-foreground font-normal">{r.satuan}</span>}
+                      {r.unitExcluded > 0 && (
+                        <span
+                          className="mt-0.5 block text-[9px] text-amber-700 dark:text-amber-400"
+                          title={r.unitNote ?? undefined}
+                        >
+                          ⚠ {r.unitExcluded} pembanding beda satuan — dikecualikan
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-xs text-right tabular-nums font-semibold">
                       {fmtDecimal(r.outletAvgPerPeriod, 2)}
@@ -146,8 +159,9 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
         </Table>
       </ScrollArea>
       <p className="border-t border-border/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
-        Perbandingan hanya antar item sama + satuan sama; outlet tanpa data item itu tidak masuk denumerator median.
-        Persentil dihitung atas resto pembanding lain (bukan termasuk outlet ini). Dev/BOM null bila Σ|qtyBom| = 0.
+        Pembanding = resto LAIN (outlet ini tidak pernah masuk median/persentil) dengan data item itu pada scope filter dan
+        signature satuan IDENTIK (mix satuan ditandai ⚠ dan tidak digabung). Persentil dihitung atas pembanding yang sah.
+        Dev/BOM null bila Σ|qtyBom| = 0.
       </p>
     </CardShell>
   );

@@ -3,6 +3,11 @@
 > Tanggal: 2026-12-10 · Cabang: `feature/outlet-fingerprint` · Tab: **Identitas** (ke-8, shortcut keyboard `8`)
 > Fitur: "IDENTITAS RESTO" — sidik jari operasional satu outlet lintas periode: kebiasaan deviasi per item, profil Waste/Susut/Trial, benchmark vs resto lain, habit vs anomaly, dan evolusi karakteristik.
 > Dokumen ini adalah dokumentasi implementasi lengkap (13 seksi) sekaligus bukti verifikasi.
+> **⚠️ UPDATE KOREKSI (2026-12-10, audit PR #2)**: metodologi telah dikoreksi di 6 titik
+> (FOCUS-EXCLUDE, GRAIN-SYNC, UNIT-SYNC, ITEM-ID, COVERAGE-SPLIT, POPLIT-SPLIT) —
+> lihat **`OUTLET-FINGERPRINT-CORRECTION-REPORT.md`**. Bagian 3/5/6/8 di bawah
+> sudah ditulis ulang sesuai metodologi yang benar; bagian lain yang belum disentuh
+> tetap berlaku.
 
 ---
 
@@ -54,12 +59,12 @@ Lima query set-based (GROUP BY) — semua di DB, **tanpa N+1**, tanpa baris ment
 | Query | Grain | Isi |
 |---|---|---|
 | Q1 `queryWindowMonths` | bulan | Bulan dengan weekLabel terpinned, `monthKey <= bulan berjalan`, terbaru dulu `LIMIT 12` (idiom `monthWindowBound` waste/network) |
-| Q2 `queryOutletItemPeriods` | item × bulan (outlet fokus) | Σ qtyDeviasi bertanda, Σ qtyLossSurplus bertanda, Σ\|qty/BOM\| W/S/T, COUNT baris |
-| Q3 `queryOutletPeriods` | bulan (outlet fokus) | lossNominal/surplusNominal (idiom `dashboard.ts`), Σ\|nominal\| W/S/T, Σ\|qtyDeviasi\|, Σ\|qtyBom\|, Σ\|nominalDeviasi\| + LEFT JOIN MODE sales (`OutletPeriodSales`) |
-| Q4 `queryNetworkItemAggs` | outlet × item (SELURUH scope) | `itemId IN (top-8 deviasi outlet)` — SATU round-trip untuk semua item benchmark |
-| Q5 `queryNetworkOutlets` | outlet (seluruh scope) | Σ\|nominal\| W/S/T, Σ\|qtyDeviasi\|, Σ\|qtyBom\|, bulan aktif, Σ MODE sales |
+| Q2 `queryOutletItemPeriods` | item × bulan (outlet fokus) | Σ qtyDeviasi bertanda, Σ qtyLossSurplus bertanda, Σ\|qty/BOM\| W/S/T, COUNT baris, **`satuanSig`** — signature satuan DISTINCT per item×bulan ('' = semua NULL; UNIT-SYNC) |
+| Q3 `queryOutletPeriods` | bulan (outlet fokus) | lossNominal/surplusNominal (idiom `dashboard.ts`), Σ\|nominal\| W/S/T, Σ\|qtyDeviasi\|, Σ\|qtyBom\|, Σ\|nominalDeviasi\| + LEFT JOIN MODE sales (`OutletPeriodSales`) + **`wasteCovered/susutCovered/trialCovered`** (BOOL_OR non-NULL — COVERAGE-SPLIT: NULL ≠ nol) |
+| Q4 `queryNetworkItemAggs` | outlet × item (SELURUH scope) | `itemId IN (top-8 deviasi outlet)` — SATU round-trip; **GRAIN-SYNC**: CTE `per_month` menjumlah Σ qtyDeviasi BERTANDA per (outlet×item×bulan) dulu, baru ABS per bulan, baru Σ lintas bulan; **`satuanSig`** per outlet×item (signature satuan DISTINCT seluruh jendela) |
+| Q5 `queryNetworkOutlets` | outlet (seluruh scope) | Σ\|nominal\| W/S/T, Σ\|qtyDeviasi\|, Σ\|qtyBom\|, bulan aktif, Σ MODE sales, **`trialCovered`** (≥1 baris nominalTrial non-NULL — syarat populasi Trial-to-Sales) |
 
-Urutan eksekusi: Q1 → (Q2 ∥ Q3 ∥ Q5) → Q4 → compute. Tiga round-trip paralel + satu lanjutan.
+Urutan eksekusi: Q1 → (Q2 ∥ Q3 ∥ Q5) → Q4 → compute. Tiga round-trip paralel + satu lanjutan. Identitas outlet dari guard route **diteruskan ke orchestrator** (`outletIdentity` — LOOKUP-REUSE: tanpa SELECT Outlet ganda).
 
 ## 4. Definisi Tiap Metrik
 
@@ -71,11 +76,12 @@ Mengikuti definisi yang SUDAH ADA (tidak ada definisi baru yang bertentangan):
 - **Waste/Susut/Trial** = kolom Excel tersimpan NEGATIF; semua agregasi membungkus `ABS()` (idiom `waste/network/query.ts`). Nominal = Rp; qty = satuan item (`satuan`) — **tidak pernah dijumlahkan lintas satuan**.
 - **Sales** = MODE `nominalSales` per (outlet, monthLabel, weekLabel) dari `OutletPeriodSales` (DB-06).
 - **DEV/BOM** = Σ\|qtyDeviasi\| ÷ Σ\|qtyBom\| (rumus DEV_BOM agregat lama, `definitions.ts:33` — bukan rata-rata persentase per baris).
-- **Total deviasi per item** = Σ\|Σ qtyDeviasi per bulan\| — abs-each-then-sum (konvensi BUG-2-9).
+- **Total deviasi per item** = Σ\|Σ qtyDeviasi per bulan\| — abs-each-then-sum (konvensi BUG-2-9). Grain ini SAMA untuk outlet fokus dan pembanding (GRAIN-SYNC, koreksi PR #2).
+- **Satuan (signature)** = `satuanSig` — DISTINCT satuan terurut abjad join `|`; '' = semua NULL. Pembanding sah hanya bila signature IDENTIK dengan outlet fokus (UNIT-SYNC). Identitas item = **itemId** (nama boleh kembar — ITEM-ID).
 
 ## 5. Formula Perhitungan Karakteristik
 
-Semua di `compute.ts` (murni, tanpa DB, tervalidasi 58 test):
+Semua di `compute.ts` (murni, tanpa DB, tervalidasi 90 test setelah koreksi PR #2):
 
 - **Frekuensi** = jumlah bulan (same-week) dengan \|Σ qtyDeviasi\| > 0.
 - **Cakupan data** = jumlah bulan dengan baris (`rowCount > 0`).
@@ -83,7 +89,7 @@ Semua di `compute.ts` (murni, tanpa DB, tervalidasi 58 test):
 - **Konsistensi** = frekuensi ÷ cakupan × 100%.
 - **Arah dominan**: per periode dihitung `computeDirection(nls, qtyDev)`; saham arah terbesar ≥ 75% → arah itu; dua arah sama kuat → FLUKTUATIF; tanpa periode beryarah (NET 0 semua) → null.
 - **Tren** (`halfRatioTrend`): rasio mean paruh akhir ÷ paruh awal atas |deviasi| periode berviasi; **ambang 1,1 / 0,9 disalin dari trend `metrics/historical.ts`** (DETERIORATING/IMPROVING).
-- **Profil W/S/T**: total = Σ\|nominal\| jendela; frekuensi = bulan dengan nominal > 0; kontributor terbesar = item dengan Σ\|nominal\| maksimum (dengan qty + satuan item itu); vs bulan sebelumnya = (terakhir − sebelumnya)/sebelumnya; saham explained = total ÷ Σ(w+s+t).
+- **Profil W/S/T** (COVERAGE-SPLIT — koreksi PR #2): total = Σ\|nominal\| **hanya dari bulan covered** (≥1 baris nilai metrik non-NULL); frekuensi = bulan **covered** dengan nominal > 0; `monthsCovered` ≠ `monthsWithData` (bulan berdata tapi kolom metrik kosong ≠ nol — pipeline import `toNum`: sel kosong → NULL); kontributor terbesar = item dengan Σ\|nominal\| maksimum; vs bulan sebelumnya = bulan **covered** terakhir vs sebelumnya; saham explained = total ÷ Σ(w+s+t). Periode non-covered tampil sebagai **“–”** (bukan 0 palsu).
 - **Dominan W/S/T**: `classifyFingerprintClass(shareW, shareS, shareT)` — **fungsi lama dipakai ulang** dari `waste/waste-top-items/fingerprint.ts` (max-saham, tie-break W>S>T, explained 0 → null "TANPA EXPLAINED").
 
 ## 6. Definisi Periode & Denominator
@@ -91,8 +97,9 @@ Semua di `compute.ts` (murni, tanpa DB, tervalidasi 58 test):
 - **Satu "periode" = satu bulan pada weekLabel terpinned** (disiplin snapshot kumulatif MTD — `historical-baseline.ts`: WEEK adalah snapshot kumulatif; satu-satunya perbandingan sah adalah weekLabel SAMA lintas bulan). W4 vs W2 TIDAK PERNAH dibandingkan/dijumlahkan.
 - **Jendela** = ≤ 12 bulan (nilai `DEEP_REPORT_WINDOW_MONTHS` — jalur laporan-dalam; 5 bulan interaktif tidak cukup untuk "kebiasaan"). Bulan tanpa data pada week itu tidak masuk jendela (Q1 join ke InventoryRecord).
 - **Periode tanpa data TIDAK dihitung deviasi nol**: cakupan/frekuensi hanya dihitung dari bulan dengan baris; timeline menampilkan "Tidak ada data" untuk bulan kosong (bukan angka 0).
-- **Denumerator sah**: benchmark per item hanya atas outlet×item dengan `periods > 0`; trial vs jaringan hanya atas outlet dengan explained > 0; trial/sales hanya atas outlet dengan sales > 0; Dev/BOM null bila Σ\|qtyBom\| = 0 (konvensi orphan rate-league).
-- Empat status dibedakan eksplisit: **tanpa data** (bulan tanpa baris) / **nilai 0** (ada baris, nominal 0) / **belum cukup** (coverage < 2 atau baseline Z < runtime min) / **tidak valid** (BOM 0 → devBom null).
+- **Denumerator sah (diperbarui koreksi PR #2)**: benchmark per item hanya atas **resto PEMBANDING** (≠ outlet fokus — FOCUS-EXCLUDE) dengan `periods > 0` **DAN `satuanSig` identik** (UNIT-SYNC); pembanding beda satuan dihitung di `unitExcluded` (eksplisit, tidak digabung paksa). **Dua populasi trial terpisah (POPLIT-SPLIT)**: saham trial = pembanding dengan explained (w+s+t) > 0; trial/sales = pembanding dengan sales > 0 **DAN `trialCovered`** (punya data trial — NULL ≠ nol). Dev/BOM null bila Σ\|qtyBom\| = 0 (konvensi orphan rate-league).
+- **Syarat verdict trial**: populasi saham ≥ 5 **DAN** trial outlet fokus terbukti (`monthsCovered > 0`) — tanpa data trial, "0%" adalah ketidaktahuan → TIDAK_TERBANDING, bukan DI_BAWAH.
+- Empat status dibedakan eksplisit: **tanpa data** (bulan tanpa baris) / **kolom kosong** (ada baris, nilai metrik NULL — covered=false, ≠ nol) / **nilai 0** (covered, nominal 0) / **belum cukup** (coverage < 2 atau baseline Z < runtime min) / **tidak valid** (BOM 0 → devBom null).
 
 ## 7. Aturan Klasifikasi (Kebiasaan per Item)
 
@@ -118,18 +125,18 @@ Tren (MENINGKAT/MEMBAIK/STABIL/TIDAK_TERSEDIA) adalah kolom terpisah — semua 7
 
 ## 8. Perhitungan Benchmark
 
-- Scope: **item yang sama, satuan yang sama** — perbandingan qty lintas satuan tidak pernah dilakukan.
-- Metrik per outlet×item: `avgPerPeriod = Σ|qtyDeviasi| ÷ bulan dengan data` dan `devBom = Σ|qtyDeviasi| ÷ Σ|qtyBom|` (ternormalisasi terhadap pemakaian teoretis; absolut + ternormalisasi keduanya disertakan).
-- **Median, bukan mean** (anti-outlier; preseden rate-league/peer-track-record). Median area = atas resto **area outlet fokus** (`Outlet.area`, seperti `computeBenchmark` lama); median jaringan = atas SELURUH scope filter (area/kelompok/PIC aktif — konsisten tab Waste).
-- **n pembanding selalu ditampilkan** (area/scope) + **persentil** = % resto pembanding lain yang lebih RENDAH dari outlet ini.
+- Scope: **item yang sama (identitas = itemId)**, satuan yang sama (**signature identik** — perbandingan qty lintas satuan tidak pernah dilakukan; pembanding beda satuan → `unitExcluded` + `unitNote`, tidak digabung paksa).
+- Metrik per outlet×item: `avgPerPeriod = Σ|Σ qtyDeviasi/bulan| ÷ bulan dengan data` (GRAIN-SYNC — peer diagregasi pada grain yang sama dengan outlet fokus) dan `devBom = Σ|Σ qtyDeviasi/bulan| ÷ Σ|qtyBom|` (ternormalisasi terhadap pemakaian teoretis; absolut + ternormalisasi keduanya disertakan).
+- **Median, bukan mean** (anti-outlier; preseden rate-league/peer-track-record). **FOCUS-EXCLUDE (koreksi PR #2): outlet fokus TIDAK PERNAH masuk populasi** median area/jaringan, jumlah pembanding, persentil, maupun threshold LEMAH — membandingkan diri dengan diri = bias ke median. Median area = atas resto pembanding **area outlet fokus** (`Outlet.area`); median jaringan = atas SELURUH scope filter (area/kelompok/PIC aktif — konsisten tab Waste).
+- **n pembanding selalu ditampilkan** (area/scope, satuan sama) + **persentil** = % resto pembanding yang lebih RENDAH dari outlet ini.
 - **Pembanding < 5 → LEMAH** (bendera baris + catatan; dasar `WASTE_RATE_LEAGUE_MIN_OUTLETS = 5` — "di bawah 5, robust-stat adalah aritmetika, bukan bukti"). Epistemic label: TERUKUR / INDIKASI.
 - **TIDAK ada skor komposit** — hanya metrik mentah + median + persentil (spec D).
-- Trial relatif jaringan: saham trial outlet vs **median** saham trial jaringan × faktor 1,5 (`BENCHMARK_AREA_FACTOR` lama) → DI_ATAS/SESUAI/DI_BAWAH/TIDAK_TERBANDING; sekunder trial/sales bila sales > 0.
+- Trial relatif jaringan: saham trial outlet vs **median** saham trial jaringan × faktor 1,5 (`BENCHMARK_AREA_FACTOR` lama) → DI_ATAS/SESUAI/DI_BAWAH/TIDAK_TERBANDING; sekunder trial/sales atas populasi **sales > 0 DAN trialCovered** (POPLIT-SPLIT — median tidak pernah ditekan 0 palsu oleh outlet yang tidak mengisi kolom trial).
 
 ## 9. Deteksi Habit vs Anomaly
 
 - **Engine Z-Score historis LAMA dipakai ulang**: `computeZScore` dari `metrics/historical.ts` dipanggil langsung (abs magnitude, stddev sampel N-1, exclude bulan berjalan, ambang runtime `HISTORICAL_ZSCORE_WARN/HIGH/MIN_WEEKS` dari `getRuntimeThresholds()` — settings yang sama dengan tab Historical). **Rule engine TIDAK disalin**; tidak ada rule baru.
-- Baseline = bulan-bulan SEBELUM bulan berjalan pada weekLabel terpinned (pin same-week).
+- Baseline = bulan-bulan SEBELUM bulan berjalan pada weekLabel terpinned (pin same-week). **Koreksi PR #2 (COVERAGE-SPLIT)**: baseline Waste/Susut/Trial hanya dari bulan **covered** (kolom kosong ≠ nol — bukan titik 0 palsu); Deviasi (Nominal) dari semua bulan berdata.
 - Metrik: Deviasi (Nominal), Waste, Susut, Trial (Rp) + Z per 2 kebiasaan teratas (|Σ qtyDeviasi| per bulan).
 - Status per baris: NORMAL / HISTORICAL_WARNING / HISTORICAL_HIGH / **INSUFFICIENT** (baseline < minWeeks → "Belum cukup data", z = null — tidak dipaksa jadi angka) / HOMOGEN (stddev 0, bukan z = 0) / TANPA_NILAI (bulan berjalan tanpa data).
 - **Pembedaan epistemic eksplisit**: bagian B/C = karakteristik deskriptif ("biasanya begini"); bagian E = anomali statistik vs riwayat sendiri. Disclaimer tampil di kartu: *"Z-Score … indikasi statistik, BUKAN penilaian kepatuhan SOP."*
@@ -176,7 +183,7 @@ Terverifikasi & dieksplisitkan di UI (chip KETERBATASAN + footer "Keterbatasan d
 
 | Gerbang | Perintah | Hasil |
 |---|---|---|
-| Unit + integration (Vitest) | `bun run test` | **1004/1004 PASS** (946 lama + 58 baru `tests/queries/identitas-resto.test.ts`) |
+| Unit + integration (Vitest) | `bun run test` | **1037/1037 PASS** (1004 sebelum koreksi + 33 baru/diperluas koreksi PR #2 — lihat `OUTLET-FINGERPRINT-CORRECTION-REPORT.md`) |
 | TypeScript | `bunx tsc --noEmit` | **CLEAN** (0 error) |
 | ESLint | `bun run lint` | **0 error** (496 warning — seluruhnya house-style kelas yang sama dengan file lama: non-null assertion route/test, unused `tx` mock) |
 | Production build | `bunx next build --turbo` | **✓ Compiled successfully** — route `/api/identitas-resto` terdaftar |
@@ -213,7 +220,7 @@ Terverifikasi & dieksplisitkan di UI (chip KETERBATASAN + footer "Keterbatasan d
 - `src/hooks/useIdentitasResto.ts` — fetcher (AbortController 90 s, tanpa keepPreviousData — sengaja).
 - `src/components/dashboard/identitas-resto/{index,parts,NarrativeCard,DeviationHabitsCard,WstProfileCard,BenchmarkCard,HabitAnomalyCard,CharacteristicsTimelineCard}.tsx`.
 - `src/components/dashboard/tabs/IdentitasRestoTab.tsx`.
-- `tests/queries/identitas-resto.test.ts` — 58 test (pure compute + query mapping + guard).
+- `tests/queries/identitas-resto.test.ts` — 90 test (pure compute + query mapping + guard + pintem koreksi PR #2: FOCUS-EXCLUDE, GRAIN-SYNC, UNIT-SYNC, ITEM-ID, COVERAGE-SPLIT, POPLIT-SPLIT, LOOKUP-REUSE, baseline-Z covered).
 - `docs/ux-shots/identitas/*.png`, dokumen ini.
 
 **Dimodifikasi (wiring minimal, tanpa perubahan perilaku lama):**
