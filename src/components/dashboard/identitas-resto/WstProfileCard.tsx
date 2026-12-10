@@ -96,10 +96,13 @@ function MetricBlock({ m }: { m: WstMetricProfile }) {
               {m.vsPrevPct != null && (
                 <span
                   className={`text-[11px] tabular-nums ${m.vsPrevPct > 0 ? 'text-red-600 dark:text-red-400' : m.vsPrevPct < 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}
-                  title="Bulan terakhir vs bulan sebelumnya"
+                  title="Bulan covered terakhir vs bulan covered sebelumnya"
                 >
+                  {/* DEEP-AUDIT-R2 (P2): `.replace('%','%')` no-op dihapus;
+                      singkatan "sblm" diluruskan — label metrik tidak
+                      boleh lebih kripto dari datanya. */}
                   {m.vsPrevPct > 0 ? '+' : ''}
-                  {pct1(m.vsPrevPct).replace('%', '%')} vs bulan sblm
+                  {pct1(m.vsPrevPct)} vs bulan sebelumnya
                 </span>
               )}
             </div>

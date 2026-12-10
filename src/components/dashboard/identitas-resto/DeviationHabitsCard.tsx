@@ -151,8 +151,11 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
       </ScrollableHint>
       {habits.length > limit && (
         <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
+          {/* DEEP-AUDIT-R2 (P2): "berviasi" → "berdeviasi" — salah arti
+              (variasi ≠ deviasi); kalimat sub kartu sudah bilang "item
+              dengan deviasi". */}
           <p className="text-[11px] text-muted-foreground tabular-nums">
-            Top {habits.length} dari {habitsTotal} item berviasi · urut frekuensi lalu total
+            Top {habits.length} dari {habitsTotal} item berdeviasi · urut frekuensi lalu total
           </p>
           <Button
             size="sm"

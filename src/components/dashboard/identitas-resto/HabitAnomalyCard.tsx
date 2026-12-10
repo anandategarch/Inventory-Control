@@ -82,7 +82,13 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
               <TableRow key={m.label} className={idx % 2 === 1 ? 'bg-muted/20 hover:bg-muted/30' : 'hover:bg-muted/30'}>
                 <TableCell className="px-3 py-2 text-xs font-medium">{m.label}</TableCell>
                 <TableCell className="px-3 py-2 text-xs text-right tabular-nums">
-                  {m.unit === 'Rp' ? fmtIDR(m.current) : fmtDecimal(m.current ?? NaN, 2)}
+                  {/* DEEP-AUDIT-R2 (P1): `fmtDecimal(m.current ?? NaN, 2)`
+                      merender literal "NaN" saat current == null dan
+                      unit ≠ 'Rp' (tipe: "null bila bulan itu tanpa data"
+                      — flag TANPA_NILAI ada persis untuk kasus ini).
+                      Kontrak rumah: null → '–', tidak pernah "NaN"/0 palsu.
+                      Nilai server tidak disentuh — hanya penampilan. */}
+                  {m.current == null ? '–' : m.unit === 'Rp' ? fmtIDR(m.current) : fmtDecimal(m.current, 2)}
                 </TableCell>
                 {/* DESKTOP-UIUX: Mean Riwayat mengikuti SATUAN metrik —
                     dulu diformat fmtIDR untuk semua baris sehingga mean
