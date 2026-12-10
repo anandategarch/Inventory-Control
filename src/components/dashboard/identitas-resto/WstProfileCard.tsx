@@ -22,11 +22,10 @@
 
 import { memo, useMemo } from 'react';
 import { FlaskConical, PackageX, Recycle } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { fmtIDR, fmtNum } from '@/lib/format';
 import { BENCHMARK_MIN_COMPARABLE } from '@/lib/queries/identitas-resto/shared';
 import type { WstKey, WstMetricProfile, WstProfile } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, MiniBar, SubBlockHead, TrendTagView, pct1, wstDominantLabel, wstMeta } from './parts';
+import { CardShell, MiniBar, ScrollableHint, SubBlockHead, TrendTagView, pct1, wstDominantLabel, wstMeta } from './parts';
 
 const ICONS: Record<WstKey, { icon: React.ReactNode; cls: string }> = {
   waste: { icon: <Recycle className="h-3.5 w-3.5" />, cls: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400' },
@@ -67,11 +66,15 @@ function MetricBlock({ m }: { m: WstMetricProfile }) {
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 px-3 py-2.5">
-          {/* Kontributor terbesar */}
+          {/* Kontributor terbesar — DESKTOP-UIUX: tidak truncate senyap;
+              nama item panjang wrap 2 baris + tooltip detail penuh. */}
           <div className="sm:col-span-2 min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Kontributor terbesar</p>
             {m.topContributor ? (
-              <p className="text-xs tabular-nums truncate">
+              <p
+                className="text-xs tabular-nums min-w-0 line-clamp-2 [overflow-wrap:anywhere]"
+                title={`${m.topContributor.item} — ${fmtIDR(m.topContributor.nominal)}${m.topContributor.qty > 0 && m.topContributor.satuan ? ` (${fmtNum(m.topContributor.qty, m.topContributor.satuan ?? '', false)})` : ''}`}
+              >
                 <span className="font-medium">{m.topContributor.item}</span>
                 {' — '}
                 {fmtIDR(m.topContributor.nominal)}
@@ -108,22 +111,25 @@ function MetricBlock({ m }: { m: WstMetricProfile }) {
               {m.shareOfExplainedPct == null ? '– (explained = 0)' : pct1(m.shareOfExplainedPct)}
             </p>
           </div>
-          {/* Sebaran per periode */}
+          {/* Sebaran per periode — DESKTOP-UIUX: SEMUA bulan dirender;
+              dulu max-h-28 overflow-y-auto = scroll BERSARANG di dalam
+              scroll kartu (dua roda gigi bersaing, sulit dikendalikan,
+              trackpad mudah nyangkut). 12 baris × ~20px muat wajar. */}
           <div className="sm:col-span-2 min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
               Sebaran per bulan (bar = nominal bulan itu; “–” = kolom kosong, ≠ nol)
             </p>
-            <div className="grid grid-cols-1 gap-1 max-h-28 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 gap-1">
               {m.perPeriod.map((p) => (
                 <div key={p.monthLabel} className="flex items-center gap-2 min-w-0">
-                  <span className="w-20 shrink-0 text-[10px] text-muted-foreground truncate" title={p.monthLabel}>
+                  <span className="w-20 shrink-0 text-[10px] text-muted-foreground whitespace-nowrap" title={p.monthLabel}>
                     {p.monthLabel}
                   </span>
                   <span className="flex-1 min-w-0">
                     <MiniBar value={p.covered ? (p.nominal ?? 0) : 0} max={maxNom} cls={p.covered ? meta.bar : 'bg-muted-foreground/20'} />
                   </span>
                   <span
-                    className={`w-16 shrink-0 text-right text-[10px] tabular-nums ${p.covered ? 'text-muted-foreground' : 'text-muted-foreground/50 italic'}`}
+                    className={`w-[4.5rem] shrink-0 text-right text-[10px] tabular-nums ${p.covered ? 'text-muted-foreground' : 'text-muted-foreground/50 italic'}`}
                     title={p.covered ? undefined : 'Bulan ini tidak punya nilai tercatat untuk metrik ini (NULL ≠ nol)'}
                   >
                     {p.covered ? fmtIDR(p.nominal) : '–'}
@@ -161,7 +167,10 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
         )
       }
     >
-      <ScrollArea className="h-auto max-h-[520px]">
+      {/* DESKTOP-UIUX: ScrollArea h-auto max-h-* lama MENGKLIP konten
+          tanpa scrollbar berfungsi (radix#1546) — diganti idiom div
+          overflow-auto rumah tangga (ScrollableHint). */}
+      <ScrollableHint scrollCls="max-h-[520px]">
         <div className="divide-y divide-border/60">
           <MetricBlock m={profile.waste} />
           <MetricBlock m={profile.susut} />
@@ -250,7 +259,7 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
             </div>
           </div>
         </div>
-      </ScrollArea>
+      </ScrollableHint>
     </CardShell>
   );
 });

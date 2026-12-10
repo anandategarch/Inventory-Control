@@ -10,7 +10,7 @@
 //  pernah 0 palsu.
 // ============================================================
 
-import { type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormulaInfo } from '@/components/dashboard/FormulaInfo';
 import { fmtDecimal } from '@/lib/format';
@@ -59,8 +59,10 @@ export function CardShell({
             {icon}
           </span>
           <div className="min-w-0 flex-1">
-            <CardTitle className="text-sm flex items-center gap-1.5">
-              <span className="truncate">{title}</span>
+            {/* DESKTOP-UIUX: judul kartu boleh wrap (text-balance) — jangan
+                truncate; judul adalah label navigasi, terpotong = hilang. */}
+            <CardTitle className="text-sm flex items-start gap-1.5 min-w-0">
+              <span className="text-balance min-w-0">{title}</span>
               <FormulaInfo formula={info.formula} description={info.description} example={info.example} />
             </CardTitle>
             {sub != null && <div className="text-xs text-muted-foreground mt-0.5 tabular-nums min-w-0">{sub}</div>}
@@ -79,8 +81,100 @@ export function CardShell({
 export function SubBlockHead({ label, right }: { label: string; right?: ReactNode }) {
   return (
     <div className="sticky top-0 z-[5] flex items-center justify-between gap-2 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 border-b border-border/60">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-      {right != null && <span className="text-[11px] text-muted-foreground tabular-nums min-w-0 truncate">{right}</span>}
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">{label}</span>
+      {/* DESKTOP-UIUX: konteks kanan boleh wrap (angka populasi/Σ penting —
+          truncate membuat syarat pembanding tidak terbaca di kolom sempit). */}
+      {right != null && (
+        <span className="text-[11px] text-muted-foreground tabular-nums min-w-0 text-right [overflow-wrap:anywhere]">
+          {right}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------
+// ScrollableHint — container scroll rumah tangga (WasteTab
+// profile-table idiom: max-h + overflow-auto PLAIN div).
+// --------------------------------------------------------
+// Menggantikan pola `<ScrollArea h-auto max-h-*>` lama yang rusak:
+// viewport Radix (height:100%) di root ber-height:auto = tinggi
+// konten penuh → root max-h MENGKLIP baris bawah TANPA scrollbar
+// yang berfungsi (radix-ui/primitives#1546) — konten tak terjangkau
+// dan thead sticky tidak menempel. Idiom div overflow-auto
+// (dipakai WasteTab/ItemTrendTable) membuat scroll vertikal +
+// horizontal + sticky thead bekerja sekaligus.
+//
+// Tambahan hint horizontal (DESKTOP-UIUX): saat meja lebih lebar
+// dari kartu (kolom setengah-lebar pada grid xl:grid-cols-2),
+// gradien tepi kanan + chip "geser" memberi tahu bahwa ada kolom
+// tersembunyi. Chip & gradien dekoratif (aria-hidden), hilang
+// otomatis saat pengguna sudah sampai ujung kanan.
+// ------------------------------------------------------------
+
+export function ScrollableHint({
+  scrollCls = '',
+  children,
+}: {
+  /** Kelas tinggi/lebar container scroll, mis. 'max-h-96'. */
+  scrollCls?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [hintX, setHintX] = useState(false);
+  const [hintY, setHintY] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      setHintX(el.scrollWidth - el.clientWidth > 1 && el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+      setHintY(el.scrollHeight - el.clientHeight > 1 && el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    for (const child of Array.from(el.children)) ro.observe(child);
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="group relative min-w-0">
+      <div ref={ref} className={`overflow-auto ${scrollCls}`}>
+        {children}
+      </div>
+      {/* Fade tepi kanan: kolom tersembunyi di sebelah kanan (di atas thead
+          sticky juga — supaya fade satu bidang penuh). Hilang saat sudah
+          sampai ujung. */}
+      {hintX && (
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 z-[11] w-10 bg-gradient-to-l from-background via-background/80 to-transparent dark:from-zinc-900 dark:via-zinc-900/80"
+          aria-hidden="true"
+        />
+      )}
+      {/* Fade tepi bawah: baris tersembunyi di bawah (scroll vertikal
+          reachable — scrollbar overlay macOS/headless tak terlihat). */}
+      {hintY && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[11] h-8 bg-gradient-to-t from-background via-background/80 to-transparent dark:from-zinc-900 dark:via-zinc-900/80"
+          aria-hidden="true"
+        />
+      )}
+      {/* Chip "geser" aktif hanya saat hover container (desktop) — tidak
+          pernah menutup data dalam kondisi diam; pojok kanan-atas = area
+          thead sticky, bukan baris data. */}
+      {hintX && (
+        <span
+          className="pointer-events-none absolute right-2 top-1.5 z-[12] rounded-md border border-border/70 bg-background/95 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 dark:bg-zinc-900/95"
+          aria-hidden="true"
+        >
+          geser →
+        </span>
+      )}
     </div>
   );
 }
