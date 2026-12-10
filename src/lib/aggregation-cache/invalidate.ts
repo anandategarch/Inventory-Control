@@ -227,6 +227,13 @@ export async function invalidateAnalysisCache(): Promise<void> {
     // every mutation (ingest/settings/pic/delete/migrate) must kill its
     // 5-min TTL rows like the analysis-family siblings.
     'price-analysis',
+    // IDENTITAS-RESTO: /api/identitas-resto — Outlet Fingerprint (tab
+    // Identitas): kebiasaan deviasi per item, profil W/S/T, benchmark
+    // item × unit sama, habit vs anomaly (Z-Score historis), timeline —
+    // 5 GROUP BY set-based over a ≤ 12-month same-week window. Every
+    // mutation must kill its 30-min TTL rows (WINDOW-SYNC-1: extra.w
+    // rides the cache key, so a window change can never share rows).
+    'identitas-resto',
   ];
   await Promise.all(routes.map(r => invalidateCache(`${r}\x1f`)));
 }
