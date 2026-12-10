@@ -12,9 +12,8 @@
 
 import { memo } from 'react';
 import { FileText } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type { NarrativeSection } from '@/lib/queries/identitas-resto/shared';
-import { CardShell } from './parts';
+import { CardShell, ScrollableHint } from './parts';
 
 const KIND_META: Record<NarrativeSection['sentences'][number]['kind'], { label: string; chip: string }> = {
   KEBIASAAN: { label: 'Kebiasaan', chip: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900' },
@@ -54,7 +53,10 @@ export const NarrativeCard = memo(function NarrativeCard({
         </>
       }
     >
-      <ScrollArea className="h-auto max-h-72">
+      {/* DESKTOP-UIUX: ScrollArea h-auto max-h-72 lama mengklip kalimat
+          bawah tanpa scrollbar berfungsi (radix#1546) — idiom div
+          overflow-auto rumah tangga. */}
+      <ScrollableHint scrollCls="max-h-72">
         <ul className="divide-y divide-border/60">
           {narrative.sentences.length === 0 ? (
             <li className="px-4 py-6 text-xs text-muted-foreground">
@@ -79,7 +81,7 @@ export const NarrativeCard = memo(function NarrativeCard({
             })
           )}
         </ul>
-      </ScrollArea>
+      </ScrollableHint>
     </CardShell>
   );
 });

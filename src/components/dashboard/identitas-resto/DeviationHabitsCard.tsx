@@ -16,12 +16,11 @@
 
 import { memo, useMemo, useState } from 'react';
 import { ClipboardList } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtDecimal } from '@/lib/format';
 import type { ItemHabitRow } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow, KategoriBadge, TrendTagView, arahCls, arahLabel, pct1 } from './parts';
+import { CardShell, EmptyRow, KategoriBadge, ScrollableHint, TrendTagView, arahCls, arahLabel, pct1 } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
 
@@ -65,12 +64,17 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
       }
       contentCls="px-0"
     >
-      <ScrollArea className="h-auto max-h-96">
+      {/* DESKTOP-UIUX: ScrollArea h-auto max-h-96 lama mengklip baris
+          bawah tanpa scrollbar berfungsi + thead sticky tidak menempel
+          (radix#1546) — idiom div overflow-auto rumah tangga (WasteTab). */}
+      <ScrollableHint scrollCls="max-h-96">
         <Table>
           <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
             <TableRow className="hover:bg-transparent">
               <TableHead className={`${headCls} text-left`}>Item</TableHead>
-              <TableHead className={`${headCls} text-right`}>Frekuensi</TableHead>
+              <TableHead className={`${headCls} text-right`} aria-sort="descending" title="Tabel diurut frekuensi menurun, lalu total deviasi">
+                Frekuensi
+              </TableHead>
               <TableHead className={`${headCls} text-right`} title="Jumlah periode (bulan same-week) dengan data untuk item ini">
                 Cakupan Data
               </TableHead>
@@ -101,8 +105,14 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
                   key={`${r.item}-${r.itemId}`}
                   className={idx % 2 === 1 ? 'bg-muted/20 hover:bg-muted/30' : 'hover:bg-muted/30'}
                 >
-                  <TableCell className="px-3 py-2 text-xs font-medium max-w-56">
-                    <span className="block truncate" title={`${r.item}${r.satuan ? ` (${r.satuan})` : ''}`}>
+                  {/* DESKTOP-UIUX: nama item wrap 2 baris (bukan truncate
+                      satu baris) — identitas kebiasaan adalah nama itemnya;
+                      satuan tetap sebagai subteks. */}
+                  <TableCell className="px-3 py-2 text-xs font-medium max-w-64 whitespace-normal">
+                    <span
+                      className="block line-clamp-2 min-w-0 [overflow-wrap:anywhere]"
+                      title={`${r.item}${r.satuan ? ` (${r.satuan})` : ''}`}
+                    >
                       {r.item}
                     </span>
                     {r.satuan && <span className="block text-[10px] text-muted-foreground font-normal">{r.satuan}</span>}
@@ -138,7 +148,7 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
             )}
           </TableBody>
         </Table>
-      </ScrollArea>
+      </ScrollableHint>
       {habits.length > limit && (
         <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
           <p className="text-[11px] text-muted-foreground tabular-nums">
@@ -155,7 +165,7 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
           </Button>
         </div>
       )}
-      <p className="border-t border-border/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
+      <p className="border-t border-border/40 px-3 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
         Total deviasi = Σ|deviasi| per bulan lalu dijumlah (abs-per-periode, konvensi BUG-2-9). Satuan tidak pernah
         dijumlah lintas item; hover badge kategori untuk alasan klasifikasi rule-based.
       </p>

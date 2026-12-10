@@ -17,11 +17,10 @@
 
 import { memo } from 'react';
 import { Activity } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtIDR, fmtDecimal } from '@/lib/format';
 import type { HabitAnomalySection, ZMetricRow } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow } from './parts';
+import { CardShell, EmptyRow, ScrollableHint } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
 
@@ -57,7 +56,10 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
       sub={`Periode berjalan vs ${section.minPeriods >= 0 ? `≥ ${section.minPeriods} bulan baseline` : 'riwayat'} · weekLabel sama lintas bulan`}
       contentCls="px-0"
     >
-      <ScrollArea className="h-auto max-h-80">
+      {/* DESKTOP-UIUX: ScrollArea h-auto max-h-80 lama mengklip baris
+          bawah tanpa scrollbar berfungsi (radix#1546) — idiom div
+          overflow-auto rumah tangga. */}
+      <ScrollableHint scrollCls="max-h-80">
         <Table>
           <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
             <TableRow className="hover:bg-transparent">
@@ -82,8 +84,12 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
                 <TableCell className="px-3 py-2 text-xs text-right tabular-nums">
                   {m.unit === 'Rp' ? fmtIDR(m.current) : fmtDecimal(m.current ?? NaN, 2)}
                 </TableCell>
+                {/* DESKTOP-UIUX: Mean Riwayat mengikuti SATUAN metrik —
+                    dulu diformat fmtIDR untuk semua baris sehingga mean
+                    metrik qty/rasio tampil sebagai "Rp" (salah satuan).
+                    Nilai & rumus tidak berubah; hanya presentasi. */}
                 <TableCell className="px-3 py-2 text-xs text-right tabular-nums text-muted-foreground">
-                  {m.mean == null ? '–' : fmtIDR(m.mean)}
+                  {m.mean == null ? '–' : m.unit === 'Rp' ? fmtIDR(m.mean) : fmtDecimal(m.mean, 2)}
                 </TableCell>
                 <TableCell
                   className={`px-3 py-2 text-xs text-right tabular-nums font-semibold ${
@@ -113,8 +119,8 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
                 </TableRow>
                 {section.topItems.map((it, idx) => (
                   <TableRow key={it.item} className={idx % 2 === 1 ? 'bg-muted/20 hover:bg-muted/30' : 'hover:bg-muted/30'}>
-                    <TableCell className="px-3 py-2 text-xs font-medium max-w-52">
-                      <span className="block truncate" title={it.item}>{it.item}</span>
+                    <TableCell className="px-3 py-2 text-xs font-medium max-w-56 whitespace-normal">
+                      <span className="block line-clamp-2 min-w-0 [overflow-wrap:anywhere]" title={it.item}>{it.item}</span>
                       {it.satuan && <span className="block text-[10px] text-muted-foreground font-normal">{it.satuan}</span>}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-xs text-right tabular-nums">
@@ -145,8 +151,8 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
             )}
           </TableBody>
         </Table>
-      </ScrollArea>
-      <p className="border-t border-border/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
+      </ScrollableHint>
+      <p className="border-t border-border/40 px-3 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
         {section.disclaimer} Ambang: z &gt; 2,0 kritis · z &gt; 1,5 peringatan (runtime Settings, sama dengan tab
         Historical). Stddev 0 → &quot;terlalu homogen&quot;, bukan z = 0.
       </p>

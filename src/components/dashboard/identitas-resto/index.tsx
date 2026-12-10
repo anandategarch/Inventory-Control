@@ -194,7 +194,10 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
               Outlet
             </span>
             <div className="w-full max-w-72 min-w-0">{outletPicker('w-full')}</div>
-            <p className="text-[11px] text-muted-foreground tabular-nums min-w-0 truncate">
+            {/* DESKTOP-UIUX: konteks jendela boleh wrap — truncate membuat
+                syarat interpretasi (berapa bulan benar-benar berdata)
+                terpotong di layar sempit tanpa cara melihatnya. */}
+            <p className="min-w-0 flex-1 text-[11px] text-muted-foreground tabular-nums">
               Jendela: {data.window.months.length} bulan ({data.window.monthLabel}, {data.window.weekLabel}) ·{' '}
               {data.window.monthsWithData} bulan dengan data · maks {data.window.windowMonths}
             </p>
@@ -247,15 +250,17 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
             </div>
           </div>
 
-          {/* Keterbatasan data — epistemic footer */}
+          {/* Keterbatasan data — epistemic footer (DESKTOP-UIUX: ukuran
+              teks dinaikkan 10/11px → 11px/text-xs — catatan keterbatasan
+              adalah teks yang WAJIB terbaca, bukan mikro-label). */}
           {data.meta.limitations.length > 0 && (
             <div className="rounded-lg border border-dashed border-border bg-muted/20 px-3 py-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                 Keterbatasan data
               </p>
               <ul className="space-y-0.5">
                 {data.meta.limitations.map((l, i) => (
-                  <li key={i} className="text-[11px] text-muted-foreground">
+                  <li key={i} className="text-xs leading-relaxed text-muted-foreground">
                     · {l}
                   </li>
                 ))}

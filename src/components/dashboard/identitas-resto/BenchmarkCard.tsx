@@ -21,12 +21,11 @@
 
 import { memo } from 'react';
 import { Scale } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtDecimal } from '@/lib/format';
 import { BENCHMARK_MIN_COMPARABLE } from '@/lib/queries/identitas-resto/shared';
 import type { BenchmarkSection } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, EmptyRow, pct1 } from './parts';
+import { CardShell, EmptyRow, ScrollableHint, pct1 } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
 
@@ -58,8 +57,12 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
           {benchmark.weakNote}
         </p>
       )}
-      <ScrollArea className="h-auto max-h-96">
-        <Table>
+      {/* DESKTOP-UIUX: ScrollArea h-auto max-h-96 lama mengklip baris
+          bawah tanpa scrollbar berfungsi (radix#1546) + 7 kolom numerik
+          mepet di kartu setengah-lebar (grid xl:grid-cols-2) — idiom div
+          overflow-auto + min-w + hint "geser". */}
+      <ScrollableHint scrollCls="max-h-96">
+        <Table className="min-w-[760px]">
           <TableHeader className="sticky top-0 bg-background/95 dark:bg-zinc-900/95 backdrop-blur-sm shadow-sm z-10">
             <TableRow className="hover:bg-transparent">
               <TableHead className={`${headCls} text-left`}>Item</TableHead>
@@ -94,14 +97,19 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
                     key={`${r.item}-${idx}`}
                     className={idx % 2 === 1 ? 'bg-muted/20 hover:bg-muted/30' : 'hover:bg-muted/30'}
                   >
-                    <TableCell className="px-3 py-2 text-xs font-medium max-w-52">
-                      <span className="block truncate" title={`${r.item}${r.satuan ? ` (${r.satuan})` : ''}`}>
+                    {/* DESKTOP-UIUX: nama item wrap 2 baris (bukan truncate
+                        satu baris); catatan satuan eksklusi boleh wrap. */}
+                    <TableCell className="px-3 py-2 text-xs font-medium max-w-56 whitespace-normal">
+                      <span
+                        className="block line-clamp-2 min-w-0 [overflow-wrap:anywhere]"
+                        title={`${r.item}${r.satuan ? ` (${r.satuan})` : ''}`}
+                      >
                         {r.item}
                       </span>
                       {r.satuan && <span className="block text-[10px] text-muted-foreground font-normal">{r.satuan}</span>}
                       {r.unitExcluded > 0 && (
                         <span
-                          className="mt-0.5 block text-[9px] text-amber-700 dark:text-amber-400"
+                          className="mt-0.5 block text-[10px] text-amber-700 dark:text-amber-400"
                           title={r.unitNote ?? undefined}
                         >
                           ⚠ {r.unitExcluded} pembanding beda satuan — dikecualikan
@@ -144,7 +152,7 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
                       {r.areaComparable}/{r.networkComparable}
                       {r.weak && (
                         <span
-                          className="ml-1 rounded border border-amber-300 bg-amber-50/60 px-1 text-[9px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
+                          className="ml-1 rounded border border-amber-300 bg-amber-50/60 px-1 text-[10px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
                           title={`Pembanding < ${BENCHMARK_MIN_COMPARABLE} — kesimpulan lemah`}
                         >
                           LEMAH
@@ -157,8 +165,8 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
             )}
           </TableBody>
         </Table>
-      </ScrollArea>
-      <p className="border-t border-border/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
+      </ScrollableHint>
+      <p className="border-t border-border/40 px-3 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
         Pembanding = resto LAIN (outlet ini tidak pernah masuk median/persentil) dengan data item itu pada scope filter dan
         signature satuan IDENTIK (mix satuan ditandai ⚠ dan tidak digabung). Persentil dihitung atas pembanding yang sah.
         Dev/BOM null bila Σ|qtyBom| = 0.
