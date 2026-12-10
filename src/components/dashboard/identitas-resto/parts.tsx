@@ -144,7 +144,16 @@ export function ScrollableHint({
 
   return (
     <div className="group relative min-w-0">
-      <div ref={ref} className={`overflow-auto ${scrollCls}`}>
+      {/* DEEP-AUDIT-R2 (a11y): container scroll kini bisa difokus
+          keyboard (tabIndex=0) — tabel min-w (timeline 1000px di
+          kartu setengah-lebar) sebelumnya TIDAK terjangkau panah
+          kiri/kanan; ring focus halus, inset supaya tidak menambah
+          layout shift. */}
+      <div
+        ref={ref}
+        tabIndex={0}
+        className={`overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset ${scrollCls}`}
+      >
         {children}
       </div>
       {/* Fade tepi kanan: kolom tersembunyi di sebelah kanan (di atas thead
@@ -227,7 +236,11 @@ export function KategoriBadge({ kategori }: { kategori: HabitKategori }) {
       title={meta.title}
       className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap ${meta.cls}`}
     >
-      {kategori}
+      {/* DEEP-AUDIT-R2 (P2): enum `BELUM_CUKUP_DATA` tampil dengan
+          underscore mentah — satu-satunya badge multi-kata. Kategori
+          tetap identik (nilai enum dari payload tidak diubah);
+          hanya dirender siap-baca. */}
+      {kategori.replace(/_/g, ' ')}
     </span>
   );
 }
@@ -281,7 +294,13 @@ export function wstDominantLabel(d: WstDominant): string | null {
 // ------------------------------------------------------------
 
 export function MiniBar({ value, max, cls }: { value: number; max: number; cls: string }) {
-  const w = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
+  // DEEP-AUDIT-R2 (P1): value ≤ 0 dulu merender sliver 2% — bulan
+  // covered dengan nominal 0 TERBUKTI terlihat seperti "ada nilai
+  // kecil", dan bulan tak-covered (pemanggil mengirim 0 + cls muted)
+  // ikut tampak sebagai titik nilai. Kini: nol/tak-terbukti = track
+  // kosong. Pembeda NULL ≠ nol tetap dibawa pemanggil lewat teks
+  // nominal ('–' italic + tooltip) vs "Rp 0" — bukan lewat bar.
+  const w = max > 0 && value > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
   return (
     <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" aria-hidden="true">
       <div className={`h-full rounded-full ${cls}`} style={{ width: `${w}%` }} />

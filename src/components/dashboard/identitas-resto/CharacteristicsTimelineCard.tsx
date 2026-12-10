@@ -161,7 +161,7 @@ export const CharacteristicsTimelineCard = memo(function CharacteristicsTimeline
                     </TableCell>
                     <TableCell
                       className="px-3 py-2 text-right text-xs tabular-nums text-muted-foreground"
-                      title={p.sales == null ? 'Sales bulan ini tidak tersedia (MODE sales outlet bulan itu)' : undefined}
+                      title={p.sales == null ? 'Penjualan bulan ini tidak tersedia (MODE sales outlet bulan itu)' : undefined}
                     >
                       {p.sales == null ? '–' : fmtIDR(p.sales)}
                     </TableCell>
