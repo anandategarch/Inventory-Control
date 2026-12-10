@@ -27,6 +27,19 @@
 //  Surplus NEGATIF = LOSS; Waste/Susut/Trial tersimpan negatif dan
 //  SELALU dibungkus ABS() saat diagregasi (idiom network/query.ts).
 //  lossNominal = Σ|NLS| atas baris NLS<0 (idiom dashboard.ts:18).
+//
+//  OUTLET-FINGERPRINT-CORRECTION (P0):
+//  - GRAIN-SYNC (Q4): peer diagregasi pada grain YANG SAMA dengan
+//    outlet fokus — Σ qtyDeviasi BERTANDA per (outlet×item×bulan)
+//    dulu, baru ABS per bulan, baru dijumlah lintas bulan. Baris
+//    +10/-10 dalam SATU bulan = NET 0 (kebalikan dari lama yang
+//    menjumlah |10|+|10| per baris mentah).
+//  - UNIT-SYNC (Q2/Q4): signature satuan DISTINCT (terurut abjad,
+//    join '|'; '' = semua NULL) — pembanding hanya sah bila
+//    signature-nya IDENTIK dengan outlet fokus.
+//  - COVERAGE-SPLIT (Q3/Q5): NULL ≠ nol (import toNum: sel kosong
+//    → NULL) — flag covered per metrik W/S/T dipisah; bulan
+//    tanpa nilai terbukti tidak dihitung frekuensi/tren.
 // ============================================================
 
 import { Prisma } from '@prisma/client';
@@ -85,6 +98,7 @@ interface ItemPeriodRawRow {
   itemId: number | bigint;
   item: string;
   satuan: string | null;
+  satuanSig: string | null;
   monthKey: string;
   monthLabel: string;
   qtyDev: number | bigint | null;
@@ -104,6 +118,8 @@ interface ItemPeriodRawRow {
  * Grain item × bulan untuk outlet fokus. rowCount > 0 = periode
  * punya data (periode TANPA DATA tidak pernah muncul — coverage
  * dihitung dari baris nyata, bukan dianggap deviasi nol).
+ * satuanSig = signature satuan DISTINCT item×bulan ('' = semua
+ * NULL; deterministik terurut abjad, join '|') — UNIT-SYNC.
  */
 export async function queryOutletItemPeriods(
   outletCode: string,
@@ -116,6 +132,7 @@ export async function queryOutletItemPeriods(
       ir."itemId" as "itemId",
       i.name as "item",
       MAX(ir."satuan") as "satuan",
+      COALESCE(string_agg(DISTINCT ir."satuan", '|' ORDER BY ir."satuan"), '') as "satuanSig",
       sf."monthKey" as "monthKey",
       MIN(sf."monthLabel") as "monthLabel",
       SUM(ir."qtyDeviasi") as "qtyDev",
@@ -142,6 +159,7 @@ export async function queryOutletItemPeriods(
     itemId: toNum(r.itemId),
     item: r.item,
     satuan: r.satuan,
+    satuanSig: r.satuanSig ?? '',
     monthKey: r.monthKey,
     monthLabel: r.monthLabel,
     qtyDev: toNum(r.qtyDev),
@@ -170,6 +188,9 @@ interface OutletPeriodRawRow {
   wasteNom: number | bigint | null;
   susutNom: number | bigint | null;
   trialNom: number | bigint | null;
+  wasteCovered: boolean | null;
+  susutCovered: boolean | null;
+  trialCovered: boolean | null;
   absQtyDev: number | bigint | null;
   qtyBom: number | bigint | null;
   absNomDev: number | bigint | null;
@@ -181,6 +202,8 @@ interface OutletPeriodRawRow {
  * Satu baris per bulan jendela untuk outlet fokus — bulan TANPA
  * record tetap muncul (hasData=false) via LEFT JOIN terhadap
  * daftar bulan, supaya timeline jujur menampilkan kekosongan.
+ * covered* = ≥1 baris dengan nilai metrik non-NULL bulan itu
+ * (COVERAGE-SPLIT: NULL ≠ nol — import toNum: sel kosong → NULL).
  */
 export async function queryOutletPeriods(
   outletCode: string,
@@ -204,6 +227,9 @@ export async function queryOutletPeriods(
         COALESCE(SUM(ABS(ir."nominalWaste")) FILTER (WHERE ir."nominalWaste" IS NOT NULL), 0) as "wasteNom",
         COALESCE(SUM(ABS(ir."nominalSusut")) FILTER (WHERE ir."nominalSusut" IS NOT NULL), 0) as "susutNom",
         COALESCE(SUM(ABS(ir."nominalTrial")) FILTER (WHERE ir."nominalTrial" IS NOT NULL), 0) as "trialNom",
+        COALESCE(BOOL_OR(ir."nominalWaste" IS NOT NULL), false) as "wasteCovered",
+        COALESCE(BOOL_OR(ir."nominalSusut" IS NOT NULL), false) as "susutCovered",
+        COALESCE(BOOL_OR(ir."nominalTrial" IS NOT NULL), false) as "trialCovered",
         COALESCE(SUM(ABS(ir."qtyDeviasi")), 0) as "absQtyDev",
         COALESCE(SUM(ABS(ir."qtyBom")), 0) as "qtyBom",
         COALESCE(SUM(ABS(ir."nominalDeviasi")), 0) as "absNomDev",
@@ -232,6 +258,9 @@ export async function queryOutletPeriods(
       COALESCE(a."wasteNom", 0) as "wasteNom",
       COALESCE(a."susutNom", 0) as "susutNom",
       COALESCE(a."trialNom", 0) as "trialNom",
+      COALESCE(a."wasteCovered", false) as "wasteCovered",
+      COALESCE(a."susutCovered", false) as "susutCovered",
+      COALESCE(a."trialCovered", false) as "trialCovered",
       COALESCE(a."absQtyDev", 0) as "absQtyDev",
       COALESCE(a."qtyBom", 0) as "qtyBom",
       COALESCE(a."absNomDev", 0) as "absNomDev",
@@ -250,6 +279,9 @@ export async function queryOutletPeriods(
     wasteNom: toNum(r.wasteNom),
     susutNom: toNum(r.susutNom),
     trialNom: toNum(r.trialNom),
+    wasteCovered: r.wasteCovered === true,
+    susutCovered: r.susutCovered === true,
+    trialCovered: r.trialCovered === true,
     absQtyDev: toNum(r.absQtyDev),
     qtyBom: toNum(r.qtyBom),
     absNomDev: toNum(r.absNomDev),
@@ -268,6 +300,7 @@ interface NetworkItemRawRow {
   item: string;
   outletCode: string;
   outletArea: string | null;
+  satuanSig: string | null;
   absQtyDev: number | bigint | null;
   qtyBom: number | bigint | null;
   periods: number | bigint | null;
@@ -277,6 +310,15 @@ interface NetworkItemRawRow {
  * SATU round-trip untuk SEMUA item benchmark (itemId IN top list —
  * set-based; TIDAK per-item query → tanpa N+1). Scope = filter
  * global (area/kelompok/pic) — konsisten dengan populasi tab Waste.
+ *
+ * GRAIN-SYNC: grain = (outlet×item×bulan) dulu — Σ qtyDeviasi
+ * BERTANDA per bulan, baru ABS per bulan, baru Σ lintas bulan —
+ * SAMA dengan cara outlet fokus diagregasi (Q2 + buildBenchmark),
+ * supaya baris +10/-10 dalam satu bulan tidak dihitung 20 pada
+ * peer tapi 0 pada outlet fokus.
+ * satuanSig = signature satuan DISTINCT (outlet×item, seluruh
+ * jendela) — UNIT-SYNC: pembanding hanya sah bila identik dengan
+ * signature outlet fokus untuk item yang sama.
  */
 export async function queryNetworkItemAggs(
   filters: SqlFilterOpts,
@@ -287,23 +329,55 @@ export async function queryNetworkItemAggs(
   if (monthKeys.length === 0 || itemIds.length === 0) return [];
   const f = buildSqlFilters(filters);
   const rows = await withStatementTimeout((tx) => tx.$queryRaw<NetworkItemRawRow[]>`
+    WITH scoped AS (
+      SELECT
+        ir."itemId" as "itemId",
+        ir."outletId" as "outletId",
+        ir."satuan" as "satuan",
+        ir."qtyDeviasi" as "qtyDeviasi",
+        ir."qtyBom" as "qtyBom",
+        sf."monthKey" as "monthKey"
+      FROM "InventoryRecord" ir
+      JOIN "SourceFile" sf ON ir."sourceFileId" = sf.id
+      WHERE ir."weekLabel" = ${week}
+        AND sf."monthKey" IN (${Prisma.join(monthKeys)})
+        AND ir."itemId" IN (${Prisma.join(itemIds)})
+        ${f}
+    ),
+    per_month AS (
+      SELECT "itemId", "outletId", "monthKey",
+             SUM("qtyDeviasi") as "qtyDev",
+             SUM(ABS("qtyBom")) as "qtyBom"
+      FROM scoped
+      GROUP BY "itemId", "outletId", "monthKey"
+    ),
+    sig AS (
+      SELECT "itemId", "outletId",
+             COALESCE(string_agg(DISTINCT "satuan", '|' ORDER BY "satuan"), '') as "satuanSig"
+      FROM scoped
+      GROUP BY "itemId", "outletId"
+    ),
+    poi AS (
+      SELECT "itemId", "outletId",
+             SUM(ABS("qtyDev")) as "absQtyDev",
+             SUM("qtyBom") as "qtyBom",
+             COUNT(*) as "periods"
+      FROM per_month
+      GROUP BY "itemId", "outletId"
+    )
     SELECT
-      ir."itemId" as "itemId",
+      poi."itemId" as "itemId",
       i.name as "item",
       o.code as "outletCode",
       o.area as "outletArea",
-      COALESCE(SUM(ABS(ir."qtyDeviasi")), 0) as "absQtyDev",
-      COALESCE(SUM(ABS(ir."qtyBom")), 0) as "qtyBom",
-      COUNT(DISTINCT sf."monthKey") as "periods"
-    FROM "InventoryRecord" ir
-    JOIN "SourceFile" sf ON ir."sourceFileId" = sf.id
-    JOIN "Item" i ON ir."itemId" = i.id
-    JOIN "Outlet" o ON ir."outletId" = o.id
-    WHERE ir."weekLabel" = ${week}
-      AND sf."monthKey" IN (${Prisma.join(monthKeys)})
-      AND ir."itemId" IN (${Prisma.join(itemIds)})
-      ${f}
-    GROUP BY ir."itemId", i.name, o.code, o.area
+      sig."satuanSig" as "satuanSig",
+      poi."absQtyDev" as "absQtyDev",
+      poi."qtyBom" as "qtyBom",
+      poi."periods" as "periods"
+    FROM poi
+    JOIN sig ON sig."itemId" = poi."itemId" AND sig."outletId" = poi."outletId"
+    JOIN "Item" i ON poi."itemId" = i.id
+    JOIN "Outlet" o ON poi."outletId" = o.id
   `);
   return rows
     .map((r) => ({
@@ -311,6 +385,7 @@ export async function queryNetworkItemAggs(
       item: r.item,
       outletCode: r.outletCode,
       outletArea: r.outletArea,
+      satuanSig: r.satuanSig ?? '',
       absQtyDev: toNum(r.absQtyDev),
       qtyBom: toNum(r.qtyBom),
       periods: toNum(r.periods),
@@ -328,6 +403,7 @@ interface NetworkOutletRawRow {
   wasteNom: number | bigint | null;
   susutNom: number | bigint | null;
   trialNom: number | bigint | null;
+  trialCovered: boolean | null;
   absQtyDev: number | bigint | null;
   qtyBom: number | bigint | null;
   months: number | bigint | null;
@@ -337,7 +413,10 @@ interface NetworkOutletRawRow {
 /**
  * Satu baris per outlet dalam scope filter. Sales = Σ MODE bulanan
  * (join OutletPeriodSales — idiom network/query.ts; bulan tanpa
- * baris sales tidak menyumbang).
+ * baris sales tidak menyumbang). trialCovered = outlet punya ≥1
+ * baris nominalTrial non-NULL dalam jendela — syarat populasi
+ * Trial-to-Sales (COVERAGE-SPLIT: NULL ≠ nol — outlet tanpa
+ * data trial TIDAK ikut median trial/sales walaupun sales-nya ada).
  */
 export async function queryNetworkOutlets(
   filters: SqlFilterOpts,
@@ -360,6 +439,7 @@ export async function queryNetworkOutlets(
         COALESCE(SUM(ABS(ir."nominalWaste")) FILTER (WHERE ir."nominalWaste" IS NOT NULL), 0) as "wasteNom",
         COALESCE(SUM(ABS(ir."nominalSusut")) FILTER (WHERE ir."nominalSusut" IS NOT NULL), 0) as "susutNom",
         COALESCE(SUM(ABS(ir."nominalTrial")) FILTER (WHERE ir."nominalTrial" IS NOT NULL), 0) as "trialNom",
+        COALESCE(BOOL_OR(ir."nominalTrial" IS NOT NULL), false) as "trialCovered",
         COALESCE(SUM(ABS(ir."qtyDeviasi")), 0) as "absQtyDev",
         COALESCE(SUM(ABS(ir."qtyBom")), 0) as "qtyBom",
         COUNT(DISTINCT sf."monthKey") as "months"
@@ -381,7 +461,9 @@ export async function queryNetworkOutlets(
     )
     SELECT
       a."outletCode", a.area,
-      a."wasteNom", a."susutNom", a."trialNom", a."absQtyDev", a."qtyBom", a."months",
+      a."wasteNom", a."susutNom", a."trialNom",
+      COALESCE(a."trialCovered", false) as "trialCovered",
+      a."absQtyDev", a."qtyBom", a."months",
       s.sales as "sales"
     FROM agg a
     LEFT JOIN sales s ON s."outletCode" = a."outletCode"
@@ -392,6 +474,7 @@ export async function queryNetworkOutlets(
     wasteNom: toNum(r.wasteNom),
     susutNom: toNum(r.susutNom),
     trialNom: toNum(r.trialNom),
+    trialCovered: r.trialCovered === true,
     absQtyDev: toNum(r.absQtyDev),
     qtyBom: toNum(r.qtyBom),
     sales: r.sales == null ? null : toNum(r.sales),

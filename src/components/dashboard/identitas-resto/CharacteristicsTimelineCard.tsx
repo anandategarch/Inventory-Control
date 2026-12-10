@@ -97,16 +97,21 @@ export const CharacteristicsTimelineCard = memo(function CharacteristicsTimeline
                         )}
                       </p>
                     )}
-                    {/* Bar W/S/T tri-warna — proporsional ke max bulan */}
+                    {/* Bar W/S/T tri-warna — proporsional ke max bulan;
+                        bulan tanpa nilai tercatat (NULL ≠ nol) → “–” */}
                     <div className="grid grid-cols-3 gap-2 pt-0.5" aria-label="Waste, susut, trial bulan ini">
                       {(['waste', 'susut', 'trial'] as const).map((k) => {
                         const meta = wstMeta(k);
                         const v = k === 'waste' ? p.wasteNom : k === 'susut' ? p.susutNom : p.trialNom;
+                        const cov = k === 'waste' ? p.wasteCovered : k === 'susut' ? p.susutCovered : p.trialCovered;
                         return (
                           <div key={k} className="min-w-0">
-                            <MiniBar value={v} max={maxWst} cls={meta.bar} />
-                            <p className={`mt-0.5 text-[9px] tabular-nums ${meta.chip}`}>
-                              {meta.label} {fmtIDR(v)}
+                            <MiniBar value={cov ? v : 0} max={maxWst} cls={cov ? meta.bar : 'bg-muted-foreground/20'} />
+                            <p
+                              className={`mt-0.5 text-[9px] tabular-nums ${cov ? meta.chip : 'text-muted-foreground/50 italic'}`}
+                              title={cov ? undefined : 'Kolom kosong bulan ini — nilai belum terbukti (NULL ≠ nol)'}
+                            >
+                              {meta.label} {cov ? fmtIDR(v) : '–'}
                             </p>
                           </div>
                         );

@@ -18,23 +18,15 @@ import { logger } from '@/lib/logger';
 /**
  * Extract kelompok (3-char prefix) from an outlet code.
  *
- * Outlet codes have two formats:
- *   "1030.BDGSET"   → last segment = "BDGSET" → "BDG"
- *   "B.1001.MLGPAR" → last segment = "MLGPAR" → "MLG"
- *
- * Takes the LAST dot-separated segment's first 3 chars, uppercased.
- * Works for single-segment codes too (returns first 3 chars).
- *
- * FIX (BUG-BE-4 / BUG-EDGE-2): Removed the `if (segs.length < 2) return ''`
- * guard — single-segment codes are valid and should be handled consistently
- * with the SQL extraction (SUBSTRING with '[^.]+$' matches the whole string
- * when there's no dot).
+ * P1 filter (OUTLET-FINGERPRINT-CORRECTION): the implementation
+ * MOVED to kelompok-code.ts (pure, zero-import, client-safe —
+ * this module imports `db` so client components could not use
+ * it and the logic was duplicated inline in two components).
+ * Re-exported here so the public API is unchanged for the
+ * server-side callers (early-warning/shared, peer-band-scan,
+ * status route, tests).
  */
-export function extractKelompokFromCode(code: string): string {
-  const segs = code.split('.');
-  const lastSeg = segs[segs.length - 1] || '';
-  return lastSeg.substring(0, 3).toUpperCase();
-}
+export { extractKelompokFromCode } from './kelompok-code';
 
 /**
  * Resolve kelompok → list of outlet codes matching that kelompok.

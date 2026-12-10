@@ -14,6 +14,19 @@
 //    Σ total deviasi per item = abs-each-then-sum (BUG-2-9):
 //      Σ |Σ_periode qtyDeviasi| — BUKAN |Σ semua periode|.
 //
+//  OUTLET-FINGERPRINT-CORRECTION (audit PR #2):
+//    FOCUS-EXCLUDE — outlet fokus tidak pernah masuk populasi
+//      pembanding (median area/jaringan, jumlah peer, persentil,
+//      threshold LEMAH, median trial jaringan).
+//    GRAIN-SYNC — peer diagregasi pada grain (item×bulan) sama
+//      dengan outlet fokus: Σ bertanda per bulan → ABS → Σ bulan.
+//    UNIT-SYNC / ITEM-ID — identitas item = itemId (bukan nama);
+//      pembanding sah hanya bila signature satuan identik.
+//    COVERAGE-SPLIT — NULL ≠ nol (import toNum: sel kosong → NULL):
+//      frekuensi/tren/vsPrev hanya atas bulan dengan nilai metrik
+//      TERBUKTI (covered); bulan tidak-covered ditampilkan null.
+//    POPLIT-SPLIT — populasi saham trial ≠ populasi trial/sales.
+//
 //  Grain "periode" = satu bulan pada weekLabel terpinned
 //  (disiplin snapshot kumulatif MTD — historical-baseline.ts).
 //  Periode TANPA DATA tidak pernah dihitung sebagai "deviasi nol":
@@ -55,6 +68,34 @@ import {
 import { computeDirection } from '../../metrics/deviation';
 import { computeZScore } from '../../metrics/historical';
 import { classifyFingerprintClass, medianOf } from '../waste/waste-top-items/fingerprint';
+
+// ------------------------------------------------------------
+// UNIT-SYNC — signature satuan
+// ------------------------------------------------------------
+
+/**
+ * Gabungkan signature satuan per-bulan menjadi SATU signature level
+ * item (seluruh jendela) — union bagian, terurut abjad, join '|'.
+ * '' (semua NULL) tetap '' — string kosong tidak dianggap satuan.
+ * Deterministik: hasil sama untuk urutan input apa pun.
+ */
+export function mergeSatuanSigs(sigs: string[]): string {
+  const parts = new Set<string>();
+  for (const s of sigs) {
+    for (const p of s.split('|')) {
+      if (p) parts.add(p);
+    }
+  }
+  return [...parts].sort((a, b) => a.localeCompare(b)).join('|');
+}
+
+/**
+ * Label satuan TAMPILAN dari signature ('' → null, 'A' → 'A',
+ * 'A|B' → 'A|B' — campuran dibiarkan terlihat, tidak disembunyikan).
+ */
+function satuanLabelFromSig(sig: string): string | null {
+  return sig === '' ? null : sig;
+}
 
 // ------------------------------------------------------------
 // Small helpers
@@ -221,32 +262,34 @@ export function classifyItemHabit(item: string, itemId: number, satuan: string |
 }
 
 /**
- * Susun seluruh tabel kebiasaan: klasifikasi per item → urut
- * (frekuensi desc, total desc) → Top-N. Item dengan data tapi NOL
- * deviasi TIDAK jadi baris (dikembalikan sebagai ringkasan bersih).
+ * Susun seluruh tabel kebiasaan: klasifikasi per item (identitas
+ * = itemId — ITEM-ID; dua Item boleh bersama nama, satu Item
+ * tidak boleh dipecah) → urut (frekuensi desc, total desc) →
+ * Top-N. Item dengan data tapi NOL deviasi TIDAK jadi baris
+ * (dikembalikan sebagai ringkasan bersih).
  */
 export function buildItemHabits(itemPeriods: ItemPeriodAgg[]): {
   rows: ItemHabitRow[];
   habitsTotal: number;
   cleanItemsCount: number;
 } {
-  const byItem = new Map<string, { satuan: string | null; rows: ItemPeriodAgg[] }>();
+  const byItem = new Map<number, { item: string; satuan: string | null; rows: ItemPeriodAgg[] }>();
   for (const r of itemPeriods) {
-    const entry = byItem.get(r.item);
+    const entry = byItem.get(r.itemId);
     if (entry) entry.rows.push(r);
-    else byItem.set(r.item, { satuan: r.satuan, rows: [r] });
+    else byItem.set(r.itemId, { item: r.item, satuan: r.satuan, rows: [r] });
   }
 
   const habits: ItemHabitRow[] = [];
   let cleanItemsCount = 0;
-  for (const [item, { satuan, rows }] of byItem) {
+  for (const [itemId, { item, satuan, rows }] of byItem) {
     const coverage = rows.filter((p) => p.rowCount > 0).length;
     const hasDeviation = rows.some((p) => p.rowCount > 0 && Math.abs(p.qtyDev) > 0);
     if (coverage > 0 && !hasDeviation) {
       cleanItemsCount += 1;
       continue;
     }
-    if (hasDeviation) habits.push(classifyItemHabit(item, rows[0]?.itemId ?? 0, satuan, rows));
+    if (hasDeviation) habits.push(classifyItemHabit(item, itemId, satuan, rows));
   }
 
   habits.sort((a, b) =>
@@ -275,21 +318,32 @@ function buildWstMetric(
 ): WstMetricProfile {
   const nom = (p: OutletPeriodAgg) =>
     key === 'waste' ? p.wasteNom : key === 'susut' ? p.susutNom : p.trialNom;
+  const covered = (p: OutletPeriodAgg) =>
+    key === 'waste' ? p.wasteCovered : key === 'susut' ? p.susutCovered : p.trialCovered;
   const itemNom = (r: ItemPeriodAgg) =>
     key === 'waste' ? r.wasteNom : key === 'susut' ? r.susutNom : r.trialNom;
   const itemQty = (r: ItemPeriodAgg) =>
     key === 'waste' ? r.wasteQty : key === 'susut' ? r.susutQty : r.trialQty;
 
+  // COVERAGE-SPLIT: bulan dengan data inventori ≠ bulan dengan nilai
+  // metrik TERBUKTI. NULL ≠ nol (import toNum: sel kosong → NULL) —
+  // total/frekuensi/tren hanya atas bulan covered; bulan data-tapi-
+  // tidak-covered ditampilkan null (bukan 0 palsu).
   const dataPeriods = outletPeriods.filter((p) => p.hasData);
   const perPeriod = byMonthKeyAsc(dataPeriods).map((p) => ({
     monthLabel: p.monthLabel,
-    nominal: roundTo(nom(p), 2) ?? 0,
+    nominal: covered(p) ? (roundTo(nom(p), 2) ?? 0) : null,
+    covered: covered(p),
   }));
-  const totalNominal = roundTo(dataPeriods.reduce((s, p) => s + nom(p), 0), 2) ?? 0;
-  const frequency = dataPeriods.filter((p) => nom(p) > 0).length;
+  const coveredPeriods = byMonthKeyAsc(dataPeriods).filter(covered);
+  const totalNominal = roundTo(coveredPeriods.reduce((s, p) => s + nom(p), 0), 2) ?? 0;
+  const frequency = coveredPeriods.filter((p) => nom(p) > 0).length;
+  const monthsWithData = dataPeriods.length;
+  const monthsCovered = coveredPeriods.length;
 
   // Kontributor terbesar — per item, Σ|nominal| jendela (unit Rp; qty
-  // satuan item itu — tidak pernah dijumlah lintas satuan).
+  // satuan item itu — tidak pernah dijumlah lintas satuan). SQL sudah
+  // memfilter NULL → item tanpa nilai metrik tidak menyumbang.
   let topContributor: WstMetricProfile['topContributor'] = null;
   const byItem = new Map<string, { satuan: string | null; nominal: number; qty: number }>();
   for (const r of itemPeriods) {
@@ -308,13 +362,14 @@ function buildWstMetric(
     }
   }
 
-  const { tag: trend, ratio } = halfRatioTrend(perPeriod.map((p) => p.nominal));
+  // Tren hanya atas bulan COVERED — bulan tidak-covered bukan "nol".
+  const { tag: trend, ratio } = halfRatioTrend(coveredPeriods.map((p) => nom(p)));
 
-  // Bulan terakhir vs bulan sebelumnya (dari bulan dengan data).
+  // Bulan covered terakhir vs bulan covered sebelumnya (null bila < 2).
   let vsPrevPct: number | null = null;
-  if (perPeriod.length >= 2) {
-    const prev = perPeriod[perPeriod.length - 2].nominal;
-    const last = perPeriod[perPeriod.length - 1].nominal;
+  if (coveredPeriods.length >= 2) {
+    const prev = nom(coveredPeriods[coveredPeriods.length - 2]);
+    const last = nom(coveredPeriods[coveredPeriods.length - 1]);
     if (prev > 0) vsPrevPct = roundTo(((last - prev) / prev) * 100, 1);
     else vsPrevPct = last > 0 ? 100 : 0;
   }
@@ -324,7 +379,8 @@ function buildWstMetric(
     label: WST_LABELS[key],
     totalNominal,
     frequency,
-    monthsWithData: dataPeriods.length,
+    monthsWithData,
+    monthsCovered,
     topContributor,
     trend,
     trendRatio: ratio,
@@ -337,13 +393,27 @@ function buildWstMetric(
 /**
  * Profil W/S/T lengkap + komposisi (klasifikasi max-saham memakai
  * classifyFingerprintClass LAMA — tie-break W>S>T) + posisi trial
- * relatif jaringan (median, bukan mean; denumerator = outlet dengan
- * explained > 0 — TIDAK pernah menghitung outlet tanpa data).
+ * relatif jaringan.
+ *
+ * POPLIT-SPLIT + FOCUS-EXCLUDE (OUTLET-FINGERPRINT-CORRECTION):
+ * Dua pertanyaan berbeda → dua POPULASI berbeda (tidak pernah
+ * dicampur), dan outlet FOKUS TIDAK PERNAH masuk median jaringan
+ * (membandingkan diri sendiri = self-fulfilling):
+ *   1. Trial SHARE  — "berapa persen explained loss yang berupa
+ *      trial?" → populasi = outlet PEMBANDING dengan explained
+ *      (w+s+t) > 0 (rate-league precedent: populasi sah = ada
+ *      data, bukan semua outlet).
+ *   2. Trial/SALES  — "berapa persen penjualan yang dipakai
+ *      trial?" → populasi = outlet PEMBANDING dengan sales > 0
+ *      DAN trialCovered (punya DATA trial — NULL ≠ nol: outlet
+ *      yang tidak mengisi kolom trial tidak ikut median, kalau
+ *      tidak mediannya didorong turun oleh 0 palsu).
  */
 export function buildWstProfile(
   outletPeriods: OutletPeriodAgg[],
   itemPeriods: ItemPeriodAgg[],
   networkOutlets: NetworkOutletAgg[],
+  outletCode: string,
 ): WstProfile {
   const waste = buildWstMetric('waste', outletPeriods, itemPeriods);
   const susut = buildWstMetric('susut', outletPeriods, itemPeriods);
@@ -365,9 +435,11 @@ export function buildWstProfile(
       )
       : null;
 
-  // Trial relatif jaringan — populasi: outlet dengan explained > 0
-  // (rate-league precedent: populasi sah = ada data, bukan semua outlet).
-  const population = networkOutlets.filter((o) => o.wasteNom + o.susutNom + o.trialNom > 0);
+  // FOCUS-EXCLUDE: outlet fokus tidak pernah jadi pembanding dirinya.
+  const peers = networkOutlets.filter((o) => o.outletCode !== outletCode);
+
+  // Populasi 1 — saham trial: peer dengan explained (w+s+t) > 0.
+  const population = peers.filter((o) => o.wasteNom + o.susutNom + o.trialNom > 0);
   const comparableOutlets = population.length;
   const outletTrialSharePct = trial.shareOfExplainedPct;
   const networkMedianTrialSharePct =
@@ -381,11 +453,15 @@ export function buildWstProfile(
       )
       : null;
 
-  // trial/sales — hanya outlet dengan sales > 0 masuk denumerator.
+  // Populasi 2 — trial/sales: peer dengan sales > 0 DAN data trial
+  // (trialCovered — COVERAGE-SPLIT; NULL ≠ nol).
   const outletSales = outletPeriods.reduce((s, p) => s + (p.sales ?? 0), 0);
   const outletTrialToSalesPct =
-    outletSales > 0 ? roundTo((trial.totalNominal / outletSales) * 100, 3) : null;
-  const salesPop = networkOutlets.filter((o) => (o.sales ?? 0) > 0);
+    trial.monthsCovered > 0 && outletSales > 0
+      ? roundTo((trial.totalNominal / outletSales) * 100, 3)
+      : null;
+  const salesPop = peers.filter((o) => (o.sales ?? 0) > 0 && o.trialCovered);
+  const salesComparable = salesPop.length;
   const networkMedianTrialToSalesPct =
     salesPop.length > 0
       ? roundTo(
@@ -394,10 +470,16 @@ export function buildWstProfile(
       )
       : null;
 
+  // Verdict — syarat: populasi sah (≥ ambang) DAN trial outlet fokus
+  // TERBUKTI (monthsCovered > 0 — tanpa data trial, "0%" adalah
+  // ketidaktahuan, bukan angka; TIDAK_TERBANDING, bukan DI_BAWAH).
   let verdict: TrialVerdict = 'TIDAK_TERBANDING';
-  if (comparableOutlets < BENCHMARK_MIN_COMPARABLE) {
-    verdict = 'TIDAK_TERBANDING';
-  } else if (outletTrialSharePct != null && networkMedianTrialSharePct != null) {
+  if (
+    comparableOutlets >= BENCHMARK_MIN_COMPARABLE &&
+    trial.monthsCovered > 0 &&
+    outletTrialSharePct != null &&
+    networkMedianTrialSharePct != null
+  ) {
     if (outletTrialSharePct > networkMedianTrialSharePct * TRIAL_VS_NETWORK_FACTOR) {
       verdict = 'DI_ATAS_JARINGAN';
     } else if (outletTrialSharePct < networkMedianTrialSharePct / TRIAL_VS_NETWORK_FACTOR) {
@@ -422,6 +504,7 @@ export function buildWstProfile(
       outletTrialToSalesPct,
       networkMedianTrialToSalesPct,
       comparableOutlets,
+      salesComparable,
       verdict,
       weak: comparableOutlets < BENCHMARK_MIN_COMPARABLE,
     },
@@ -435,15 +518,31 @@ type TrialVerdict = WstProfile['trialVsNetwork']['verdict'];
 // ------------------------------------------------------------
 
 /**
- * Benchmark top deviasi outlet vs resto lain untuk ITEM YANG SAMA
- * (unit = satuan item — perbandingan qty lintas satuan TIDAK dilakukan).
+ * Benchmark top deviasi outlet vs resto LAIN untuk ITEM YANG SAMA
+ * (identitas = itemId, bukan nama — dua item boleh bersama nama,
+ * satu item tidak boleh dipecah jadi dua entri benchmark).
+ *
+ * FOCUS-EXCLUDE (P0-A): outlet fokus TIDAK PERNAH masuk populasi
+ * median area/jaringan, jumlah pembanding, persentil, maupun
+ * threshold LEMAH — membandingkan diri dengan diri = membuang
+ * bias ke median. Semua angka "jaringan" = resto PEMBANDING.
+ *
+ * UNIT-SYNC (P0-D): pembanding hanya sah bila signature satuan
+ * (satuanSig — DISTINCT, terurut abjad) IDENTIK dengan signature
+ * outlet fokus untuk item itu. Pembanding beda satuan tidak
+ * digabung diam-diam: dihitung di unitExcluded + dijelaskan di
+ * unitNote.
+ *
+ * GRAIN-SYNC (P0-C): outlet fokus dan peer diagregasi pada grain
+ * yang sama — Σ qtyDeviasi BERTANDA per (item×bulan), ABS per
+ * bulan, baru dijumlah (outlet fokus: ItemPeriodAgg.qtyDev yang
+ * sudah Σ per bulan; peer: Q4 absQtyDev yang sudah grain-sync).
  *
  * Metrik per outlet×item:
- *   avgPerPeriod = Σ|qtyDeviasi| ÷ bulan dengan data (median hanya
- *                  atas populasi dengan data — outlet yang jarang
- *                  upload TIDAK dikira "rendah").
- *   devBom       = Σ|qtyDeviasi| ÷ Σ|qtyBom| (rumus DEV_BOM lama,
- *                  null bila BOM 0 — konvensi rate-league "orphan").
+ *   avgPerPeriod = Σ|Σ qtyDeviasi/bulan| ÷ bulan dengan data.
+ *   devBom       = Σ|Σ qtyDeviasi/bulan| ÷ Σ|qtyBom| (rumus
+ *                  DEV_BOM lama, null bila BOM 0 — "orphan"
+ *                  rate-league).
  * Median dipakai (bukan mean) — anti-outlier. TIDAK ada skor
  * komposit: angka mentah + median + persentil saja.
  */
@@ -454,71 +553,92 @@ export function buildBenchmark(
   outletCode: string,
   outletArea: string | null,
 ): BenchmarkSection {
-  const satuanByItem = new Map<string, string | null>();
-  for (const r of outletItemPeriods) satuanByItem.set(r.item, r.satuan);
-
-  // Agregat outlet fokus per item (dari periode dengan data).
-  const ownByItem = new Map<string, { absQtyDev: number; qtyBom: number; periods: number }>();
+  // Agregat outlet fokus per ITEM (key = itemId — identitas, bukan
+  // nama). satuanSig digabung lintas bulan (mergeSatuanSigs).
+  const ownByItem = new Map<number, {
+    absQtyDev: number; qtyBom: number; periods: number;
+    satuanSig: string; satuan: string | null; item: string;
+  }>();
   for (const r of outletItemPeriods) {
     if (r.rowCount <= 0) continue;
-    const e = ownByItem.get(r.item);
+    const e = ownByItem.get(r.itemId);
     if (e) {
       e.absQtyDev += Math.abs(r.qtyDev);
       e.qtyBom += r.qtyBom;
       e.periods += 1;
+      e.satuanSig = mergeSatuanSigs([e.satuanSig, r.satuanSig]);
+      e.satuan = e.satuan ?? r.satuan;
     } else {
-      ownByItem.set(r.item, { absQtyDev: Math.abs(r.qtyDev), qtyBom: r.qtyBom, periods: 1 });
+      ownByItem.set(r.itemId, {
+        absQtyDev: Math.abs(r.qtyDev),
+        qtyBom: r.qtyBom,
+        periods: 1,
+        satuanSig: r.satuanSig,
+        satuan: r.satuan,
+        item: r.item,
+      });
     }
   }
 
-  // Populasi jaringan per item — termasuk outlet fokus (peer-zscore
-  // precedent: focus outlet is always included), tapi persentil
-  // dihitung atas resto LAIN.
-  const netByItem = new Map<string, NetworkItemAgg[]>();
+  // Populasi jaringan per item (key = itemId) — FOCUS-EXCLUDE.
+  const netByItem = new Map<number, NetworkItemAgg[]>();
   for (const r of networkItems) {
     if (r.periods <= 0) continue;
-    const arr = netByItem.get(r.item);
+    if (r.outletCode === outletCode) continue; // FOCUS-EXCLUDE
+    const arr = netByItem.get(r.itemId);
     if (arr) arr.push(r);
-    else netByItem.set(r.item, [r]);
+    else netByItem.set(r.itemId, [r]);
   }
 
   const rows: BenchmarkItemRow[] = [];
   for (const habit of topHabits.slice(0, BENCHMARK_TOP_ITEMS)) {
-    const own = ownByItem.get(habit.item);
-    const net = netByItem.get(habit.item) ?? [];
+    const own = ownByItem.get(habit.itemId);
+    const net = netByItem.get(habit.itemId) ?? [];
     if (!own || net.length === 0) continue;
 
     const outletAvgPerPeriod = roundTo(own.absQtyDev / own.periods, 3) ?? 0;
     const outletDevBom = own.qtyBom > 0 ? roundTo(own.absQtyDev / own.qtyBom, 4) : null;
-
     const avgOf = (r: NetworkItemAgg) => r.absQtyDev / r.periods;
     const devBomOf = (r: NetworkItemAgg) => (r.qtyBom > 0 ? r.absQtyDev / r.qtyBom : null);
 
-    const areaRows = net.filter((r) => (r.outletArea ?? null) === outletArea);
-    const others = net.filter((r) => r.outletCode !== outletCode);
+    // UNIT-SYNC: pembanding sah = satuanSig identik dengan outlet
+    // fokus ('' ≡ '' — dua-duanya tanpa satuan tercatat, tetap
+    // sebanding). Beda satuan → unitExcluded (eksplisit, bukan
+    // digabung diam-diam).
+    const unitMatched = net.filter((r) => r.satuanSig === own.satuanSig);
+    const unitExcluded = net.length - unitMatched.length;
 
+    const areaRows = unitMatched.filter((r) => (r.outletArea ?? null) === outletArea);
     const areaAvgs = areaRows.map(avgOf).filter((v) => Number.isFinite(v));
-    const netAvgDevBoms = net.map(devBomOf).filter((v): v is number => v != null);
+    const netAvgDevBoms = unitMatched.map(devBomOf).filter((v): v is number => v != null);
     const areaAvgDevBoms = areaRows.map(devBomOf).filter((v): v is number => v != null);
 
-    const othersBelow = others.filter((r) => avgOf(r) < outletAvgPerPeriod).length;
-    const percentilePct = others.length > 0 ? roundTo((othersBelow / others.length) * 100, 1) : null;
+    const othersBelow = unitMatched.filter((r) => avgOf(r) < outletAvgPerPeriod).length;
+    const percentilePct = unitMatched.length > 0 ? roundTo((othersBelow / unitMatched.length) * 100, 1) : null;
 
-    const weak = net.length < BENCHMARK_MIN_COMPARABLE;
+    const weak = unitMatched.length < BENCHMARK_MIN_COMPARABLE;
+
+    const satuanLabel = satuanLabelFromSig(own.satuanSig) ?? own.satuan;
+    const unitNote =
+      unitExcluded > 0
+        ? `${unitExcluded} resto pembanding dikeluarkan karena satuan berbeda dari outlet ini (signature "${own.satuanSig === '' ? 'tanpa satuan' : own.satuanSig}") — tidak digabung paksa.`
+        : null;
 
     rows.push({
       item: habit.item,
-      satuan: satuanByItem.get(habit.item) ?? habit.satuan,
+      satuan: satuanLabel,
       outletAvgPerPeriod,
       outletPeriods: own.periods,
       outletDevBom,
       areaMedianPerPeriod: areaAvgs.length > 0 ? roundTo(medianOf(areaAvgs) ?? null, 3) : null,
       areaMedianDevBom: areaAvgDevBoms.length > 0 ? roundTo(medianOf(areaAvgDevBoms) ?? null, 4) : null,
       areaComparable: areaRows.length,
-      networkMedianPerPeriod: roundTo(medianOf(net.map(avgOf)) ?? null, 3),
+      networkMedianPerPeriod: unitMatched.length > 0 ? roundTo(medianOf(unitMatched.map(avgOf)) ?? null, 3) : null,
       networkMedianDevBom: netAvgDevBoms.length > 0 ? roundTo(medianOf(netAvgDevBoms) ?? null, 4) : null,
-      networkComparable: net.length,
+      networkComparable: unitMatched.length,
       percentilePct,
+      unitExcluded,
+      unitNote,
       weak,
       epistemicLabel: weak ? 'INDIKASI' : 'TERUKUR',
     });
@@ -529,7 +649,7 @@ export function buildBenchmark(
     rows,
     scopeArea: outletArea,
     weakNote: allWeak
-      ? `Kesimpulan benchmark LEMAH: resto pembanding < ${BENCHMARK_MIN_COMPARABLE} untuk semua item.`
+      ? `Kesimpulan benchmark LEMAH: resto pembanding (satuan sama, ≠ outlet ini) < ${BENCHMARK_MIN_COMPARABLE} untuk semua item.`
       : null,
   };
 }
@@ -573,11 +693,16 @@ export function buildHabitAnomaly(
   const hist = periods.filter((p) => p.monthKey < currentMonthKey && p.hasData);
   const cur = periods.find((p) => p.monthKey === currentMonthKey);
 
+  // COVERAGE-SPLIT: baseline Z Waste/Susut/Trial hanya dari bulan
+  // yang nilai metriknya TERBUKTI (covered) — bulan berdata tapi
+  // kolom metrik kosong (NULL ≠ nol) bukan "0" dan tidak boleh
+  // menyeret mean/stddev turun palsu. Deviasi (Nominal) selalu ada
+  // bila bulan berdata (kolom deviasi wajib), tanpa flag khusus.
   const metricDefs: { label: string; unit: string; pick: (_p: OutletPeriodAgg) => number | null }[] = [
     { label: 'Deviasi (Nominal)', unit: 'Rp', pick: (p) => (p.hasData ? p.absNomDev : null) },
-    { label: 'Waste', unit: 'Rp', pick: (p) => (p.hasData ? p.wasteNom : null) },
-    { label: 'Susut', unit: 'Rp', pick: (p) => (p.hasData ? p.susutNom : null) },
-    { label: 'Trial', unit: 'Rp', pick: (p) => (p.hasData ? p.trialNom : null) },
+    { label: 'Waste', unit: 'Rp', pick: (p) => (p.hasData && p.wasteCovered ? p.wasteNom : null) },
+    { label: 'Susut', unit: 'Rp', pick: (p) => (p.hasData && p.susutCovered ? p.susutNom : null) },
+    { label: 'Trial', unit: 'Rp', pick: (p) => (p.hasData && p.trialCovered ? p.trialNom : null) },
   ];
 
   const metrics: ZMetricRow[] = metricDefs.map((def) => {
@@ -683,6 +808,9 @@ export function buildTimeline(
       wasteNom: roundTo(p.wasteNom, 2) ?? 0,
       susutNom: roundTo(p.susutNom, 2) ?? 0,
       trialNom: roundTo(p.trialNom, 2) ?? 0,
+      wasteCovered: p.wasteCovered,
+      susutCovered: p.susutCovered,
+      trialCovered: p.trialCovered,
       sales: p.sales != null ? roundTo(p.sales, 2) : null,
       topDevItem: top?.item ?? null,
       topDevQty: top != null ? roundTo(top.qty, 3) : null,
@@ -792,9 +920,11 @@ export function buildNarrative(
     });
   }
 
-  // 4. Trial vs jaringan.
+  // 4. Trial vs jaringan (POPLIT-SPLIT: populasi saham ≠ populasi
+  //  trial/sales — angka pembanding di kartu W/S/T; naratif hanya
+  //  bilang populasi yang relevan dengan kesimpulan saham).
   const tv = wstProfile.trialVsNetwork;
-  if (tv.comparableOutlets >= BENCHMARK_MIN_COMPARABLE && tv.outletTrialSharePct != null && tv.networkMedianTrialSharePct != null) {
+  if (tv.verdict !== 'TIDAK_TERBANDING' && tv.outletTrialSharePct != null && tv.networkMedianTrialSharePct != null) {
     const verdictTxt =
       tv.verdict === 'DI_ATAS_JARINGAN'
         ? `DI ATAS level jaringan (saham trial ${fmtId(tv.outletTrialSharePct, 1)}% vs median jaringan ${fmtId(tv.networkMedianTrialSharePct, 1)}%, ${tv.comparableOutlets} resto pembanding)`
@@ -805,7 +935,10 @@ export function buildNarrative(
   } else {
     sentences.push({
       kind: 'BENCHMARK',
-      text: `Posisi trial vs jaringan belum dapat dinilai — resto pembanding dengan data W/S/T < ${BENCHMARK_MIN_COMPARABLE} (${tv.comparableOutlets} tersedia).`,
+      text:
+        wstProfile.trial.monthsCovered === 0
+          ? 'Posisi trial vs jaringan belum dapat dinilai — outlet belum punya data trial terbukti pada jendela ini (kolom kosong ≠ nol).'
+          : `Posisi trial vs jaringan belum dapat dinilai — resto pembanding dengan data W/S/T < ${BENCHMARK_MIN_COMPARABLE} (${tv.comparableOutlets} tersedia).`,
     });
   }
 
@@ -871,8 +1004,8 @@ export function computeIdentitasResto(input: {
   // B — kebiasaan per item.
   const { rows: itemHabits, habitsTotal, cleanItemsCount } = buildItemHabits(itemPeriods);
 
-  // C — profil W/S/T.
-  const wstProfile = buildWstProfile(outletPeriods, itemPeriods, networkOutlets);
+  // C — profil W/S/T (outletCode: FOCUS-EXCLUDE median jaringan).
+  const wstProfile = buildWstProfile(outletPeriods, itemPeriods, networkOutlets, outlet.code);
 
   // D — benchmark item atas.
   const benchmark = buildBenchmark(itemHabits, itemPeriods, networkItems, outlet.code, outlet.area);

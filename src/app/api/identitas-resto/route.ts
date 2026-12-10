@@ -144,12 +144,15 @@ export async function GET(req: NextRequest) {
     const { data, cached, stale } = await withCacheAndDedup<IdentitasRestoResult>(
       cacheKey,
       IDENTITAS_CACHE_TTL,
+      // LOOKUP-REUSE (P1 PERF): outletIdentity hasil Guard 3
+      // diteruskan — orchestrator tidak SELECT Outlet kedua kali.
       async () => queryIdentitasResto({
         monthLabel: month!,
         weekLabel: week!,
         currentMonthKey: currentMonthKey!,
         outletCode: outlet!,
         filters,
+        outletIdentity,
       }),
     );
 
