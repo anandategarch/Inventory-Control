@@ -260,6 +260,7 @@ export function DashboardHeader({
                 <li className="flex items-center justify-between gap-3"><span>Tab Pareto</span><kbd className="font-mono">5</kbd></li>
                 <li className="flex items-center justify-between gap-3"><span>Tab Historical</span><kbd className="font-mono">6</kbd></li>
                 <li className="flex items-center justify-between gap-3"><span>Tab Waste</span><kbd className="font-mono">7</kbd></li>
+                <li className="flex items-center justify-between gap-3"><span>Tab Identitas</span><kbd className="font-mono">8</kbd></li>
                 <li className="flex items-center justify-between gap-3"><span>Tutup dialog</span><kbd className="font-mono">Esc</kbd></li>
               </ul>
             </TooltipContent>

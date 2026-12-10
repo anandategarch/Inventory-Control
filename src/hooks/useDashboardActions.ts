@@ -355,15 +355,15 @@ export function useDashboardActions({
         void handleRefresh(); // async since TASK H-3 — intentionally fire-and-forget
         return;
       }
-      // 1-7 → switch tabs (only when not typing in an input)
+      // 1-8 → switch tabs (only when not typing in an input)
       // FIX #6: Also block when a SearchableComboBox dropdown is open
       // (Radix uses [data-state=open] / [role=combobox][aria-expanded=true]).
       // P3-HYG-6: the querySelector probe now runs ONLY when the key is one
       // of the tab digits — cheap constant folding for every other keypress.
-      // FIX (BUGHUNT-R2): the 8th tab was originally unreachable via keyboard
-      // while the shortcut comments still said "1-7". HEATMAP-REMOVE: the tab
-      // strip is now 7 tabs — Waste moved to '7' (heatmap was removed).
-      if (!mod && !isTyping && !e.altKey && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4' || e.key === '5' || e.key === '6' || e.key === '7')) {
+      // IDENTITAS-RESTO: digit '8' joins the whitelist for the 8th tab
+      // (the BUGHUNT-R2 class — an unreachable tab whose shortcut the help
+      // still documents — must not be reintroduced).
+      if (!mod && !isTyping && !e.altKey && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4' || e.key === '5' || e.key === '6' || e.key === '7' || e.key === '8')) {
         const isDropdownOpen = Boolean(document.querySelector(OPEN_DROPDOWN_SELECTOR));
         if (isDropdownOpen) return;
         // FIX (BUG-HUNT C18/BUG-3-08): also block while a Radix Popover/Dialog
@@ -374,9 +374,10 @@ export function useDashboardActions({
           (document.activeElement as HTMLElement | null)?.closest?.('[data-radix-popper-content-wrapper], [role="dialog"]')
         );
         if (focusInOverlay) return;
-        // VH-2 remap: 7 deep-analysis tabs after HEATMAP-REMOVE (spec §6.8
-        // keyboard 1-7; Waste sits at '7').
-        const tabMap: Record<string, string> = { '1': 'area', '2': 'resto', '3': 'item', '4': 'peer', '5': 'pareto', '6': 'historical', '7': 'waste' };
+        // VH-2 remap: 8 deep-analysis tabs (spec §6.8 keyboard 1-7 → now
+        // 1-8; Waste at '7'; IDENTITAS-RESTO adds the Outlet Fingerprint
+        // tab at '8').
+        const tabMap: Record<string, string> = { '1': 'area', '2': 'resto', '3': 'item', '4': 'peer', '5': 'pareto', '6': 'historical', '7': 'waste', '8': 'identitas' };
         setActiveTab(tabMap[e.key]);
         return;
       }

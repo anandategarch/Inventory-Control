@@ -134,6 +134,23 @@ export const priceAnalysisQuerySchema = z.object({
   pic: picSchema,
 });
 
+// /api/identitas-resto?month=&week=&outlet=&area=&kelompok=&pic=
+// (IDENTITAS RESTO — Restaurant Operational Identity / Outlet
+// Fingerprint: kebiasaan deviasi per item, profil W/S/T, benchmark
+// item × unit sama, habit vs anomaly via Z-Score historis LAMA,
+// evolusi karakteristik. `outlet` WAJIB — sidik jari per-outlet;
+// filter lain = scope populasi jaringan, keluarga yang sama
+// dengan /api/analysis. `item` TIDAK ada: outlet tidak discope
+// per item — konsisten dengan tab Resto/Peer yang mengabaikannya.)
+export const identitasRestoQuerySchema = z.object({
+  month: monthLabelSchema,
+  week: weekLabelSchema,
+  outlet: outletCodeSchema,
+  area: areaSchema,
+  kelompok: kelompokSchema,
+  pic: picSchema,
+});
+
 // /api/change-analysis?month=&week=&kelompok=  (CHANGE-1 — lens "Perubahan")
 export const changeAnalysisQuerySchema = z.object({
   month: monthLabelSchema,

@@ -60,6 +60,11 @@ const HistoricalTab = lazy(() => import('@/components/dashboard/tabs/HistoricalT
 // DEEP-WASTE-1/2: lazy + self-fetch — the tab pulls
 // /api/waste-series + /api/waste-top-items itself, no analysis-payload prop.
 const WasteTab = lazy(() => import('@/components/dashboard/tabs/WasteTab').then(m => ({ default: m.WasteTab })));
+// IDENTITAS-RESTO: lazy + self-fetch (/api/identitas-resto) — Outlet
+// Fingerprint: kebiasaan deviasi per item, profil W/S/T, benchmark
+// item × unit sama, habit vs anomaly (Z-Score historis), timeline.
+// Filter outlet/periode = state store yang SAMA dengan tab Resto.
+const IdentitasRestoTab = lazy(() => import('@/components/dashboard/tabs/IdentitasRestoTab').then(m => ({ default: m.IdentitasRestoTab })));
 import { ExportDialog } from '@/components/dashboard/ExportDialog';
 import { DrillDownDrawer } from '@/components/drilldown/DrillDownDrawer';
 import { SourceDataModal } from '@/components/drilldown/SourceDataModal';
@@ -84,7 +89,7 @@ import {
   EmptyState, LoadingState, ErrorState, ScrollToTop, LayerHeader,
 } from '@/components/dashboard/shared';
 import {
-  Activity, History, Loader2, MapPin, Store, Trash2, TrendingDown, TrendingUp,
+  Activity, Fingerprint, History, Loader2, MapPin, Store, Trash2, TrendingDown, TrendingUp,
 } from 'lucide-react';
 
 // ItemDeepDive — lazy-loaded (heavy). Custom spinner fallback.
@@ -109,7 +114,7 @@ function TabSkeleton() {
 
 // UX-P0-3 (cross-analysis navigation, URL state): the deep-link whitelist —
 // shared by the mount-read (?tab=) and the outlet restore effect below.
-const VALID_TABS = ['area', 'resto', 'item', 'peer', 'pareto', 'historical', 'waste'];
+const VALID_TABS = ['area', 'resto', 'item', 'peer', 'pareto', 'historical', 'waste', 'identitas'];
 
 export default function DashboardPage() {
   // FIX (PERF-1 / AUDIT-FE): selector now pulls setPeriod (atomic month+week+
@@ -408,6 +413,9 @@ export default function DashboardPage() {
                     <TabsTrigger value="waste" className={tabTriggerClass}>
                       <Trash2 className="h-3.5 w-3.5" /> Waste
                     </TabsTrigger>
+                    <TabsTrigger value="identitas" className={tabTriggerClass}>
+                      <Fingerprint className="h-3.5 w-3.5" /> Identitas
+                    </TabsTrigger>
                   </TabsList>
 
                   {/* ====== AREA TAB (default — static import, eager render) ====== */}
@@ -465,6 +473,15 @@ export default function DashboardPage() {
                     {visitedTabs.includes('waste') ? (
                       <Suspense fallback={<TabSkeleton />}>
                         <WasteTab />
+                      </Suspense>
+                    ) : null}
+                  </TabsContent>
+
+                  {/* ====== IDENTITAS TAB (Outlet Fingerprint — self-fetch, IDENTITAS-RESTO) ====== */}
+                  <TabsContent value="identitas" forceMount aria-label="Identitas Resto tab" className="space-y-4 mt-2 data-[state=inactive]:hidden">
+                    {visitedTabs.includes('identitas') ? (
+                      <Suspense fallback={<TabSkeleton />}>
+                        <IdentitasRestoTab />
                       </Suspense>
                     ) : null}
                   </TabsContent>

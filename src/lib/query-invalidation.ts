@@ -110,6 +110,14 @@ const ALL_DATA_QUERY_KEYS: readonly (readonly unknown[])[] = [
   // staleTime (no server AggregationCache row exists — the CLIENT key is
   // the only cache, so this root is the whole fix).
   ['outlet-sales'],
+  // IDENTITAS-RESTO: the Identitas tab self-fetches /api/identitas-resto
+  // under the ['identitas-resto', outlet, month, week, area, kelompok,
+  // pic] key. Listed from birth (DOCSYNC-1-B lesson): after ANY mutation
+  // (upload/delete/reset/drive/ingest/settings/PIC/refresh) the keep-alive
+  // Identitas tab must drop its 12-month fingerprint for the 5-min
+  // client staleTime — the server side already lists 'identitas-resto'
+  // in aggregation-cache/invalidate.ts.
+  ['identitas-resto'],
 ];
 
 /**
