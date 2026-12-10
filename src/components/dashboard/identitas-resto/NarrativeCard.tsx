@@ -13,7 +13,7 @@
 import { memo } from 'react';
 import { FileText } from 'lucide-react';
 import type { NarrativeSection } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, ScrollableHint } from './parts';
+import { SectionShell, ScrollableHint } from './parts';
 
 const KIND_META: Record<NarrativeSection['sentences'][number]['kind'], { label: string; chip: string }> = {
   KEBIASAAN: { label: 'Kebiasaan', chip: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900' },
@@ -31,7 +31,7 @@ export const NarrativeCard = memo(function NarrativeCard({
   outletLabel: string;
 }) {
   return (
-    <CardShell
+    <SectionShell
       icon={<FileText className="h-3.5 w-3.5" />}
       iconCls="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
       title="Ringkasan Karakteristik"
@@ -82,6 +82,6 @@ export const NarrativeCard = memo(function NarrativeCard({
           )}
         </ul>
       </ScrollableHint>
-    </CardShell>
+    </SectionShell>
   );
 });

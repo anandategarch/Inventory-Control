@@ -11,7 +11,6 @@
 // ============================================================
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormulaInfo } from '@/components/dashboard/FormulaInfo';
 import { fmtDecimal } from '@/lib/format';
 import type { ArahDominan, HabitKategori, TrendTag, WstKey, WstDominant } from '@/lib/queries/identitas-resto/shared';
@@ -30,11 +29,22 @@ export function pct0(v: number | null | undefined): string {
 }
 
 // ------------------------------------------------------------
-// CardShell — kepala kartu standar (tile ikon 7×7 + judul +
-// FormulaInfo + sub-baris jumlah)
+// SectionShell — kepala seksi penuh-lebar (FULL-WIDTH-SECTIONS)
+// ------------------------------------------------------------
+// DESKTOP-UIUX R3 (permintaan pengguna): tab Identitas TIDAK lagi
+// memakai kartu berbingkai/berbayang — tiap bagian (A–F) dirender
+// sebagai SEKSI penuh-lebar, ditumpuk ke bawah. Alasan: grid
+// xl:grid-cols-2 memaksa tabel 7–9 kolom masuk kartu setengah-lebar
+// (±690px @1440) sehingga min-w tabel (timeline 1000px, benchmark
+// 760px) melahirkan scroll horizontal yang harus dilakukan pembaca.
+// Seksi penuh-lebar (main px-6 max-w-1600 tanpa sidebar → ±1232px
+// @1280) memuat seluruh kolom TANPA scroll horizontal.
+// Struktur: tile ikon + judul (h3) + FormulaInfo + sub-baris,
+// digarisbawahi border-b. Kontrak FormulaInfo/tooltip/warna §15/
+// NULL ≠ nol tidak berubah sedikit pun.
 // ------------------------------------------------------------
 
-export function CardShell({
+export function SectionShell({
   icon,
   iconCls,
   title,
@@ -52,25 +62,24 @@ export function CardShell({
   contentCls?: string;
 }) {
   return (
-    <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20 min-w-0">
-      <CardHeader className="pb-3">
-        <div className="flex items-start gap-2.5 min-w-0">
-          <span className={`flex h-7 w-7 items-center justify-center rounded-lg border shrink-0 mt-0.5 ${iconCls}`}>
-            {icon}
-          </span>
-          <div className="min-w-0 flex-1">
-            {/* DESKTOP-UIUX: judul kartu boleh wrap (text-balance) — jangan
-                truncate; judul adalah label navigasi, terpotong = hilang. */}
-            <CardTitle className="text-sm flex items-start gap-1.5 min-w-0">
-              <span className="text-balance min-w-0">{title}</span>
-              <FormulaInfo formula={info.formula} description={info.description} example={info.example} />
-            </CardTitle>
-            {sub != null && <div className="text-xs text-muted-foreground mt-0.5 tabular-nums min-w-0">{sub}</div>}
-          </div>
+    <section className="min-w-0">
+      <div className="flex items-start gap-2.5 min-w-0 border-b border-border/60 pb-2.5">
+        <span className={`flex h-7 w-7 items-center justify-center rounded-lg border shrink-0 mt-0.5 ${iconCls}`}>
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          {/* Judul seksi = heading dokumen (h3) — layout flat
+              memberi struktur semantik yang kartu tidak punya;
+              judul boleh wrap (text-balance), tidak pernah truncate. */}
+          <h3 className="text-sm font-semibold flex items-start gap-1.5 min-w-0">
+            <span className="text-balance min-w-0">{title}</span>
+            <FormulaInfo formula={info.formula} description={info.description} example={info.example} />
+          </h3>
+          {sub != null && <div className="text-xs text-muted-foreground mt-0.5 tabular-nums min-w-0">{sub}</div>}
         </div>
-      </CardHeader>
-      <CardContent className={`p-0 ${contentCls}`}>{children}</CardContent>
-    </Card>
+      </div>
+      <div className={`min-w-0 ${contentCls}`}>{children}</div>
+    </section>
   );
 }
 

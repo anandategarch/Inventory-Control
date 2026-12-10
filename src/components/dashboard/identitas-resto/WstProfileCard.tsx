@@ -25,7 +25,7 @@ import { FlaskConical, PackageX, Recycle } from 'lucide-react';
 import { fmtIDR, fmtNum } from '@/lib/format';
 import { BENCHMARK_MIN_COMPARABLE } from '@/lib/queries/identitas-resto/shared';
 import type { WstKey, WstMetricProfile, WstProfile } from '@/lib/queries/identitas-resto/shared';
-import { CardShell, MiniBar, ScrollableHint, SubBlockHead, TrendTagView, pct1, wstDominantLabel, wstMeta } from './parts';
+import { SectionShell, MiniBar, ScrollableHint, SubBlockHead, TrendTagView, pct1, wstDominantLabel, wstMeta } from './parts';
 
 const ICONS: Record<WstKey, { icon: React.ReactNode; cls: string }> = {
   waste: { icon: <Recycle className="h-3.5 w-3.5" />, cls: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400' },
@@ -151,7 +151,7 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
   const dominantLabel = wstDominantLabel(profile.dominant);
   const tv = profile.trialVsNetwork;
   return (
-    <CardShell
+    <SectionShell
       icon={<Recycle className="h-3.5 w-3.5" />}
       iconCls={ICONS.waste.cls}
       title="Profil Waste / Susut / Trial"
@@ -263,6 +263,6 @@ export const WstProfileCard = memo(function WstProfileCard({ profile }: { profil
           </div>
         </div>
       </ScrollableHint>
-    </CardShell>
+    </SectionShell>
   );
 });
