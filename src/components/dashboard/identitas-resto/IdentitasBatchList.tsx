@@ -17,8 +17,8 @@
 //  Urutan default: anomali lebih dulu (compareByAttention).
 // ============================================================
 
-import { memo, useMemo } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Eye, MapPin, Minimize2 } from 'lucide-react';
+import { memo, useCallback, useMemo } from 'react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Download, Eye, MapPin, Minimize2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -214,7 +214,15 @@ const OutletRow = memo(function OutletRow({ result, summary, expanded, onToggle 
 // per area — spec multi-outlet §6) + expand/collapse
 // ------------------------------------------------------------
 
-export const IdentitasBatchList = memo(function IdentitasBatchList({ data }: { data: IdentitasRestoBatchData }) {
+export const IdentitasBatchList = memo(function IdentitasBatchList({
+  data,
+  exportUrl,
+}: {
+  data: IdentitasRestoBatchData;
+  /** URL endpoint Excel (param sama dengan permintaan batch —
+   *  endpoint membaca entri cache identik; null = tanpa export). */
+  exportUrl: string | null;
+}) {
   const {
     expandedOutlets, toggleExpanded, collapseAll,
     onlyAttention, setOnlyAttention,
@@ -275,6 +283,19 @@ export const IdentitasBatchList = memo(function IdentitasBatchList({ data }: { d
   }, [visible, groupByArea]);
 
   const expandedSet = useMemo(() => new Set(expandedOutlets), [expandedOutlets]);
+
+  // Download Excel via anchor sementara — Content-Disposition:
+  // attachment TIDAK menavigasi SPA; browser menampilkan indikator
+  // unduhannya sendiri (idem alur export-db).
+  const downloadExcel = useCallback(() => {
+    if (!exportUrl) return;
+    const a = document.createElement('a');
+    a.href = exportUrl;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }, [exportUrl]);
 
   const renderRow = (s: OutletSummary) => {
     const result = byCode.get(s.code);
@@ -356,6 +377,19 @@ export const IdentitasBatchList = memo(function IdentitasBatchList({ data }: { d
           >
             <MapPin className="h-3 w-3" /> Per area
           </Button>
+
+          {exportUrl && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-6 px-2 text-[11px] gap-1"
+              onClick={downloadExcel}
+              aria-label="Export daftar identitas multi-outlet ke Excel"
+            >
+              <Download className="h-3 w-3" /> Excel
+            </Button>
+          )}
 
           {expandedOutlets.length > 0 && (
             <Button

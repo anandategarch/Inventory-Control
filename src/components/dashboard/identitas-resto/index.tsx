@@ -174,6 +174,21 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
   const data = batch.data;
   const hasSelection = effectiveOutlets.length > 0;
 
+  // URL export Excel — param SAMA dengan permintaan batch (endpoint
+  // export membaca entri cache yang sama; tidak ada rekomputasi
+  // bila daftar baru dimuat). Hanya tersedia saat ada data.
+  const exportUrl = useMemo(() => {
+    if (!monthLabel || !currentWeek || effectiveOutlets.length === 0) return null;
+    const p = new URLSearchParams();
+    p.set('outlets', [...effectiveOutlets].sort((a, b) => a.localeCompare(b)).join(','));
+    p.set('month', monthLabel);
+    p.set('week', currentWeek);
+    if (areaScope) p.set('area', areaScope);
+    if (kelompok) p.set('kelompok', kelompok);
+    if (pic) p.set('pic', pic);
+    return `/api/identitas-resto/batch/export?${p.toString()}`;
+  }, [monthLabel, currentWeek, effectiveOutlets, areaScope, kelompok, pic]);
+
   // Baris konteks jendela — idem mode tunggal (bulan/minggu,
   // bulan dengan data ≥1 outlet, maks jendela).
   const windowInfo = data ? (
@@ -225,7 +240,7 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
               </CardContent>
             </Card>
           ) : data ? (
-            <IdentitasBatchList data={data} />
+            <IdentitasBatchList data={data} exportUrl={exportUrl} />
           ) : null}
         </>
       )}
