@@ -561,13 +561,46 @@ export async function queryOutletIdentities(
   }));
 }
 
-/** Q2-batch — grain (outlet × item × bulan), agregat identik Q2. */
+// ------------------------------------------------------------
+// COMPARE — resolusi nama item (guard route Bandingkan Item)
+// ------------------------------------------------------------
+
+/**
+ * Identitas item berdasarkan NAMA — guard /api/identitas-resto/
+ * compare: nama tak dikenal → 400 di route (bukan hasil ter-cache
+ * dengan item diam-diam hilang — idem guard outlet batch). Nama
+ * dipakai sebagai kunci mode compare karena autocomplete klien
+ * bekerja pada nama (item-search tidak mengirim id); idem
+ * item-trend (itemName param). Case-insensitive tidak dilakukan:
+ * nama dari autocomplete = nama persis di tabel.
+ */
+export async function queryItemsByName(
+  itemNames: string[],
+): Promise<Array<{ itemId: number; name: string }>> {
+  if (itemNames.length === 0) return [];
+  const rows = await withStatementTimeout((tx) => tx.$queryRaw<{
+    itemId: number | bigint; name: string;
+  }[]>`
+    SELECT id as "itemId", name FROM "Item"
+    WHERE name IN (${Prisma.join(itemNames)})
+  `);
+  return rows.map((r) => ({ itemId: toNum(r.itemId), name: r.name }));
+}
+
+/** Q2-batch — grain (outlet × item × bulan), agregat identik Q2.
+ *  `itemIds` (opsional) mempersempit ke item terpilih mode
+ *  Bandingkan Item — filter SET-BASED pada query yang sama (tanpa
+ *  round-trip tambahan); omit = seluruh item outlet (batch mode). */
 export async function queryOutletItemPeriodsBatch(
   outletCodes: string[],
   week: string,
   monthKeys: string[],
+  itemIds?: number[],
 ): Promise<Array<ItemPeriodAgg & { outletCode: string }>> {
   if (outletCodes.length === 0 || monthKeys.length === 0) return [];
+  const itemFilter = itemIds && itemIds.length > 0
+    ? Prisma.sql`AND ir."itemId" IN (${Prisma.join(itemIds)})`
+    : Prisma.empty;
   const rows = await withStatementTimeout((tx) => tx.$queryRaw<(ItemPeriodRawRow & { outletCode: string })[]>`
     SELECT
       o.code as "outletCode",
@@ -595,6 +628,7 @@ export async function queryOutletItemPeriodsBatch(
     WHERE ir."weekLabel" = ${week}
       AND sf."monthKey" IN (${Prisma.join(monthKeys)})
       AND o.code IN (${Prisma.join(outletCodes)})
+      ${itemFilter}
     GROUP BY o.code, ir."itemId", i.name, sf."monthKey"
     ORDER BY o.code ASC, sf."monthKey" DESC
   `);

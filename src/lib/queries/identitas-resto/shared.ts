@@ -51,6 +51,19 @@ export const BENCHMARK_TOP_ITEMS = 8;
  */
 export const IDENTITAS_BATCH_MAX_OUTLETS = 30;
 
+/**
+ * Batas jumlah item per permintaan Bandingkan Item (Identitas
+ * Compare). 12 = kompromi: cukup untuk satu keluarga item penuh
+ * (mis. semua varian minyak/bahan pokok yang dicurigai), sambil
+ * menjaga payload tetap terbaca (grid N item × M outlet; 12 × 30
+ * sel = 360 baris tabel) dan durasi komputasi dalam anggaran
+ * route (Q4 network mengambil SEMUA item terpilih sekaligus —
+ * set-based, jumlah round-trip tetap konstan). Jangan diubah
+ * tanpa membump CACHE_KEY_SCHEMA_VERSION (nilai ikut cache key
+ * via panjang daftar item — extra.items).
+ */
+export const ITEM_COMPARE_MAX_ITEMS = 12;
+
 // ------------------------------------------------------------
 // Thresholds — SEMUA berbasis aturan yang sudah ada (tidak ada
 // ambang baru tanpa dasar; dasarnya dicantumkan per konstanta).
@@ -476,6 +489,115 @@ export interface IdentitasRestoBatchResult {
     generatedAt: string;
     /** Keterbatasan batch-level (epistemic) — keterbatasan per outlet
      *  tetap di masing-masing result.meta.limitations. */
+    limitations: string[];
+  };
+}
+
+// ------------------------------------------------------------
+// COMPARE — Bandingkan Item (item khusus lintas resto/area)
+// ------------------------------------------------------------
+
+/**
+ * Benchmark SATU sel (item × outlet) mode Bandingkan Item.
+ *
+ * Semantik IDENTIK dengan BenchmarkItemRow bagian D (median bukan
+ * mean, FOCUS-EXCLUDE, UNIT-SYNC, GRAIN-SYNC) — dipisah sebagai
+ * tipe sendiri karena dua perbedaan bentuk, bukan makna:
+ *  1. nullable SATU TINGKAT (cell tanpa data outlet sendiri /
+ *     tanpa pembanding → null, bukan baris yang hilang diam-diam —
+ *     mode compare menampilkan SEMUA pasangan terpilih, sel kosong
+ *     adalah informasi);
+ *  2. tanpa unitNote/epistemicLabel (catatan satuan + LEMAH
+ *     dinaikkan ke level blok item — satu kalimat untuk seluruh
+ *     item, bukan diulang 30 kali per sel).
+ */
+export interface CompareBenchmarkCell {
+  /** Rata-rata |Σ qtyDeviasi| per periode outlet ini (null bila
+   *  outlet tidak punya baris item ini sama sekali). */
+  outletAvgPerPeriod: number | null;
+  outletPeriods: number;
+  /** Σ|qtyDeviasi| ÷ Σ|qtyBom| outlet ini (null bila BOM 0). */
+  outletDevBom: number | null;
+  areaMedianPerPeriod: number | null;
+  areaMedianDevBom: number | null;
+  areaComparable: number;
+  networkMedianPerPeriod: number | null;
+  networkMedianDevBom: number | null;
+  /** Resto PEMBANDING (≠ outlet ini, satuan sama, dengan data
+   *  item) dalam scope filter — FOCUS-EXCLUDE + UNIT-SYNC. */
+  networkComparable: number;
+  /** % pembanding yang lebih RENDAH dari outlet ini. */
+  percentilePct: number | null;
+  /** Pembanding dikeluarkan karena satuan ≠ outlet ini. */
+  unitExcluded: number;
+  /** comparable < BENCHMARK_MIN_COMPARABLE → LEMAH. */
+  weak: boolean;
+}
+
+/** Posisi outlet vs median jaringan (penjumlahan sederhana untuk
+ *  pembacaan cepat manajemen — bukan verdict baru, derivasi murni
+ *  dari outletAvgPerPeriod vs networkMedianPerPeriod). */
+export type CompareVsNetwork = 'DI_ATAS' | 'SESUAI' | 'DI_BAWAH' | 'TIDAK_TERBANDING';
+
+/** SATU sel perbandingan (item × outlet). */
+export interface CompareCell {
+  outletCode: string;
+  outletName: string | null;
+  outletArea: string | null;
+  /** Kebiasaan outlet untuk item INI (mesin classifyItemHabit yang
+   *  sama dengan bagian B — dipakai ulang, bukan disalin). Semua
+   *  null/0 bila outlet tidak punya baris item ini (data terbatas —
+   *  sel tetap tampil, bukan baris hilang). */
+  habit: ItemHabitRow | null;
+  /** Σ qty Waste/Susut/Trial item ini di outlet ini (jendela,
+   *  satuan item — tidak pernah dijumlah lintas item). */
+  wasteQty: number;
+  susutQty: number;
+  trialQty: number;
+  benchmark: CompareBenchmarkCell | null;
+  /** Derivasi outletAvg vs networkMedian (null-safe). */
+  vsNetwork: CompareVsNetwork;
+  /** Urutan dalam blok item (1 = |deviasi| terbesar; null bila
+   *  outlet tanpa data item). */
+  rank: number | null;
+}
+
+/** SATU blok perbandingan = satu item terpilih × seluruh outlet. */
+export interface CompareItemBlock {
+  itemId: number;
+  item: string;
+  /** Satuan tampilan (dari baris outlet mana pun yang punya data;
+   *  null bila tidak ada baris sama sekali). */
+  satuan: string | null;
+  /** Urut |deviasi| total menurun (deterministik, tie-break kode). */
+  cells: CompareCell[];
+  /** Outlet pembanding berbeda satuan pada item ini — PEERS unik
+   *  yang signature satuanannya tidak cocok dengan signature outlet
+   *  terpilih MANA PUN (tidak pernah jadi pembanding sah untuk
+   *  sel manapun; unitExcluded per sel di benchmark masing-masing). */
+  unitExcludedTotal: number;
+  /** Catatan LEMAH per item (satu kalimat untuk seluruh blok). */
+  weakNote: string | null;
+}
+
+/**
+ * Payload /api/identitas-resto/compare.
+ *
+ * User memasukkan item KHUSUS (bukan hanya item prioritas hasil
+ * seleksi otomatis top-deviasi) → dibandingkan lintas resto/area
+ * yang dipilih. Perhitungan per outlet TIDAK digabung (idem spec
+ * multi-outlet catatan B): setiap sel dihitung dengan mesin
+ * kebiasaan + benchmark yang sama dengan mode tunggal.
+ */
+export interface IdentitasItemCompareResult {
+  window: IdentitasWindowMeta;
+  /** Item terpilih urut abjad nama (deterministik — cache key
+   *  memakai daftar terurut sama). */
+  items: CompareItemBlock[];
+  /** Outlet terpilih urut kode menaik. */
+  outlets: Array<{ code: string; name: string | null; area: string | null }>;
+  meta: {
+    generatedAt: string;
     limitations: string[];
   };
 }

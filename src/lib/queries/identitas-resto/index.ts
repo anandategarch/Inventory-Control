@@ -56,10 +56,12 @@ export {
   queryOutletIdentities,
   queryOutletItemPeriodsBatch,
   queryOutletPeriodsBatch,
+  queryItemsByName,
 } from './query';
 export type {
   IdentitasRestoResult,
   IdentitasRestoBatchResult,
+  IdentitasItemCompareResult,
   ItemHabitRow,
   WstProfile,
   WstMetricProfile,
@@ -72,12 +74,21 @@ export type {
   TimelinePoint,
   NarrativeSection,
   NarrativeSentence,
+  CompareCell,
+  CompareItemBlock,
+  CompareBenchmarkCell,
+  CompareVsNetwork,
 } from './shared';
 // BATCH (multi-outlet) — orchestrator + params type. Route-level
 // export; komponen klien tetap `import type` dari './shared'
 // (BUNDLE-SAFE PRICE-1).
 export { queryIdentitasRestoBatch } from './batch';
 export type { IdentitasRestoBatchParams } from './batch';
+// COMPARE (bandingkan item khusus) — orchestrator + pure compute.
+// Route-level export; komponen klien tetap `import type` dari
+// './shared' (BUNDLE-SAFE PRICE-1).
+export { queryIdentitasItemCompare, computeCompareResult } from './compare';
+export type { IdentitasItemCompareParams, ComputeCompareInput } from './compare';
 
 export interface IdentitasRestoParams {
   monthLabel: string;

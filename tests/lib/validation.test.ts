@@ -14,6 +14,7 @@ import {
   peerComparisonItemsQuerySchema,
   peerComparisonTrendQuerySchema,
   exportReportQuerySchema,
+  identitasItemCompareQuerySchema,
   dataDeleteQuerySchema,
   dataGetQuerySchema,
   picPostBodySchema,
@@ -193,10 +194,81 @@ describe('peerComparisonItemsQuerySchema + peerComparisonTrendQuerySchema', () =
   });
 });
 
+describe('identitasItemCompareQuerySchema — Bandingkan Item', () => {
+  // /api/identitas-resto/compare — items dipisah PIPE (nama item bisa
+  // mengandung KOMA: "TEH BOTOL, 250ML" — pipe tidak muncul di nama),
+  // 1..12 item, outlets 1..30 idem batch.
+  it('accepts valid params (2 items PIPE + 2 outlets koma)', () => {
+    const r = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      items: 'Teh|Kopi',
+      outlets: 'A1,B2',
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it('accepts item names containing commas (alasan separator PIPE)', () => {
+    const r = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      items: 'TEH BOTOL, 250ML|Kopi',
+      outlets: 'A1',
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it('rejects > 12 items (cap batch compare)', () => {
+    const many = Array.from({ length: 13 }, (_, i) => `Item${i}`).join('|');
+    const r = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      items: many,
+      outlets: 'A1',
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it('rejects > 30 outlets (idem batch cap)', () => {
+    const many = Array.from({ length: 31 }, (_, i) => `O${i}`).join(',');
+    const r = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      items: 'Teh',
+      outlets: many,
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it('rejects control chars in items (cache-key poisoning C4)', () => {
+    const r = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      items: 'Teh\x1fKopi',
+      outlets: 'A1',
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it('rejects missing items / outlets (wajib — bukan opsional idem batch)', () => {
+    const noItems = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      outlets: 'A1',
+    });
+    expect(noItems.success).toBe(false);
+    const noOutlets = identitasItemCompareQuerySchema.safeParse({
+      month: 'Juli 2026',
+      week: 'WEEK 4',
+      items: 'Teh',
+    });
+    expect(noOutlets.success).toBe(false);
+  });
+});
+
 describe('exportReportQuerySchema', () => {
   // FIX (BUG-3-a C6, test left stale by the validation.ts change — verified
   // pre-existing red before BUG-3-FIX-A via git stash): sections are now
-  // validated against the real keys. EXPORT-TRIM: the 6 keys are
   // exec/growth/topItems/variance/itemTrend/trend. The old fixture used
   // 'summary,pareto', which the strict refine correctly REJECTS. Fixture
   // kept + a rejection case for the old silent-typo behavior.

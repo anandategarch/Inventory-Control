@@ -23,12 +23,26 @@
 //      detail A-F (komponen kartu existing dipakai ulang — keenam
 //      bagian + perhitungan tidak berubah).
 //
+//  BANDINGKAN ITEM (view 'compare' — permintaan lanjutan user:
+//  "jangan hanya item prioritas… kalau aku request bisa masukan
+//  item khusus jadi nanti bisa semacam compare gitu per area atau
+//  per resto yang aku pilih"):
+//    · View toggle 'resto' | 'compare' — state TAB-LOKAL store
+//      compare (bertahan re-render, tidak saling menimpa state
+//      seleksi batch; dua state sengaja TERPISAH — ganti mode
+//      tidak membawa sisa seleksi lama).
+//    · Item khusus = autocomplete nama persis data (ItemPicker,
+//      cap 12) — item TIDAK harus item prioritas top-deviasi.
+//    · Cakupan = resto pilihan / satu area (pola identik batch).
+//    · Grid hasil per item / per resto + rollup area, sel =
+//      kebiasaan bagian B + benchmark bagian D (mesin yang sama).
+//
 //  States: NoPeriod → NoSelection → Loading → Error (retry) →
-//  ScopeBar + IdentitasBatchList.
+//  ScopeBar + list/grid.
 // ============================================================
 
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { Fingerprint, ListChecks, RefreshCw } from 'lucide-react';
+import { Fingerprint, GitCompareArrows, ListChecks, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/dashboard/shared';
@@ -38,9 +52,17 @@ import { useStatus } from '@/hooks/useAnalysis';
 import { useOutletPickerOptions, filterOutletsByScope } from '@/hooks/useOutletPickerOptions';
 import { useIdentitasBatchStore, IDENTITAS_BATCH_UI_MAX } from '@/hooks/useIdentitasBatchStore';
 import { useIdentitasRestoBatch } from '@/hooks/useIdentitasRestoBatch';
+import {
+  useIdentitasCompareStore,
+  ITEM_COMPARE_UI_MAX,
+  COMPARE_UI_OUTLET_MAX,
+} from '@/hooks/useIdentitasCompareStore';
+import { useIdentitasItemCompare } from '@/hooks/useIdentitasItemCompare';
 import { IDENTITAS_WINDOW_MONTHS } from '@/lib/queries/identitas-resto/shared';
 import { BatchScopeBar } from './BatchScopeBar';
 import { IdentitasBatchList } from './IdentitasBatchList';
+import { ItemCompareBar } from './ItemCompareBar';
+import { ItemCompareGrid } from './ItemCompareGrid';
 
 // ------------------------------------------------------------
 // Early-return states (NoOutletCard/NoPeriodCard idiom —
@@ -59,6 +81,26 @@ function NoSelectionCard() {
           <p className="text-xs text-muted-foreground/60 mt-1 max-w-md">
             Analisis bersama: pilih beberapa resto manual, atau seluruh resto dalam satu area — hasilnya daftar identitas
             (maks {IDENTITAS_BATCH_UI_MAX} resto per analisis) dengan detail per resto.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function NoCompareSelectionCard() {
+  return (
+    <Card className="overflow-hidden shadow-md shadow-black/5 dark:shadow-black/20">
+      <CardContent className="py-16 text-center">
+        <div className="flex flex-col items-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground/50">
+            <GitCompareArrows className="h-7 w-7" />
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">Pilih item khusus + resto/area untuk membandingkan</p>
+          <p className="text-xs text-muted-foreground/60 mt-1 max-w-md">
+            Masukkan item apa pun (maks {ITEM_COMPARE_UI_MAX} — tidak harus item prioritas), lalu pilih resto manual atau
+            satu area ({COMPARE_UI_OUTLET_MAX} resto maks) — hasilnya perbandingan kebiasaan &amp; benchmark item
+            tersebut di tiap resto.
           </p>
         </div>
       </CardContent>
@@ -120,19 +162,30 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
     })),
   );
 
+  const { identitasView, setIdentitasView } = useIdentitasCompareStore(
+    useShallow((s) => ({
+      identitasView: s.identitasView,
+      setIdentitasView: s.setIdentitasView,
+    })),
+  );
+  const compareStore = useIdentitasCompareStore(
+    useShallow((s) => ({
+      selectedItems: s.selectedItems,
+      compareScopeMode: s.compareScopeMode,
+      compareSelectedOutlets: s.compareSelectedOutlets,
+      compareSelectedArea: s.compareSelectedArea,
+    })),
+  );
+
   // Opsi mode multi — outlet yang lolos filter GLOBAL (konsistensi
-  // picker tab Resto, BUG-FE-2 — dropdown tidak menawarkan outlet
-  // yang disembunyikan filter aktif). Mode area memakai SEMUA
-  // outlet dari /api/status (cache react-query yang sama — tanpa
-  // request tambahan).
+  // picker tab Resto, BUG-FE-2). Mode area memakai SEMUA
+  // outlet dari /api/status (cache react-query yang sama).
   const outletOptions = useOutletPickerOptions();
   const { data: status } = useStatus();
   const allOutlets = useMemo(() => status?.outlets ?? [], [status?.outlets]);
 
   // Deep-link seed: ?tab=identitas&outlet=X → focusOutlet (restore
   // page.tsx) di-seed SEKALI saat mount jika seleksi masih kosong.
-  // Mount-once + ref guard — focusOutlet berubah SETELAHNYA tidak
-  // menimpa pilihan user (kopling satu arah, sekali jalan).
   const seeded = useRef(false);
   useEffect(() => {
     if (!seeded.current && focusOutlet && selectedOutlets.length === 0) {
@@ -141,9 +194,8 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
     }
   }, [focusOutlet, selectedOutlets.length, setSelectedOutlets]);
 
-  // Outlet efektif per mode:
-  //  · multi  — pilihan manual eksplisit (dibatasi kode yang masih
-  //    ada di data; kode terhapus → route 400 dengan pesan jelas);
+  // Outlet efektif per mode (mode resto-list):
+  //  · multi  — pilihan manual eksplisit;
   //  · area   — resolusi LIVE area terpilih × kelompok/PIC global
   //    (cap 30, urut abjad kode — deterministik).
   const effectiveOutlets = useMemo(() => {
@@ -158,9 +210,24 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
     return selectedOutlets.filter((c) => known.has(c));
   }, [scopeMode, selectedArea, selectedOutlets, allOutlets, pic, kelompok]);
 
+  // Outlet efektif mode compare (pola identik, state TERPISAH).
+  const effectiveCompareOutlets = useMemo(() => {
+    if (compareStore.compareScopeMode === 'area') {
+      if (!compareStore.compareSelectedArea) return [];
+      return filterOutletsByScope(allOutlets, compareStore.compareSelectedArea, pic, kelompok)
+        .map((o) => o.code)
+        .sort((a, b) => a.localeCompare(b))
+        .slice(0, COMPARE_UI_OUTLET_MAX);
+    }
+    const known = new Set(allOutlets.map((o) => o.code));
+    return compareStore.compareSelectedOutlets.filter((c) => known.has(c));
+  }, [compareStore.compareScopeMode, compareStore.compareSelectedArea, compareStore.compareSelectedOutlets, allOutlets, pic, kelompok]);
+
   // Scope populasi jaringan (idem semantics route tunggal): mode
   // area → area lokal terpilih; mode multi → area FilterBar global.
   const areaScope = scopeMode === 'area' ? selectedArea : area;
+  const compareAreaScope =
+    compareStore.compareScopeMode === 'area' ? compareStore.compareSelectedArea : area;
 
   const batch = useIdentitasRestoBatch({
     outlets: effectiveOutlets,
@@ -171,12 +238,22 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
     pic,
   });
 
+  const compare = useIdentitasItemCompare({
+    items: compareStore.selectedItems,
+    outlets: effectiveCompareOutlets,
+    month: monthLabel,
+    week: currentWeek,
+    area: compareAreaScope,
+    kelompok,
+    pic,
+  });
+
   const data = batch.data;
   const hasSelection = effectiveOutlets.length > 0;
+  const hasCompareSelection =
+    compareStore.selectedItems.length > 0 && effectiveCompareOutlets.length > 0;
 
-  // URL export Excel — param SAMA dengan permintaan batch (endpoint
-  // export membaca entri cache yang sama; tidak ada rekomputasi
-  // bila daftar baru dimuat). Hanya tersedia saat ada data.
+  // URL export Excel (batch) — param SAMA dengan permintaan batch.
   const exportUrl = useMemo(() => {
     if (!monthLabel || !currentWeek || effectiveOutlets.length === 0) return null;
     const p = new URLSearchParams();
@@ -189,12 +266,33 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
     return `/api/identitas-resto/batch/export?${p.toString()}`;
   }, [monthLabel, currentWeek, effectiveOutlets, areaScope, kelompok, pic]);
 
-  // Baris konteks jendela — idem mode tunggal (bulan/minggu,
-  // bulan dengan data ≥1 outlet, maks jendela).
+  // URL export Excel (compare) — param SAMA dengan permintaan
+  // compare (items PIPE — nama item bisa mengandung koma).
+  const compareExportUrl = useMemo(() => {
+    if (!monthLabel || !currentWeek || !hasCompareSelection) return null;
+    const p = new URLSearchParams();
+    p.set('items', [...compareStore.selectedItems].sort((a, b) => a.localeCompare(b)).join('|'));
+    p.set('outlets', [...effectiveCompareOutlets].sort((a, b) => a.localeCompare(b)).join(','));
+    p.set('month', monthLabel);
+    p.set('week', currentWeek);
+    if (compareAreaScope) p.set('area', compareAreaScope);
+    if (kelompok) p.set('kelompok', kelompok);
+    if (pic) p.set('pic', pic);
+    return `/api/identitas-resto/compare/export?${p.toString()}`;
+  }, [monthLabel, currentWeek, hasCompareSelection, compareStore.selectedItems, effectiveCompareOutlets, compareAreaScope, kelompok, pic]);
+
+  // Baris konteks jendela — idem mode tunggal.
   const windowInfo = data ? (
     <p className="min-w-0 flex-1 text-[11px] text-muted-foreground tabular-nums">
       Jendela: {data.window.months.length} bulan ({data.window.monthLabel}, {data.window.weekLabel}) ·{' '}
       {data.window.monthsWithData} bulan dengan data · maks {data.window.windowMonths}
+    </p>
+  ) : undefined;
+
+  const compareWindowInfo = compare.data ? (
+    <p className="min-w-0 flex-1 text-[11px] text-muted-foreground tabular-nums">
+      Jendela: {compare.data.window.months.length} bulan ({compare.data.window.monthLabel}, {compare.data.window.weekLabel}) ·{' '}
+      {compare.data.window.monthsWithData} bulan dengan data
     </p>
   ) : undefined;
 
@@ -203,12 +301,39 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
       <SectionHeader
         icon={<Fingerprint className="h-4 w-4 text-muted-foreground" />}
         title="Identitas Resto (Outlet Fingerprint)"
-        description="Profil perilaku resto lintas periode — kebiasaan deviasi per item, karakter Waste/Susut/Trial, posisi vs resto lain, dan evolusinya. Analisis satu resto atau banyak resto sekaligus (pilih manual / per area); periode mengikuti FilterBar."
+        description="Profil perilaku resto lintas periode — kebiasaan deviasi per item, karakter Waste/Susut/Trial, posisi vs resto lain, dan evolusinya. Analisis satu resto atau banyak resto sekaligus (pilih manual / per area); atau bandingkan item khusus pilihan Anda lintas resto/area. Periode mengikuti FilterBar."
       />
+
+      {/* View toggle — Identitas Resto (daftar per resto) vs
+          Bandingkan Item (grid per item khusus). State tab-lokal. */}
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
+        <div className="inline-flex rounded-md border bg-background p-0.5 shrink-0" role="group" aria-label="Mode tampilan tab identitas">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={identitasView === 'resto'}
+            className={`h-7 rounded-[5px] px-3 text-xs gap-1.5 ${identitasView === 'resto' ? 'bg-muted font-medium' : 'text-muted-foreground'}`}
+            onClick={() => setIdentitasView('resto')}
+          >
+            <Fingerprint className="h-3.5 w-3.5" /> Identitas Resto
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={identitasView === 'compare'}
+            className={`h-7 rounded-[5px] px-3 text-xs gap-1.5 ${identitasView === 'compare' ? 'bg-muted font-medium' : 'text-muted-foreground'}`}
+            onClick={() => setIdentitasView('compare')}
+          >
+            <GitCompareArrows className="h-3.5 w-3.5" /> Bandingkan Item
+          </Button>
+        </div>
+      </div>
 
       {!monthLabel || !currentWeek ? (
         <NoPeriodCard />
-      ) : (
+      ) : identitasView === 'resto' ? (
         <>
           <BatchScopeBar
             outletOptions={outletOptions}
@@ -241,6 +366,43 @@ export const IdentitasRestoSection = memo(function IdentitasRestoSection() {
             </Card>
           ) : data ? (
             <IdentitasBatchList data={data} exportUrl={exportUrl} />
+          ) : null}
+        </>
+      ) : (
+        <>
+          <ItemCompareBar
+            outletOptions={outletOptions}
+            allOutlets={allOutlets}
+            kelompok={kelompok}
+            pic={pic}
+            monthLabel={monthLabel}
+            currentWeek={currentWeek}
+            windowInfo={compareWindowInfo}
+            isFetching={compare.isFetching && hasCompareSelection}
+          />
+
+          {!hasCompareSelection ? (
+            <NoCompareSelectionCard />
+          ) : compare.isLoading && !compare.data ? (
+            <IdentitasBatchSkeleton />
+          ) : compare.isError ? (
+            <Card className="overflow-hidden border-red-200/70 dark:border-red-900/60">
+              <CardContent className="py-12 text-center">
+                <div className="flex flex-col items-center">
+                  <p className="text-sm text-red-700 dark:text-red-400 font-medium">Gagal Memuat Perbandingan Item</p>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-md">
+                    {compare.error instanceof Error && compare.error.message
+                      ? compare.error.message
+                      : 'Terjadi kesalahan tak dikenal.'}
+                  </p>
+                  <Button onClick={() => void compare.refetch()} variant="outline" size="sm" className="mt-3">
+                    <RefreshCw className="h-3.5 w-3.5" /> Coba Lagi
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : compare.data ? (
+            <ItemCompareGrid data={compare.data} exportUrl={compareExportUrl} />
           ) : null}
         </>
       )}
