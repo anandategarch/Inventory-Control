@@ -243,6 +243,12 @@ export async function invalidateAnalysisCache(): Promise<void> {
     // rows or the multi-outlet list serves pre-mutation data for the
     // full 30-min TTL (plus the SWR stale window).
     'identitas-resto-batch',
+    // IDENTITAS-COMPARE: /api/identitas-resto/compare — Bandingkan
+    // Item (item khusus lintas resto/area). Own entry REQUIRED for
+    // the same prefix-gap reason as 'identitas-resto-batch' above
+    // ('identitas-resto-compare\x1f' is not covered by
+    // 'identitas-resto\x1f' or 'identitas-resto-batch\x1f').
+    'identitas-resto-compare',
   ];
   await Promise.all(routes.map(r => invalidateCache(`${r}\x1f`)));
 }

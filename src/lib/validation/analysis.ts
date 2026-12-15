@@ -26,7 +26,7 @@ import {
 // IDENTITAS-BATCH: batas jumlah outlet — dari modul PURE shared
 // (zero imports — aman untuk graph validasi; bukan value-import
 // barrel queries yang menyeret rantai server).
-import { IDENTITAS_BATCH_MAX_OUTLETS } from '@/lib/queries/identitas-resto/shared';
+import { IDENTITAS_BATCH_MAX_OUTLETS, ITEM_COMPARE_MAX_ITEMS } from '@/lib/queries/identitas-resto/shared';
 
 // /api/analysis?month=&week=&compareWeek=&area=&kelompok=&outlet=&item=&pic=
 export const analysisQuerySchema = z.object({
@@ -184,6 +184,56 @@ export const identitasRestoBatchQuerySchema = z.object({
       `outlets: 1-${IDENTITAS_BATCH_MAX_OUTLETS} kode outlet per permintaan`,
     )
     .optional(),
+  area: areaSchema,
+  kelompok: kelompokSchema,
+  pic: picSchema,
+});
+
+// /api/identitas-resto/compare?month=&week=&items=A|B|C&outlets=X,Y&area=&kelompok=&pic=
+// (IDENTITAS BANDINGKAN ITEM — item KHUSUS terpilih user dibandingkan
+// lintas resto/area terpilih; kebiasaan per sel via mesin bagian B,
+// benchmark per sel via logika bagian D — dipakai ulang). `items`
+// = daftar NAMA ITEM dipisah PIPE '|' — bukan koma: nama item bisa
+// mengandung koma ("TEH BOTOL, 250ML"); pipe tidak muncul pada nama
+// item (string_agg satuanSig memakainya sebagai delimiter internal
+// dan sudah dibersihkan dari input user). Gate kontrol-char pada
+// string penuh (cache-key poisoning C4). Batas jumlah:
+// 1..ITEM_COMPARE_MAX_ITEMS (route memvalidasi eksistensi SEMUA
+// nama via Item table — guard → 400, bukan hasil ter-cache dengan
+// item diam-diam hilang).
+export const identitasItemCompareQuerySchema = z.object({
+  month: monthLabelSchema,
+  week: weekLabelSchema,
+  items: z.string()
+    .min(1)
+    .max(4000)
+    .refine(noControlChars)
+    .refine(
+      (v) => {
+        const names = v.split('|').map((s) => s.trim()).filter(Boolean);
+        return names.length >= 1 && names.length <= ITEM_COMPARE_MAX_ITEMS;
+      },
+      `items: 1-${ITEM_COMPARE_MAX_ITEMS} nama item per permintaan (dipisah |)`,
+    )
+    .refine(
+      (v) => v.split('|').every((s) => s.trim().length >= 1 && s.trim().length <= 200),
+      'items: setiap nama item 1-200 karakter',
+    ),
+  outlets: z.string()
+    .min(1)
+    .max(2000)
+    .regex(
+      /^[A-Za-z0-9.]+(\s*,\s*[A-Za-z0-9.]+)*$/,
+      'outlets: daftar kode outlet dipisah koma (alfanumerik + titik)',
+    )
+    .refine(noControlChars)
+    .refine(
+      (v) => {
+        const codes = v.split(',').map((s) => s.trim()).filter(Boolean);
+        return codes.length >= 1 && codes.length <= IDENTITAS_BATCH_MAX_OUTLETS;
+      },
+      `outlets: 1-${IDENTITAS_BATCH_MAX_OUTLETS} kode outlet per permintaan`,
+    ),
   area: areaSchema,
   kelompok: kelompokSchema,
   pic: picSchema,
