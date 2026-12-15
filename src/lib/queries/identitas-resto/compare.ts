@@ -54,7 +54,6 @@ import {
   type CompareVsNetwork,
   type IdentitasItemCompareResult,
   type IdentitasWindowMeta,
-  type ItemHabitRow,
   type ItemPeriodAgg,
   type NetworkItemAgg,
 } from './shared';
@@ -301,8 +300,10 @@ export function computeCompareResult(input: ComputeCompareInput): IdentitasItemC
     }
 
     // Catatan LEMAH blok: seluruh sel ber-benchmark LEMAH.
-    const benchCells = cells.filter((c) => c.benchmark != null);
-    const weakNote = benchCells.length > 0 && benchCells.every((c) => c.benchmark!.weak)
+    const benchCells = cells
+      .map((c) => c.benchmark)
+      .filter((b): b is CompareBenchmarkCell => b != null);
+    const weakNote = benchCells.length > 0 && benchCells.every((b) => b.weak)
       ? `Kesimpulan benchmark LEMAH untuk "${itemName}": resto pembanding (satuan sama) < ${BENCHMARK_MIN_COMPARABLE} pada seluruh outlet terpilih.`
       : null;
 
