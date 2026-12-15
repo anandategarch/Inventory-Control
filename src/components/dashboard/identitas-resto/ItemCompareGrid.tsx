@@ -38,7 +38,7 @@ import type {
   CompareVsNetwork,
   IdentitasItemCompareResult,
 } from '@/lib/queries/identitas-resto/shared';
-import { fmtDecimal } from '@/lib/format';
+import { fmtNumFixed } from '@/lib/format';
 import { SectionShell, EmptyRow, KategoriBadge, ScrollableHint, TrendTagView, arahCls, arahLabel, pct1 } from './parts';
 
 const headCls = 'text-xs font-semibold uppercase tracking-wider h-9 px-3 whitespace-nowrap';
@@ -105,9 +105,10 @@ function WstQtyView({ cell }: { cell: CompareCell }) {
   if (shown.length === 0) return <span className="text-muted-foreground">–</span>;
   return (
     <span className="tabular-nums" title="Σ qty Waste/Susut/Trial item ini di outlet ini (jendela)">
+      {/* IDENTITAS-FMT: qty bisa ≥ 1.000 — pemisah ribuan id-ID. */}
       {shown.map((p) => (
         <span key={p.k} className="mr-1.5">
-          <span className="text-muted-foreground">{p.k}</span> {fmtDecimal(p.v, 1)}
+          <span className="text-muted-foreground">{p.k}</span> {fmtNumFixed(p.v, 1)}
         </span>
       ))}
     </span>
@@ -118,7 +119,7 @@ function WstQtyView({ cell }: { cell: CompareCell }) {
 function NumCell({ value, digits = 2 }: { value: number | null; digits?: number }) {
   return (
     <span className="tabular-nums">
-      {value == null ? <span className="text-muted-foreground">–</span> : fmtDecimal(value, digits)}
+      {value == null ? <span className="text-muted-foreground">–</span> : fmtNumFixed(value, digits)}
     </span>
   );
 }
@@ -194,7 +195,7 @@ function AreaRollupStrip({ cells }: { cells: CompareCell[] }) {
         <span key={r.area} className="text-[11px] text-muted-foreground tabular-nums min-w-0">
           <span className="font-medium text-foreground/80">{r.area}</span>
           {' '}· {r.withData}/{r.outletCount} resto berdata
-          {r.medianTotal != null && <> · median Σdev {fmtDecimal(r.medianTotal, 1)}</>}
+          {r.medianTotal != null && <> · median Σdev {fmtNumFixed(r.medianTotal, 1)}</>}
           {r.diAtasCount > 0 && (
             <span className="text-red-700 dark:text-red-400"> · {r.diAtasCount} di atas jaringan</span>
           )}

@@ -30,6 +30,28 @@ export function fmtDecimal(n: number, digits: number): string {
   return n.toFixed(digits).replace('.', ',');
 }
 
+// ============================================================
+//  fmtNumFixed — fixed-decimals number WITH id-ID thousand
+//  separators ("12.345,67"), null-safe ('–').
+//  --------------------------------------------------------
+//  FIX (IDENTITAS-FMT): sel tabel qty pada tab Identitas Resto
+//  (Kebiasaan Deviasi, Benchmark, Habit vs Anomaly, Bandingkan
+//  Item, Timeline) memakai fmtDecimal yang TANPA pemisah ribuan —
+//  nilai ≥ 1.000 tampil "12345,67" (sulit dipindai). Helper ini
+//  menambahkan pengelompokan digit id-ID (titik ribuan, koma
+//  desimal) — konsisten dengan fmtNum(non-compact), FORMAT_PRESETS
+//  num1/num2/num3, dan naratif server (Intl.NumberFormat id-ID).
+//  fmtDecimal TETAP dipakai untuk nilai terikat (persen 0-100,
+//  z-score) di mana pengelompokan tidak pernah relevan.
+// ============================================================
+export function fmtNumFixed(v: number | null | undefined, digits: number): string {
+  if (v == null || isNaN(v) || !isFinite(v)) return '–';
+  return v.toLocaleString('id-ID', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 export function fmtIDR(v: number | null | undefined, compact = true): string {
   // FIX (BUG 3): Guard Infinity — isNaN(Infinity) is false, so it bypassed the guard
   if (v == null || isNaN(v) || !isFinite(v)) return '–';

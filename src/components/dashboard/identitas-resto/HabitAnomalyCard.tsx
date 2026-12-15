@@ -18,7 +18,7 @@
 import { memo } from 'react';
 import { Activity } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { fmtIDR, fmtDecimal } from '@/lib/format';
+import { fmtIDR, fmtNumFixed } from '@/lib/format';
 import type { HabitAnomalySection, ZMetricRow } from '@/lib/queries/identitas-resto/shared';
 import { SectionShell, EmptyRow, ScrollableHint } from './parts';
 
@@ -88,14 +88,16 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
                       — flag TANPA_NILAI ada persis untuk kasus ini).
                       Kontrak rumah: null → '–', tidak pernah "NaN"/0 palsu.
                       Nilai server tidak disentuh — hanya penampilan. */}
-                  {m.current == null ? '–' : m.unit === 'Rp' ? fmtIDR(m.current) : fmtDecimal(m.current, 2)}
+                  {/* IDENTITAS-FMT: qty bisa ≥ 1.000 — pemisah ribuan
+                      id-ID; nilai & satuan tidak berubah. */}
+                  {m.current == null ? '–' : m.unit === 'Rp' ? fmtIDR(m.current) : fmtNumFixed(m.current, 2)}
                 </TableCell>
                 {/* DESKTOP-UIUX: Mean Riwayat mengikuti SATUAN metrik —
                     dulu diformat fmtIDR untuk semua baris sehingga mean
                     metrik qty/rasio tampil sebagai "Rp" (salah satuan).
                     Nilai & rumus tidak berubah; hanya presentasi. */}
                 <TableCell className="px-3 py-2 text-xs text-right tabular-nums text-muted-foreground">
-                  {m.mean == null ? '–' : m.unit === 'Rp' ? fmtIDR(m.mean) : fmtDecimal(m.mean, 2)}
+                  {m.mean == null ? '–' : m.unit === 'Rp' ? fmtIDR(m.mean) : fmtNumFixed(m.mean, 2)}
                 </TableCell>
                 <TableCell
                   className={`px-3 py-2 text-xs text-right tabular-nums font-semibold ${
@@ -108,7 +110,7 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
                           : 'text-emerald-700 dark:text-emerald-400'
                   }`}
                 >
-                  {m.z == null ? '–' : fmtDecimal(m.z, 2)}
+                  {m.z == null ? '–' : fmtNumFixed(m.z, 2)}
                 </TableCell>
                 <TableCell className="px-3 py-2 text-xs text-right tabular-nums text-muted-foreground">{m.n}</TableCell>
                 <TableCell className="px-3 py-2 text-xs">{flagView(m.flag)}</TableCell>
@@ -130,7 +132,7 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
                       {it.satuan && <span className="block text-[10px] text-muted-foreground font-normal">{it.satuan}</span>}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-xs text-right tabular-nums">
-                      {it.currentQty == null ? '–' : fmtDecimal(it.currentQty, 2)}
+                      {it.currentQty == null ? '–' : fmtNumFixed(it.currentQty, 2)}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-xs text-right text-muted-foreground">–</TableCell>
                     <TableCell
@@ -144,7 +146,7 @@ export const HabitAnomalyCard = memo(function HabitAnomalyCard({ section }: { se
                               : 'text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
-                      {it.z == null ? '–' : fmtDecimal(it.z, 2)}
+                      {it.z == null ? '–' : fmtNumFixed(it.z, 2)}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-xs text-right tabular-nums text-muted-foreground">{it.n}</TableCell>
                     <TableCell className="px-3 py-2 text-xs">{flagView(it.flag)}</TableCell>

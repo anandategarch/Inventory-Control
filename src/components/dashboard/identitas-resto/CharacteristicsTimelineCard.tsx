@@ -33,7 +33,7 @@
 import { memo, useMemo } from 'react';
 import { GitBranch } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { fmtIDR, fmtDecimal } from '@/lib/format';
+import { fmtIDR, fmtNumFixed } from '@/lib/format';
 import type { TimelinePoint, TimelineSection, WstKey } from '@/lib/queries/identitas-resto/shared';
 import { SectionShell, EmptyRow, MiniBar, ScrollableHint, TrendTagView, wstMeta } from './parts';
 
@@ -142,12 +142,13 @@ export const CharacteristicsTimelineCard = memo(function CharacteristicsTimeline
                       {p.topDevItem ? (
                         <p
                           className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]"
-                          title={`${p.topDevItem}${p.topDevQty != null ? ` (±${fmtDecimal(p.topDevQty, 2)} ${p.topDevSatuan ?? 'unit'})` : ''}`}
+                          title={`${p.topDevItem}${p.topDevQty != null ? ` (±${fmtNumFixed(p.topDevQty, 2)} ${p.topDevSatuan ?? 'unit'})` : ''}`}
                         >
                           <span className="font-medium">{p.topDevItem}</span>
                           {p.topDevQty != null && (
                             <span className="text-muted-foreground">
-                              {' '}(±{fmtDecimal(p.topDevQty, 2)} {p.topDevSatuan ?? 'unit'})
+                              {/* IDENTITAS-FMT: qty bisa ≥ 1.000 — pemisah ribuan id-ID. */}
+                              {' '}(±{fmtNumFixed(p.topDevQty, 2)} {p.topDevSatuan ?? 'unit'})
                             </span>
                           )}
                         </p>
