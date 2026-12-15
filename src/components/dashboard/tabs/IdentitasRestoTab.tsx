@@ -3,11 +3,15 @@
 // ============================================================
 //  IdentitasRestoTab — tab shell (RestoTab/PeerTab pattern)
 //  --------------------------------------------------------
-//  Tipis: konten berat (6 kartu) di-lazy-load dari section utama
-//  (dynamic import ssr:false — charts/recharts butuh window).
-//  Tidak menerima `data` prop — self-fetch via useIdentitasResto
-//  (pattern WasteTab/PeerTab; payload /api/analysis TIDAK memuat
-//  data lintas-bulan per outlet).
+//  Tipis: konten berat (scope bar + daftar multi-outlet + detail
+//  6 bagian A-F) di-lazy-load dari section utama (dynamic import
+//  ssr:false — charts/recharts butuh window). Tidak menerima
+//  `data` prop — self-fetch via useIdentitasRestoBatch (pattern
+//  WasteTab/PeerTab; payload /api/analysis TIDAK memuat data
+//  lintas-bulan per outlet). Endpoint tunggal /api/identitas-resto
+//  tetap tersedia (kontrak server); hook klien tunggalnya
+//  dihapus bersama UI single-outlet (dead-code audit —
+//  useIdentitasRestoBatch menggantikan alur interaktifnya).
 // ============================================================
 
 import { memo } from 'react';
