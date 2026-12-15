@@ -234,6 +234,15 @@ export async function invalidateAnalysisCache(): Promise<void> {
     // mutation must kill its 30-min TTL rows (WINDOW-SYNC-1: extra.w
     // rides the cache key, so a window change can never share rows).
     'identitas-resto',
+    // IDENTITAS-BATCH: /api/identitas-resto/batch — multi-outlet
+    // variant (same tables, same ≤ 12-month window, grain widened to
+    // outlet). Own entry REQUIRED: the 'identitas-resto\x1f' prefix
+    // does NOT match 'identitas-resto-batch\x1f' (the char after
+    // 'identitas-resto' is '-', not \x1f — same class as the
+    // peer-comparison-top-items gap F1). Mutations must kill these
+    // rows or the multi-outlet list serves pre-mutation data for the
+    // full 30-min TTL (plus the SWR stale window).
+    'identitas-resto-batch',
   ];
   await Promise.all(routes.map(r => invalidateCache(`${r}\x1f`)));
 }
