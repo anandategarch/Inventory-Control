@@ -18,17 +18,20 @@
 // ============================================================
 
 import { memo, useMemo } from 'react';
-import { AlertTriangle, ChevronDown, ChevronRight, Eye, Minimize2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Eye, MapPin, Minimize2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { useShallow } from 'zustand/shallow';
-import { useIdentitasBatchStore } from '@/hooks/useIdentitasBatchStore';
+import { useIdentitasBatchStore, type IdentitasSortMode } from '@/hooks/useIdentitasBatchStore';
 import type { IdentitasRestoBatchData } from '@/hooks/useIdentitasRestoBatch';
 import type { IdentitasRestoResult } from '@/lib/queries/identitas-resto/shared';
 import {
-  deriveBatchSummaries,
+  compareByAttention,
+  deriveOutletSummary,
+  needsAttention,
   type AttentionLevel,
   type OutletSummary,
 } from '@/lib/queries/identitas-resto/summary';
@@ -207,27 +210,85 @@ const OutletRow = memo(function OutletRow({ result, summary, expanded, onToggle 
 });
 
 // ------------------------------------------------------------
-// Daftar + toolbar ringkas
+// Daftar + toolbar (P1: filter perlu perhatian, urutan, kelompok
+// per area — spec multi-outlet §6) + expand/collapse
 // ------------------------------------------------------------
 
 export const IdentitasBatchList = memo(function IdentitasBatchList({ data }: { data: IdentitasRestoBatchData }) {
-  const { expandedOutlets, toggleExpanded, collapseAll } = useIdentitasBatchStore(
+  const {
+    expandedOutlets, toggleExpanded, collapseAll,
+    onlyAttention, setOnlyAttention,
+    groupByArea, setGroupByArea,
+    sortMode, setSortMode,
+  } = useIdentitasBatchStore(
     useShallow((s) => ({
       expandedOutlets: s.expandedOutlets,
       toggleExpanded: s.toggleExpanded,
       collapseAll: s.collapseAll,
+      onlyAttention: s.onlyAttention,
+      setOnlyAttention: s.setOnlyAttention,
+      groupByArea: s.groupByArea,
+      setGroupByArea: s.setGroupByArea,
+      sortMode: s.sortMode,
+      setSortMode: s.setSortMode,
     })),
   );
 
-  // Derivasi ringkas (pure) — urut anomali default; sortMode/filter/
-  // group (P1) ditangani di layer presentasi berikutnya.
-  const summaries = useMemo(() => deriveBatchSummaries(data.outlets), [data.outlets]);
+  // Derivasi ringkas (pure) — level + indikator per outlet.
+  const allSummaries = useMemo(() => data.outlets.map(deriveOutletSummary), [data.outlets]);
   const byCode = useMemo(
     () => new Map(data.outlets.map((r) => [r.outlet.code, r] as const)),
     [data.outlets],
   );
 
+  // Filter "perlu perhatian" (P1) — hanya level urgen.
+  const attentionCount = useMemo(
+    () => allSummaries.filter(needsAttention).length,
+    [allSummaries],
+  );
+
+  // Urutan (P1): anomali (default) | kode | area — deterministik
+  // (tie-break kode di compareByAttention; mode code/area eksplisit).
+  const sorters: Record<IdentitasSortMode, (a: OutletSummary, b: OutletSummary) => number> = useMemo(() => ({
+    anomaly: compareByAttention,
+    code: (a, b) => a.code.localeCompare(b.code),
+    area: (a, b) => (a.area ?? '').localeCompare(b.area ?? '') || a.code.localeCompare(b.code),
+  }), []);
+
+  const visible = useMemo(() => {
+    const base = onlyAttention ? allSummaries.filter(needsAttention) : allSummaries;
+    return [...base].sort(sorters[sortMode]);
+  }, [allSummaries, onlyAttention, sortMode, sorters]);
+
+  // Kelompok per area (P1) — header area, urut nama area; dalam
+  // kelompok tetap mengikuti sortMode terpilih.
+  const groups = useMemo(() => {
+    if (!groupByArea) return null;
+    const map = new Map<string, OutletSummary[]>();
+    for (const s of visible) {
+      const key = s.area ?? 'Area tidak terdaftar';
+      const list = map.get(key);
+      if (list) list.push(s);
+      else map.set(key, [s]);
+    }
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [visible, groupByArea]);
+
   const expandedSet = useMemo(() => new Set(expandedOutlets), [expandedOutlets]);
+
+  const renderRow = (s: OutletSummary) => {
+    const result = byCode.get(s.code);
+    if (!result) return null;
+    return (
+      <OutletRow
+        key={s.code}
+        result={result}
+        summary={s}
+        expanded={expandedSet.has(s.code)}
+        onToggle={toggleExpanded}
+      />
+    );
+  };
 
   if (data.outlets.length === 0) {
     return (
@@ -245,40 +306,112 @@ export const IdentitasBatchList = memo(function IdentitasBatchList({ data }: { d
 
   return (
     <div className="space-y-3 min-w-0">
-      {/* Baris konteks daftar */}
+      {/* Toolbar P1 — filter perlu perhatian, urutan, kelompok area
+          (spec §6: hasil mudah dibaca manajemen; resto dengan
+          peringatan historis tinggi tampil lebih dahulu). */}
       <div className="flex flex-wrap items-center gap-2 min-w-0">
-        <p className="text-xs text-muted-foreground tabular-nums">
-          <span className="font-medium text-foreground">{data.outlets.length} resto</span> ·{' '}
+        <p className="text-xs text-muted-foreground tabular-nums min-w-0">
+          <span className="font-medium text-foreground">
+            {onlyAttention ? `${visible.length} dari ${data.outlets.length}` : data.outlets.length} resto
+          </span> ·{' '}
+          {attentionCount} perlu perhatian ·{' '}
           periode {data.window.monthLabel}, {data.window.weekLabel} · jendela {data.window.months.length} bulan
         </p>
-        {expandedOutlets.length > 0 && (
+
+        <div className="ml-auto flex flex-wrap items-center gap-1.5 min-w-0">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
-            className="h-6 px-2 text-[11px]"
-            onClick={collapseAll}
+            aria-pressed={onlyAttention}
+            className={`h-6 px-2 text-[11px] gap-1 ${onlyAttention ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300' : ''}`}
+            onClick={() => setOnlyAttention(!onlyAttention)}
+            aria-label="Filter hanya resto yang perlu perhatian"
           >
-            <Minimize2 className="h-3 w-3 mr-1" /> Tutup semua detail ({expandedOutlets.length})
+            <AlertTriangle className="h-3 w-3" /> Perlu perhatian
           </Button>
-        )}
+
+          <Select
+            value={sortMode}
+            onValueChange={(v) => setSortMode(v as IdentitasSortMode)}
+          >
+            <SelectTrigger aria-label="Urutan daftar" className="h-6 w-[130px] text-[11px] bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="anomaly" className="text-xs">Urut: anomali</SelectItem>
+              <SelectItem value="code" className="text-xs">Urut: kode resto</SelectItem>
+              <SelectItem value="area" className="text-xs">Urut: area</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-pressed={groupByArea}
+            className={`h-6 px-2 text-[11px] gap-1 ${groupByArea ? 'border-border bg-muted' : ''}`}
+            onClick={() => setGroupByArea(!groupByArea)}
+            aria-label="Kelompokkan berdasarkan area"
+          >
+            <MapPin className="h-3 w-3" /> Per area
+          </Button>
+
+          {expandedOutlets.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-[11px]"
+              onClick={collapseAll}
+            >
+              <Minimize2 className="h-3 w-3 mr-1" /> Tutup semua ({expandedOutlets.length})
+            </Button>
+          )}
+        </div>
       </div>
 
-      <ol className="space-y-3 min-w-0" aria-label="Daftar identitas resto">
-        {summaries.map((s) => {
-          const result = byCode.get(s.code);
-          if (!result) return null;
-          return (
-            <OutletRow
-              key={s.code}
-              result={result}
-              summary={s}
-              expanded={expandedSet.has(s.code)}
-              onToggle={toggleExpanded}
-            />
-          );
-        })}
-      </ol>
+      {/* Daftar — kelompok area (P1) atau datar. */}
+      {groups ? (
+        <div className="space-y-4 min-w-0">
+          {groups.map(([area, rows]) => (
+            <section key={area} aria-label={`Area ${area}`} className="min-w-0">
+              <div className="sticky top-0 z-10 -mx-1 mb-2 flex items-center gap-2 bg-background/95 px-1 py-1 backdrop-blur-sm">
+                <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <p className="text-xs font-semibold">{area}</p>
+                <Badge variant="secondary" className="h-4 px-1.5 text-[10px] tabular-nums">
+                  {rows.length} resto
+                </Badge>
+              </div>
+              <ol className="space-y-3 min-w-0">
+                {rows.map(renderRow)}
+              </ol>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <ol className="space-y-3 min-w-0" aria-label="Daftar identitas resto">
+          {visible.map(renderRow)}
+        </ol>
+      )}
+
+      {/* Empty-state filter — positif (tidak ada yang perlu perhatian
+          adalah KABAR BAIK, bukan error). */}
+      {onlyAttention && visible.length === 0 && (
+        <Card className="overflow-hidden border-emerald-200/70 dark:border-emerald-900/60">
+          <CardContent className="py-10 text-center">
+            <div className="flex flex-col items-center">
+              <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mb-3" />
+              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                Tidak ada resto yang perlu perhatian pada cakupan ini
+              </p>
+              <p className="text-xs text-muted-foreground/60 mt-1">
+                Seluruh {data.outlets.length} resto terpilih berada pada level Waspada atau lebih baik.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Keterbatasan batch-level */}
       {data.meta.limitations.length > 0 && (
