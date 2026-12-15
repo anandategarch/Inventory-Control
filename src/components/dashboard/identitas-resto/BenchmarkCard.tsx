@@ -22,7 +22,7 @@
 import { memo } from 'react';
 import { Scale } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { fmtDecimal } from '@/lib/format';
+import { fmtNumFixed } from '@/lib/format';
 import { BENCHMARK_MIN_COMPARABLE } from '@/lib/queries/identitas-resto/shared';
 import type { BenchmarkSection } from '@/lib/queries/identitas-resto/shared';
 import { SectionShell, EmptyRow, ScrollableHint, pct1 } from './parts';
@@ -117,7 +117,8 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
                       )}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-xs text-right tabular-nums font-semibold">
-                      {fmtDecimal(r.outletAvgPerPeriod, 2)}
+                      {/* IDENTITAS-FMT: qty bisa ≥ 1.000 — pemisah ribuan id-ID. */}
+                      {fmtNumFixed(r.outletAvgPerPeriod, 2)}
                       <span className="block text-[10px] font-normal text-muted-foreground">
                         {r.outletPeriods} bulan data
                       </span>
@@ -130,7 +131,7 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
                         '–'
                       ) : (
                         <>
-                          {fmtDecimal(r.areaMedianPerPeriod, 2)}
+                          {fmtNumFixed(r.areaMedianPerPeriod, 2)}
                           <span className="block text-[10px] text-muted-foreground">n={r.areaComparable}</span>
                         </>
                       )}
@@ -140,7 +141,7 @@ export const BenchmarkCard = memo(function BenchmarkCard({ benchmark }: { benchm
                         '–'
                       ) : (
                         <>
-                          {fmtDecimal(r.networkMedianPerPeriod, 2)}
+                          {fmtNumFixed(r.networkMedianPerPeriod, 2)}
                           <span className="block text-[10px] text-muted-foreground">n={r.networkComparable}</span>
                         </>
                       )}

@@ -18,7 +18,7 @@ import { memo, useMemo, useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { fmtDecimal } from '@/lib/format';
+import { fmtNumFixed } from '@/lib/format';
 import type { ItemHabitRow } from '@/lib/queries/identitas-resto/shared';
 import { SectionShell, EmptyRow, KategoriBadge, ScrollableHint, TrendTagView, arahCls, arahLabel, pct1 } from './parts';
 
@@ -124,10 +124,12 @@ export const DeviationHabitsCard = memo(function DeviationHabitsCard({
                     {r.coverage}
                   </TableCell>
                   <TableCell className="px-3 py-2 text-xs text-right tabular-nums">
-                    {r.avgDeviation == null ? '–' : fmtDecimal(r.avgDeviation, 2)}
+                    {/* IDENTITAS-FMT: qty bisa ≥ 1.000 — pemisah ribuan
+                        id-ID ("12.345,67"), bukan "12345,67" polos. */}
+                    {r.avgDeviation == null ? '–' : fmtNumFixed(r.avgDeviation, 2)}
                   </TableCell>
                   <TableCell className="px-3 py-2 text-xs text-right tabular-nums">
-                    {fmtDecimal(r.totalDeviation, 2)}
+                    {fmtNumFixed(r.totalDeviation, 2)}
                   </TableCell>
                   <TableCell className={`px-3 py-2 text-xs font-medium ${arahCls(r.arahDominan)}`}>
                     {arahLabel(r.arahDominan)}
