@@ -39,6 +39,18 @@ export const HABITS_TABLE_LIMIT = 15;
 /** Item yang dibenchmarkkan (diambil dari top deviasi outlet). */
 export const BENCHMARK_TOP_ITEMS = 8;
 
+/**
+ * Batas jumlah outlet per permintaan BATCH (Identitas Multi-Outlet).
+ * 30 = kompromi: cukup untuk satu area penuh / lintas-area kecil,
+ * sambil menjaga payload (30 × payload identitas ≈ ratusan KB) dan
+ * durasi komputasi tetap dalam anggaran route (maxDuration 60s).
+ * Query layer tetap set-based (jumlah round-trip TIDAK bertambah
+ * dengan jumlah outlet — batch spec A: "jangan memanggil API lama
+ * berulang kali"). Jangan diubah tanpa membump CACHE_KEY_SCHEMA_VERSION
+ * (nilai ikut cache key via panjang daftar outlet — extra.outlets).
+ */
+export const IDENTITAS_BATCH_MAX_OUTLETS = 30;
+
 // ------------------------------------------------------------
 // Thresholds — SEMUA berbasis aturan yang sudah ada (tidak ada
 // ambang baru tanpa dasar; dasarnya dicantumkan per konstanta).
@@ -436,6 +448,34 @@ export interface IdentitasRestoResult {
   meta: {
     generatedAt: string;
     /** Catatan keterbatasan data (epistemic — bukan penilaian SOP). */
+    limitations: string[];
+  };
+}
+
+// ------------------------------------------------------------
+// BATCH — Identitas Resto Multi-Outlet
+// ------------------------------------------------------------
+
+/**
+ * Payload /api/identitas-resto/batch.
+ *
+ * Satu permintaan = sidik jari LENGKAP (bagian A-F, mesin komputasi
+ * yang sama dengan mode tunggal — dipakai ulang, bukan disalin) untuk
+ * 1..IDENTITAS_BATCH_MAX_OUTLETS outlet. Ringkasan per-outlet untuk
+ * daftar (badge "perlu perhatian", item kebiasaan teratas, dominan
+ * W/S/T, keandalan data) DIDERIVASI KLIEN dari hasil lengkap via
+ * modul pure summary.ts — server tidak mengirim bentuk ketiga
+ * (satu sumber kebenaran, tanpa duplikasi logika badge).
+ */
+export interface IdentitasRestoBatchResult {
+  window: IdentitasWindowMeta;
+  /** Urut kode outlet menaik (deterministik — sama untuk input
+   *  urutan apa pun; batch cache key memakai daftar terurut sama). */
+  outlets: IdentitasRestoResult[];
+  meta: {
+    generatedAt: string;
+    /** Keterbatasan batch-level (epistemic) — keterbatasan per outlet
+     *  tetap di masing-masing result.meta.limitations. */
     limitations: string[];
   };
 }

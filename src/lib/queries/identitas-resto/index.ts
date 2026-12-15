@@ -33,7 +33,7 @@ import {
   queryWindowMonths,
 } from './query';
 
-export { IDENTITAS_WINDOW_MONTHS, HABITS_TABLE_LIMIT, BENCHMARK_TOP_ITEMS } from './shared';
+export { IDENTITAS_WINDOW_MONTHS, HABITS_TABLE_LIMIT, BENCHMARK_TOP_ITEMS, IDENTITAS_BATCH_MAX_OUTLETS } from './shared';
 export {
   classifyItemHabit,
   buildItemHabits,
@@ -53,9 +53,13 @@ export {
   queryNetworkItemAggs,
   queryNetworkOutlets,
   queryOutletIdentity,
+  queryOutletIdentities,
+  queryOutletItemPeriodsBatch,
+  queryOutletPeriodsBatch,
 } from './query';
 export type {
   IdentitasRestoResult,
+  IdentitasRestoBatchResult,
   ItemHabitRow,
   WstProfile,
   WstMetricProfile,
@@ -69,6 +73,11 @@ export type {
   NarrativeSection,
   NarrativeSentence,
 } from './shared';
+// BATCH (multi-outlet) — orchestrator + params type. Route-level
+// export; komponen klien tetap `import type` dari './shared'
+// (BUNDLE-SAFE PRICE-1).
+export { queryIdentitasRestoBatch } from './batch';
+export type { IdentitasRestoBatchParams } from './batch';
 
 export interface IdentitasRestoParams {
   monthLabel: string;

@@ -502,3 +502,216 @@ export async function queryOutletIdentity(outletCode: string): Promise<{
     outletId: toNum(rows[0].id),
   };
 }
+
+// ============================================================
+//  BATCH — Identitas Resto Multi-Outlet (query layer)
+//  --------------------------------------------------------
+//  Optimasi inti spec multi-outlet (catatan teknis A): SATU
+//  permintaan untuk N outlet TIDAK boleh menjalankan pipeline
+//  tunggal N kali — kelima kelompok query diagregasi ulang pada
+//  grain yang menyertakan outlet supaya jumlah round-trip TIDAK
+//  bertambah:
+//
+//    B1 outletIdentities — identitas N outlet SATU round-trip
+//                          (guard route: kode tak dikenal → 400).
+//    B2 itemPeriodsBatch — (outlet × item × bulan) SEMUA outlet
+//                          terpilih SATU query — Q2 diperluas
+//                          GROUP BY outlet (kolom + ekspresi
+//                          AGREGAT identik Q2, tanpa duplikasi
+//                          semantik).
+//    B3 outletPeriods    — (outlet × bulan) SEMUA outlet terpilih
+//       (batch)            SATU query — Q3 diperluas: months CROSS
+//                          JOIN outlets terpilih, LEFT JOIN agg +
+//                          sales per outlet (bulan tanpa data tetap
+//                          muncul per outlet — timeline jujur).
+//    Q4 networkItemAggs  — TETAP SATU query untuk UNION item top-
+//                          deviasi seluruh outlet terpilih
+//                          (itemId IN (...) — set-based), scope
+//                          filter global tidak berubah.
+//    Q5 networkOutlets   — TETAP SATU query, populasi scope filter
+//                          PENUH (bukan hanya outlet terpilih) —
+//                          pembanding jaringan tidak menyusut karena
+//                          user memilih beberapa resto (median
+//                          jaringan/area tetap populasi asli).
+//
+//  Semua invariant single-mode dipertahankan verbatim: GRAIN-SYNC
+//  (Σ bertanda per (outlet×item×bulan) → ABS → Σ bulan), UNIT-SYNC
+//  (satuanSig per outlet×item×bulan), COVERAGE-SPLIT (NULL ≠ nol),
+//  tanda konvensi Excel (negatif = LOSS), FOCUS-EXCLUDE diterapkan
+//  DI COMPUTE per outlet (population jaringan penuh dikirim ke
+//  setiap compute; compute membuang outlet fokusnya sendiri).
+// ============================================================
+
+/** Identitas banyak outlet SATU round-trip (guard route batch). */
+export async function queryOutletIdentities(
+  outletCodes: string[],
+): Promise<Array<{ code: string; name: string | null; area: string | null; outletId: number }>> {
+  if (outletCodes.length === 0) return [];
+  const rows = await withStatementTimeout((tx) => tx.$queryRaw<{
+    id: number | bigint; code: string; name: string | null; area: string | null;
+  }[]>`
+    SELECT id, code, name, area FROM "Outlet"
+    WHERE code IN (${Prisma.join(outletCodes)})
+  `);
+  return rows.map((r) => ({
+    code: r.code,
+    name: r.name,
+    area: r.area,
+    outletId: toNum(r.id),
+  }));
+}
+
+/** Q2-batch — grain (outlet × item × bulan), agregat identik Q2. */
+export async function queryOutletItemPeriodsBatch(
+  outletCodes: string[],
+  week: string,
+  monthKeys: string[],
+): Promise<Array<ItemPeriodAgg & { outletCode: string }>> {
+  if (outletCodes.length === 0 || monthKeys.length === 0) return [];
+  const rows = await withStatementTimeout((tx) => tx.$queryRaw<(ItemPeriodRawRow & { outletCode: string })[]>`
+    SELECT
+      o.code as "outletCode",
+      ir."itemId" as "itemId",
+      i.name as "item",
+      MAX(ir."satuan") as "satuan",
+      COALESCE(string_agg(DISTINCT ir."satuan", '|' ORDER BY ir."satuan"), '') as "satuanSig",
+      sf."monthKey" as "monthKey",
+      MIN(sf."monthLabel") as "monthLabel",
+      SUM(ir."qtyDeviasi") as "qtyDev",
+      SUM(ir."qtyLossSurplus") as "nls",
+      COALESCE(SUM(ABS(ir."qtyDeviasi")), 0) as "absQtyDev",
+      COALESCE(SUM(ABS(ir."qtyBom")), 0) as "qtyBom",
+      COALESCE(SUM(ABS(ir."nominalWaste")) FILTER (WHERE ir."nominalWaste" IS NOT NULL), 0) as "wasteNom",
+      COALESCE(SUM(ABS(ir."nominalSusut")) FILTER (WHERE ir."nominalSusut" IS NOT NULL), 0) as "susutNom",
+      COALESCE(SUM(ABS(ir."nominalTrial")) FILTER (WHERE ir."nominalTrial" IS NOT NULL), 0) as "trialNom",
+      COALESCE(SUM(ABS(ir."qtyWaste")) FILTER (WHERE ir."qtyWaste" IS NOT NULL), 0) as "wasteQty",
+      COALESCE(SUM(ABS(ir."qtySusut")) FILTER (WHERE ir."qtySusut" IS NOT NULL), 0) as "susutQty",
+      COALESCE(SUM(ABS(ir."qtyTrial")) FILTER (WHERE ir."qtyTrial" IS NOT NULL), 0) as "trialQty",
+      COUNT(*) as "rowCount"
+    FROM "InventoryRecord" ir
+    JOIN "SourceFile" sf ON ir."sourceFileId" = sf.id
+    JOIN "Item" i ON ir."itemId" = i.id
+    JOIN "Outlet" o ON ir."outletId" = o.id
+    WHERE ir."weekLabel" = ${week}
+      AND sf."monthKey" IN (${Prisma.join(monthKeys)})
+      AND o.code IN (${Prisma.join(outletCodes)})
+    GROUP BY o.code, ir."itemId", i.name, sf."monthKey"
+    ORDER BY o.code ASC, sf."monthKey" DESC
+  `);
+  return rows.map((r) => ({
+    outletCode: r.outletCode,
+    itemId: toNum(r.itemId),
+    item: r.item,
+    satuan: r.satuan,
+    satuanSig: r.satuanSig ?? '',
+    monthKey: r.monthKey,
+    monthLabel: r.monthLabel,
+    qtyDev: toNum(r.qtyDev),
+    nls: r.nls == null ? null : toNum(r.nls),
+    absQtyDev: toNum(r.absQtyDev),
+    qtyBom: toNum(r.qtyBom),
+    wasteNom: toNum(r.wasteNom),
+    susutNom: toNum(r.susutNom),
+    trialNom: toNum(r.trialNom),
+    wasteQty: toNum(r.wasteQty),
+    susutQty: toNum(r.susutQty),
+    trialQty: toNum(r.trialQty),
+    rowCount: toNum(r.rowCount),
+  }));
+}
+
+/** Q3-batch — grain (outlet × bulan); bulan tanpa data TETAP muncul
+ *  per outlet (months CROSS JOIN outlets → LEFT JOIN agg/sales). */
+export async function queryOutletPeriodsBatch(
+  outletCodes: string[],
+  week: string,
+  months: WindowMonthRow[],
+): Promise<Array<OutletPeriodAgg & { outletCode: string }>> {
+  if (outletCodes.length === 0 || months.length === 0) return [];
+  const monthKeys = months.map((m) => m.monthKey);
+  const monthLabels = months.map((m) => m.monthLabel);
+  const rows = await withStatementTimeout((tx) => tx.$queryRaw<(OutletPeriodRawRow & { outletCode: string })[]>`
+    WITH months AS (
+      SELECT unnest(ARRAY[${Prisma.join(monthKeys)}]::text[]) as "monthKey",
+             unnest(ARRAY[${Prisma.join(monthLabels)}]::text[]) as "monthLabel"
+    ),
+    sel AS (
+      SELECT code FROM "Outlet" WHERE code IN (${Prisma.join(outletCodes)})
+    ),
+    agg AS (
+      SELECT
+        o.code as "outletCode",
+        sf."monthKey" as "monthKey",
+        MIN(sf."monthLabel") as "monthLabel",
+        COALESCE(SUM(CASE WHEN ir."nominalLossSurplus" < 0 THEN ABS(ir."nominalLossSurplus") ELSE 0 END), 0) as "lossNominal",
+        COALESCE(SUM(CASE WHEN ir."nominalLossSurplus" > 0 THEN ir."nominalLossSurplus" ELSE 0 END), 0) as "surplusNominal",
+        COALESCE(SUM(ABS(ir."nominalWaste")) FILTER (WHERE ir."nominalWaste" IS NOT NULL), 0) as "wasteNom",
+        COALESCE(SUM(ABS(ir."nominalSusut")) FILTER (WHERE ir."nominalSusut" IS NOT NULL), 0) as "susutNom",
+        COALESCE(SUM(ABS(ir."nominalTrial")) FILTER (WHERE ir."nominalTrial" IS NOT NULL), 0) as "trialNom",
+        COALESCE(BOOL_OR(ir."nominalWaste" IS NOT NULL), false) as "wasteCovered",
+        COALESCE(BOOL_OR(ir."nominalSusut" IS NOT NULL), false) as "susutCovered",
+        COALESCE(BOOL_OR(ir."nominalTrial" IS NOT NULL), false) as "trialCovered",
+        COALESCE(SUM(ABS(ir."qtyDeviasi")), 0) as "absQtyDev",
+        COALESCE(SUM(ABS(ir."qtyBom")), 0) as "qtyBom",
+        COALESCE(SUM(ABS(ir."nominalDeviasi")), 0) as "absNomDev",
+        COUNT(DISTINCT ir."itemId") as "itemsWithData",
+        COUNT(ir.id) as "rowCount"
+      FROM "InventoryRecord" ir
+      JOIN "SourceFile" sf ON ir."sourceFileId" = sf.id
+      JOIN "Outlet" o ON ir."outletId" = o.id
+      WHERE ir."weekLabel" = ${week}
+        AND sf."monthKey" IN (SELECT "monthKey" FROM months)
+        AND o.code IN (SELECT code FROM sel)
+      GROUP BY o.code, sf."monthKey"
+    ),
+    sales AS (
+      SELECT o.code as "outletCode", ops."monthLabel" as "monthLabel", MAX(ops."salesMode") as sales
+      FROM "OutletPeriodSales" ops
+      JOIN "Outlet" o ON ops."outletId" = o.id
+      WHERE ops."weekLabel" = ${week}
+        AND o.code IN (SELECT code FROM sel)
+      GROUP BY o.code, ops."monthLabel"
+    )
+    SELECT
+      sel.code as "outletCode",
+      m."monthKey" as "monthKey",
+      m."monthLabel" as "monthLabel",
+      COALESCE(a."lossNominal", 0) as "lossNominal",
+      COALESCE(a."surplusNominal", 0) as "surplusNominal",
+      COALESCE(a."wasteNom", 0) as "wasteNom",
+      COALESCE(a."susutNom", 0) as "susutNom",
+      COALESCE(a."trialNom", 0) as "trialNom",
+      COALESCE(a."wasteCovered", false) as "wasteCovered",
+      COALESCE(a."susutCovered", false) as "susutCovered",
+      COALESCE(a."trialCovered", false) as "trialCovered",
+      COALESCE(a."absQtyDev", 0) as "absQtyDev",
+      COALESCE(a."qtyBom", 0) as "qtyBom",
+      COALESCE(a."absNomDev", 0) as "absNomDev",
+      COALESCE(a."itemsWithData", 0) as "itemsWithData",
+      s.sales as "sales"
+    FROM months m
+    CROSS JOIN sel
+    LEFT JOIN agg a ON a."outletCode" = sel.code AND a."monthKey" = m."monthKey"
+    LEFT JOIN sales s ON s."outletCode" = sel.code AND s."monthLabel" = m."monthLabel"
+    ORDER BY sel.code ASC, m."monthKey" ASC
+  `);
+  return rows.map((r) => ({
+    outletCode: r.outletCode,
+    monthKey: r.monthKey,
+    monthLabel: r.monthLabel,
+    lossNominal: toNum(r.lossNominal),
+    surplusNominal: toNum(r.surplusNominal),
+    wasteNom: toNum(r.wasteNom),
+    susutNom: toNum(r.susutNom),
+    trialNom: toNum(r.trialNom),
+    wasteCovered: r.wasteCovered === true,
+    susutCovered: r.susutCovered === true,
+    trialCovered: r.trialCovered === true,
+    absQtyDev: toNum(r.absQtyDev),
+    qtyBom: toNum(r.qtyBom),
+    absNomDev: toNum(r.absNomDev),
+    itemsWithData: toNum(r.itemsWithData),
+    sales: r.sales == null ? null : toNum(r.sales),
+    hasData: toNum(r.itemsWithData) > 0,
+  }));
+}

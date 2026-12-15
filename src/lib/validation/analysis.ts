@@ -23,6 +23,10 @@ import {
   limitSchema,
   cursorSchema,
 } from './shared';
+// IDENTITAS-BATCH: batas jumlah outlet — dari modul PURE shared
+// (zero imports — aman untuk graph validasi; bukan value-import
+// barrel queries yang menyeret rantai server).
+import { IDENTITAS_BATCH_MAX_OUTLETS } from '@/lib/queries/identitas-resto/shared';
 
 // /api/analysis?month=&week=&compareWeek=&area=&kelompok=&outlet=&item=&pic=
 export const analysisQuerySchema = z.object({
@@ -146,6 +150,40 @@ export const identitasRestoQuerySchema = z.object({
   month: monthLabelSchema,
   week: weekLabelSchema,
   outlet: outletCodeSchema,
+  area: areaSchema,
+  kelompok: kelompokSchema,
+  pic: picSchema,
+});
+
+// /api/identitas-resto/batch?month=&week=&outlets=A,B,C&area=&kelompok=&pic=
+// (IDENTITAS MULTI-OUTLET — sidik jari N outlet dalam SATU pipeline:
+// window/jaringan diambil sekali, perhitungan per outlet tetap
+// terpisah via mesin komputasi yang sama). `outlets` = daftar kode
+// outlet dipisah koma — bentuk idem multiMonthLabelSchema (WASTE-
+// DRILL): regex daftar + gate kontrol-char per elemen SEKALI di
+// level string penuh (cache-key poisoning C4 dicegak noControlChars).
+// Batas jumlah: 1..IDENTITAS_BATCH_MAX_OUTLETS (route memvalidasi
+// eksistensi SEMUA kode — guard AUDIT-002-EW-4 → 400, bukan hasil
+// kosong ter-cache). `item` TIDAK ada — idem route tunggal.
+export const identitasRestoBatchQuerySchema = z.object({
+  month: monthLabelSchema,
+  week: weekLabelSchema,
+  outlets: z.string()
+    .min(1)
+    .max(2000)
+    .regex(
+      /^[A-Za-z0-9.]+(\s*,\s*[A-Za-z0-9.]+)*$/,
+      'outlets: daftar kode outlet dipisah koma (alfanumerik + titik)',
+    )
+    .refine(noControlChars)
+    .refine(
+      (v) => {
+        const codes = v.split(',').map((s) => s.trim()).filter(Boolean);
+        return codes.length >= 1 && codes.length <= IDENTITAS_BATCH_MAX_OUTLETS;
+      },
+      `outlets: 1-${IDENTITAS_BATCH_MAX_OUTLETS} kode outlet per permintaan`,
+    )
+    .optional(),
   area: areaSchema,
   kelompok: kelompokSchema,
   pic: picSchema,
