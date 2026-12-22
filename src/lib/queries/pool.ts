@@ -44,10 +44,17 @@ export const ANALYSIS_QUERY_POOL_LIMIT = (() => {
 /**
  * Jalankan task-task dengan batas concurrency, hasil terjaga URUTAN
  * (indeks sama dengan input). Semantik kegagalan SAMA dengan
- * Promise.all: reject pada error pertama yang terjadi — sisa task
- * yang belum selesai tetap berjalan (dengan Promise.all semua
- * promise sudah ditembak; di sini sisa task TIDAK ditembakkan
- * lagi setelah error, mengurangi beban lebih cepat).
+ * Promise.all: reject pada error pertama yang terjadi.
+ *
+ * FIX (PR#8 / TEMUAN-1 — shared failure state): sebelumnya worker lain
+ * tetap mengambil task BERIKUTNYA setelah satu task gagal (loop hanya
+ * berhenti pada worker yang error) → setelah satu query gagal, pekerjaan
+ * database TAMBAH masih bisa diluncurkan. Sekarang pool punya shared
+ * failure flag: begitu satu task gagal, SEMUA worker berhenti mengambil
+ * task baru SEBELUM menariknya; task yang sudah terlanjur berjalan tetap
+ * boleh selesai normal (settle aman — Promise.all memasang handler pada
+ * setiap worker sejak awal, jadi tidak ada unhandled rejection), dan
+ * error asli tetap diteruskan ke caller.
  *
  * Tanpa dedup/serialisasi tambahan — task dianggap independen.
  */
@@ -61,18 +68,42 @@ export async function mapWithConcurrency<T>(
   const results = new Array<T>(n);
   let nextIndex = 0;
 
+  // FIX (PR#8 / TEMUAN-1): shared failure state — bukan sekadar boolean:
+  // menyimpan error pertama sebagai penanda bahwa pool sudah gagal
+  // (objek non-null juga berfungsi sebagai memory barrier sederhana
+  // antar-iterasi worker di antara titik await).
+  let failure: { error: unknown } | null = null;
+
   const worker = async (): Promise<void> => {
-    // Setiap worker mengambil indeks berikutnya sampai habis/error.
     for (;;) {
+      // Cek failure state SEBELUM mengambil task berikutnya: task baru
+      // tidak boleh dimulai setelah kegagalan pertama terdeteksi —
+      // termasuk ketika worker lain baru saja SELESAI (selesainya satu
+      // worker bukan alasan menembak task tambahan).
+      if (failure !== null) return;
       const i = nextIndex;
       nextIndex += 1;
       if (i >= n) return;
-      results[i] = await tasks[i]();
+      try {
+        results[i] = await tasks[i]();
+      } catch (error) {
+        // Simpan error PERTAMA (worker lain yang gagal belakangan tidak
+        // menimpa). Worker ini berhenti dan melempar error ASLI supaya
+        // Promise.all meneruskannya ke caller (semantik Promise.all
+        // tetap: reject dengan rejection yang settle paling awal = error
+        // pertama secara kronologis).
+        if (failure === null) failure = { error };
+        throw error;
+      }
     }
   };
 
   const workers: Array<Promise<void>> = [];
   for (let w = 0; w < concurrency; w += 1) workers.push(worker());
+  // Promise.all memasang handler pada SEMUA worker saat konstruksi →
+  // rejection worker yang datang belakangan (task in-flight lain yang ikut
+  // gagal setelah pool ditandai failed) tetap HANDLED — tidak ada
+  // unhandled rejection. Promise.all menolak dengan rejection pertama.
   await Promise.all(workers);
   return results;
 }

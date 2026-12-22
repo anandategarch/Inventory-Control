@@ -38,6 +38,6 @@
 export { buildCacheKey } from './key-builder';
 export { getCacheGeneration } from './generation';
 export { getCachedWithMeta, getCachedRawWithMeta, setCached, setCachedRaw, cleanupExpiredCache } from './store';
-export { getInflight, setInflight } from './inflight';
+export { getInflight, setInflight, acquireInflightWaiter, releaseInflightWaiter, countInflightWaiters } from './inflight';
 export { withCacheAndDedup } from './swr';
 export { invalidateCache, invalidateAnalysisCache } from './invalidate';
