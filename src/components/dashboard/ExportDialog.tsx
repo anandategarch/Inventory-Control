@@ -12,6 +12,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import {
   FileDown,
   Loader2,
@@ -20,14 +21,29 @@ import {
   ChevronRight,
   Swords,
   Globe2,
+  BookmarkPlus,
+  X,
 } from 'lucide-react';
 import {
   EXPORT_SECTIONS,
   exportSubToken,
   compactSectionTokens,
+  expandSectionTokens,
   isSectionOn,
   type ExportSection,
 } from '@/lib/export-sections';
+// SAVED-EXPORT-1 — saved export presets ("saved tampilan") for the
+// recurring "export all resto" / "export komparasi" flows.
+import {
+  createExportPreset,
+  loadExportPresets,
+  persistExportPresets,
+  removeExportPreset,
+  upsertExportPreset,
+  MAX_EXPORT_PRESETS,
+  MAX_PRESET_NAME_LEN,
+  type ExportPreset,
+} from '@/lib/export-presets';
 // CUSTOM-COMPARE — section 13's comparator picker (resto + area picks).
 import {
   ExportComparatorPicker,
@@ -193,10 +209,22 @@ export function ExportDialog({
   // semantics as the comparator picks above).
   const [mode, setMode] = useState<ExportMode>('standar');
   const [versusOutlet, setVersusOutlet] = useState<string[]>([]);
+  // SAVED-EXPORT-1 — the preset shelf: the SAVED views themselves live in
+  // localStorage (loaded on every open — see the open-transition block
+  // below); the live selection still resets per BUG-3-b A5, presets are
+  // the explicit one-click counterpart. `appliedPresetId` only drives the
+  // chip highlight — ANY manual mutation clears it (the preset no longer
+  // describes what's on screen). `presetNote` is inline feedback (save
+  // confirmation / the cap refusal) — no toast dependency here.
+  const [presets, setPresets] = useState<ExportPreset[]>([]);
+  const [presetName, setPresetName] = useState('');
+  const [appliedPresetId, setAppliedPresetId] = useState<string | null>(null);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
 
   // SUBSECTION-1: leaf rows toggle their bare key; parent rows toggle ALL
   // of their sub tokens (tri-state — see parentChecked below).
   const toggleSection = (section: ExportSection) => {
+    setAppliedPresetId(null);
     setSelected((prev) => {
       const next = new Set(prev);
       if (!section.subs) {
@@ -215,6 +243,7 @@ export function ExportDialog({
   };
 
   const toggleSub = (sectionKey: string, subKey: string) => {
+    setAppliedPresetId(null);
     const token = exportSubToken(sectionKey, subKey);
     setSelected((prev) => {
       const next = new Set(prev);
@@ -224,8 +253,8 @@ export function ExportDialog({
     });
   };
 
-  const selectAll = () => setSelected(defaultTokens());
-  const deselectAll = () => setSelected(new Set());
+  const selectAll = () => { setAppliedPresetId(null); setSelected(defaultTokens()); };
+  const deselectAll = () => { setAppliedPresetId(null); setSelected(new Set()); };
 
   // Parent tri-state: true (every sub on) | 'indeterminate' (some) | false.
   const parentChecked = (section: ExportSection): boolean | 'indeterminate' => {
@@ -331,8 +360,69 @@ export function ExportDialog({
       setCompareAreas([]);
       setMode('standar');
       setVersusOutlet([]);
+      // SAVED-EXPORT-1: the preset shelf itself PERSISTS (that is the
+      // point); only the transient dialog-local preset state resets.
+      setPresetName('');
+      setAppliedPresetId(null);
+      setPresetNote(null);
+    } else {
+      // SAVED-EXPORT-1: (re)read the shelf on every open — cheap, and a
+      // write from another tab lands on the next open.
+      setPresets(loadExportPresets());
     }
   }
+
+  // ============================================================
+  //  SAVED-EXPORT-1 — preset actions (apply / save / delete)
+  //  --------------------------------------------------------
+  //  Apply = wholesale state restore (mode + sections expanded back to
+  //  the dialog's full sub-token form via expandSectionTokens — the
+  //  compact URL form cannot drive parentChecked — + the mode's picks).
+  //  Save = snapshot the CURRENT config (compactSectionTokens, the URL
+  //  form) under a name; same name → overwrite (update), new name at the
+  //  cap → refused with a note. Delete = remove + persist.
+  // ============================================================
+  const applyPreset = (preset: ExportPreset) => {
+    setMode(preset.mode);
+    setSelected(new Set(expandSectionTokens(preset.sections)));
+    setCompareOutlets(preset.mode === 'standar' ? preset.compareOutlets : []);
+    setCompareAreas(preset.mode === 'standar' ? preset.compareAreas : []);
+    setVersusOutlet(preset.mode === 'versus' && preset.versus ? [preset.versus] : []);
+    setAppliedPresetId(preset.id);
+    setPresetNote(null);
+  };
+
+  const handleSavePreset = () => {
+    const name = presetName.trim();
+    if (!name) return;
+    const existing = presets.find((p) => p.name === name);
+    if (!existing && presets.length >= MAX_EXPORT_PRESETS) {
+      setPresetNote(`Maksimal ${MAX_EXPORT_PRESETS} preset — hapus salah satu dulu.`);
+      return;
+    }
+    const preset = createExportPreset(name, {
+      mode,
+      sections: compactSectionTokens(selected),
+      compareOutlets: mode === 'standar' ? compareOutlets : [],
+      compareAreas: mode === 'standar' ? compareAreas : [],
+      versusOutlet,
+    });
+    const next = upsertExportPreset(presets, preset);
+    setPresets(next);
+    persistExportPresets(next);
+    setAppliedPresetId(next.find((p) => p.name === name)?.id ?? null);
+    setPresetName('');
+    setPresetNote(existing
+      ? `Preset "${name}" diperbarui.`
+      : `Preset "${name}" tersimpan.`);
+  };
+
+  const handleDeletePreset = (id: string) => {
+    const next = removeExportPreset(presets, id);
+    setPresets(next);
+    persistExportPresets(next);
+    if (appliedPresetId === id) setAppliedPresetId(null);
+  };
 
   const handleExport = () => {
     // compactSectionTokens: a parent with EVERY sub selected collapses to
@@ -396,6 +486,93 @@ export function ExportDialog({
             footer now scrolls here; max-h 80vh → 85vh gives the region more
             room on short screens. */}
         <div className="flex-1 overflow-y-auto overscroll-contain pr-1 space-y-3">
+        {/* SAVED-EXPORT-1 (user: "terus ada semacam custom saved export
+            yaitu berisi poin point apa yang biasa nay aku gunakan waktu
+            export all resto atau pun komparasi, ya semacam saved tampilan
+            gitu paham gak?") — the preset shelf, first thing in the
+            scroll region: apply = one click, save = name the current
+            config, delete = X on the chip. Sits INSIDE the scrollable
+            region (VERSCROLL-1 convention — never a shrink-0 block). */}
+        <div className="rounded-lg border p-3 space-y-2" data-testid="export-preset-shelf">
+          <div className="flex items-center gap-1.5">
+            <BookmarkPlus className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
+            <p className="text-xs font-medium">Preset Export Tersimpan</p>
+            <Badge variant="secondary" className="text-[11px] ml-auto shrink-0">
+              {presets.length}/{MAX_EXPORT_PRESETS}
+            </Badge>
+          </div>
+          <p className="text-[11px] leading-tight text-muted-foreground">
+            Simpan pilihan (mode laporan + section/sub-section + pembanding)
+            dengan nama — klik preset untuk memuat pilihan yang biasa dipakai
+            (mis. "All Resto" atau "Komparasi"). Pembanding tetap bisa
+            diubah setelah preset dimuat.
+          </p>
+          {presets.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {presets.map((p) => {
+                const applied = appliedPresetId === p.id;
+                return (
+                  <span
+                    key={p.id}
+                    className="inline-flex items-center rounded-md border overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => applyPreset(p)}
+                      aria-pressed={applied}
+                      title={p.mode === 'versus' && p.versus
+                        ? `Mode Versus — pembanding ${p.versus} saat disimpan`
+                        : p.mode === 'versus' ? 'Mode Versus' : 'Mode Standar'}
+                      className={`flex items-center gap-1 px-2 py-1 text-[11px] leading-tight transition-colors ${
+                        applied
+                          ? 'bg-primary/[0.07] text-foreground font-medium'
+                          : 'hover:bg-muted/50 text-foreground'
+                      }`}
+                    >
+                      {p.mode === 'versus' && <Swords className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />}
+                      {p.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePreset(p.id)}
+                      aria-label={`Hapus preset ${p.name}`}
+                      title={`Hapus preset ${p.name}`}
+                      className="px-1.5 py-1 text-muted-foreground hover:text-destructive transition-colors"
+                    >
+                      <X className="h-2.5 w-2.5" aria-hidden />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <Input
+              value={presetName}
+              onChange={(e) => setPresetName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleSavePreset(); }}
+              placeholder="Nama preset (mis. All Resto / Komparasi)…"
+              className="h-8 text-xs flex-1"
+              maxLength={MAX_PRESET_NAME_LEN}
+              aria-label="Nama preset export"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs gap-1 shrink-0"
+              onClick={handleSavePreset}
+              disabled={!presetName.trim()}
+            >
+              <BookmarkPlus className="h-3 w-3" /> Simpan
+            </Button>
+          </div>
+          {presetNote && (
+            <p className="text-[11px] leading-tight text-muted-foreground" role="status">
+              {presetNote}
+            </p>
+          )}
+        </div>
+
         {/* VERSUS-2R — mode laporan: Standar (resto vs area/populasi) atau
             Versus (1 resto vs 1 resto — seluruh sections 1-12 jadi duel). */}
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Mode laporan">
@@ -403,7 +580,7 @@ export function ExportDialog({
             type="button"
             role="radio"
             aria-checked={mode === 'standar'}
-            onClick={() => setMode('standar')}
+            onClick={() => { setMode('standar'); setAppliedPresetId(null); }}
             className={`text-left rounded-lg border p-2.5 transition-colors ${
               mode === 'standar'
                 ? 'border-primary/40 bg-primary/5'
@@ -421,7 +598,7 @@ export function ExportDialog({
             type="button"
             role="radio"
             aria-checked={mode === 'versus'}
-            onClick={() => setMode('versus')}
+            onClick={() => { setMode('versus'); setAppliedPresetId(null); }}
             className={`text-left rounded-lg border p-2.5 transition-colors ${
               mode === 'versus'
                 ? 'border-teal-500/50 bg-teal-50/60 dark:bg-teal-500/[0.08]'
@@ -449,7 +626,7 @@ export function ExportDialog({
               focusOutletName={focusOutletName}
               selectedOutlets={versusOutlet}
               selectedAreas={[]}
-              onChange={(nextOutlets) => setVersusOutlet(nextOutlets)}
+              onChange={(nextOutlets) => { setVersusOutlet(nextOutlets); setAppliedPresetId(null); }}
               // VERSUS-REC — same-area recommendations (smallest sales gap
               // first) above the searchable list.
               rec={versusRecPanel ?? undefined}
@@ -593,6 +770,7 @@ export function ExportDialog({
                       onChange={(nextOutlets, nextAreas) => {
                         setCompareOutlets(nextOutlets);
                         setCompareAreas(nextAreas);
+                        setAppliedPresetId(null);
                       }}
                     />
                     {compareMissing && (

@@ -12,7 +12,8 @@
 //      that the interleaving actually happened);
 //    - ?sections= gating still works in versus mode;
 //    - cover-only versus ([] — BUG-3-a C4 semantics) renders;
-//    - the download FILE NAME carries the duel (CC-NAMES-1);
+//    - the download FILE NAME carries the duel (KOMP-NAMA-1 — the
+//      "Komparasi[_Top_Item]_<fokus>_dibanding_<versus>_<periode>.pdf" pattern);
 //    - the dual-highlight league path (both restos highlighted +
 //      "#N vs #M" subhead) executes.
 //  Side A = the fixture as KWGGAL (league row #1), side B = a clone
@@ -100,10 +101,19 @@ describe('buildPdfReport — VERSUS-2R (mode "Versus — 1 Resto vs 1 Resto")', 
     expect(r.size).toBeGreaterThan(0);
   });
 
-  it('the file NAME carries the duel (CC-NAMES-1 — names, not generic labels)', async () => {
+  it('the file NAME carries the duel (KOMP-NAMA-1 — the user pattern)', async () => {
+    // KOMP-NAMA-1 (user: "Komparasi Top ITem MLGPAR dibanding BDGSEK_WEEK 2
+    // Desember 2026 nama file pdf export file komparasi jadi gitu dong"):
+    // "Komparasi[_Top_Item]_<kode fokus>_dibanding_<kode versus>_<WEEK n>_<Bulan>_<Tahun>.pdf".
+    // 'exec' only → NO Top Item segment (the name describes what the file
+    // actually carries); the full-selection duel DOES carry it.
     const { fileName } = await renderVersus(['exec']);
-    expect(fileName.startsWith('Laporan_Versus_KWGGAL_vs_CBICIL_')).toBe(true);
-    expect(fileName.endsWith('.pdf')).toBe(true);
+    expect(fileName).toBe('Komparasi_1042.KWGGAL_dibanding_1203.CBICIL_WEEK_1_September_2026.pdf');
+    const full = await renderVersus(null);
+    expect(full.fileName).toBe('Komparasi_Top_Item_1042.KWGGAL_dibanding_1203.CBICIL_WEEK_1_September_2026.pdf');
+    // A topItems-only sub-token selection also carries the segment.
+    const topOnly = await renderVersus(['topItems:nominal']);
+    expect(topOnly.fileName.startsWith('Komparasi_Top_Item_1042.KWGGAL_dibanding_')).toBe(true);
   });
 
   it('section 11 executes the DUAL-highlight path (both restos of the duel)', async () => {

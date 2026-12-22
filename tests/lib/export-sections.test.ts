@@ -20,6 +20,7 @@ import {
   isSectionOn,
   isSubOn,
   compactSectionTokens,
+  expandSectionTokens,
   countActiveSections,
 } from '@/lib/export-sections';
 
@@ -231,5 +232,61 @@ describe('countActiveSections', () => {
         'trend:akumulasi',
       ]),
     ).toBe(4);
+  });
+});
+
+// ============================================================
+//  expandSectionTokens — SAVED-EXPORT-1: the inverse of
+//  compactSectionTokens. A preset stores the COMPACT (URL) form;
+//  the dialog's checkbox state needs the FULL sub-token form
+//  (parentChecked counts individual sub tokens, so a bare parent
+//  key alone would render as unchecked).
+// ============================================================
+describe('expandSectionTokens (SAVED-EXPORT-1)', () => {
+  it('expands a bare parent key into ALL of its sub tokens', () => {
+    expect(expandSectionTokens(['topItems'])).toEqual(
+      EXPORT_SECTION_SUBS['topItems'].map((sub) => exportSubToken('topItems', sub)),
+    );
+    expect(expandSectionTokens(['customCompare'])).toEqual(
+      EXPORT_SECTION_SUBS['customCompare'].map((sub) => exportSubToken('customCompare', sub)),
+    );
+  });
+
+  it('passes leaf keys and already-sub tokens through untouched', () => {
+    expect(expandSectionTokens(['exec', 'flip', 'topItems:nominal'])).toEqual([
+      'exec',
+      'flip',
+      'topItems:nominal',
+    ]);
+  });
+
+  it('drops unknown/stale tokens (a preset saved before a registry change)', () => {
+    expect(expandSectionTokens(['pareto', 'topItems:matrix', 'exec'])).toEqual([
+      'exec',
+    ]);
+  });
+
+  it('is the exact inverse of compactSectionTokens (URL ↔ dialog round-trip)', () => {
+    // A full dialog selection (every sub on + leaves) compacts to the
+    // pre-SUBSECTION-1 URL form and expands back to the identical set.
+    const fullDialogForm = [
+      ...EXPORT_SECTIONS.flatMap((s) =>
+        (s.subs ?? []).map((sub) => exportSubToken(s.key, sub.key)),
+      ),
+      ...EXPORT_SECTION_KEYS.filter(
+        (k) => (EXPORT_SECTION_SUBS[k] ?? []).length === 0,
+      ),
+    ];
+    const compacted = compactSectionTokens(fullDialogForm);
+    expect(new Set(expandSectionTokens(compacted))).toEqual(
+      new Set(fullDialogForm),
+    );
+  });
+
+  it('keeps a partial-parent selection partial (no accidental full-check)', () => {
+    expect(expandSectionTokens(['topItems:nominal', 'topItems:devbom'])).toEqual([
+      'topItems:nominal',
+      'topItems:devbom',
+    ]);
   });
 });

@@ -311,3 +311,32 @@ export function compactSectionTokens(selected: Iterable<string>): string[] {
 export function countActiveSections(tokens: readonly string[]): number {
   return new Set(tokens.map((t) => t.split(':', 2)[0])).size;
 }
+
+/**
+ * SAVED-EXPORT-1 — expand a COMPACT token list (bare parent key =
+ * whole section) back into the FULL sub-token form the export
+ * dialog's checkbox state uses (every sub token individually on).
+ * The exact inverse of compactSectionTokens: a bare parent key
+ * ('topItems') becomes ALL of its sub tokens; a leaf key and an
+ * already-sub token pass through. Unknown keys are dropped (a preset
+ * saved before a section registry change can never poison the live
+ * selection — the same guard isExportSectionToken gives the URL
+ * validation).
+ */
+export function expandSectionTokens(tokens: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const t of tokens) {
+    if (!isExportSectionToken(t)) continue;
+    if (t.includes(':')) {
+      out.push(t);
+      continue;
+    }
+    const subs = EXPORT_SECTION_SUBS[t] ?? [];
+    if (subs.length > 0) {
+      for (const sub of subs) out.push(exportSubToken(t, sub));
+    } else {
+      out.push(t);
+    }
+  }
+  return out;
+}

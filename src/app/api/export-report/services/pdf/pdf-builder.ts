@@ -257,6 +257,10 @@
 // ============================================================
 import PDFDocument from 'pdfkit';
 import type { ReportData, ReportContext } from '../types';
+// KOMP-NAMA-1 — the versus (komparasi) download filename builder, shared
+// with the FE fallback (src/lib/export-filename.ts is import-safe from
+// both client hooks and server routes).
+import { buildVersusDownloadName } from '@/lib/export-filename';
 import { Rpt, LANDSCAPE_GEOM } from './pdf-primitives';
 import { shortMonth, prettyWeek, titleCase } from './pdf-style';
 import { createSectionEnv } from './section-context';
@@ -376,14 +380,30 @@ export async function buildPdfReport(
   }).then((r) => {
     // fileName — sanitized to the RFC 2183/5987-safe charset (BUG-3-a C5
     // convention): outlet + month + week + compare suffix.
-    // VERSUS-2R: the versus file names the DUEL
-    // ("Laporan_Versus_BKSGOL_vs_CKGPAH_…").
+    // KOMP-NAMA-1 (user: "Komparasi Top ITem MLGPAR dibanding BDGSEK_WEEK
+    // 2 Desember 2026 nama file pdf export file komparasi jadi gitu
+    // dong"): mode versus names the duel with the user's own words —
+    // "Komparasi[_Top_Item]_<kode fokus>_dibanding_<kode versus>_<WEEK n>
+    // <Bulan> <Tahun>.pdf" (the 'Top Item' segment exactly when the
+    // export's ?sections= carries the topItems section). Builder +
+    // sanitizer live in src/lib/export-filename.ts (shared with the FE
+    // fallback so both sides name the file identically).
     const outletLabel = data.filters.outletCode && data.filters.outletCode !== 'all'
       ? data.filters.outletCode
       : 'Semua_Resto';
     const vs = data.period.comparisonWeek ? `_vs_${data.period.comparisonWeek}` : '';
     const raw = versus
-      ? `Laporan_Versus_${versus.focusName}_vs_${versus.name}_${shortMonth(data.period.monthLabel).replace(/\s+/g, '_')}_${data.period.weekLabel}.pdf`
+      ? buildVersusDownloadName({
+          focusCode: data.filters.outletCode && data.filters.outletCode !== 'all'
+            ? data.filters.outletCode
+            : 'Resto',
+          versusCode: versus.code,
+          weekLabel: data.period.weekLabel,
+          monthLabel: data.period.monthLabel,
+          // The duel gates BOTH sides on the SAME shared sections list
+          // (versus-report.ts) — ctx.sections is that list.
+          sections: ctx.sections,
+        })
       : `Ringkasan_Laporan_Deviasi_${outletLabel}_${shortMonth(data.period.monthLabel).replace(/\s+/g, '_')}_${data.period.weekLabel}${vs}.pdf`;
     return { bufferBase64: r.bufferBase64, fileName: raw.replace(/[^A-Za-z0-9._-]/g, '_') };
   });
