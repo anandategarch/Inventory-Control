@@ -27,7 +27,7 @@
  * (both were the literal '15' before GODSPLIT-W2-A) — both sites must
  * keep producing the identical string.
  */
-export const REPORT_DESIGN_VERSION = '23';
+export const REPORT_DESIGN_VERSION = '24';
 
 // ============================================================
 //  rv changelog — full history (GODSPLIT-W2-A moved it here so the
@@ -162,3 +162,13 @@ export const REPORT_DESIGN_VERSION = '23';
 // header minimal tetap, byte-identical). Footer memang sudah tidak ada
 // sejak DESAIN-SIMPEL. Nama file unduhan & metadata Title PDF tetap
 // membawa identitas duel (CC-NAMES-1).
+// KOMP-NAMA-1 (user: "Komparasi Top ITem MLGPAR dibanding BDGSEK_WEEK
+// 2 Desember 2026 nama file pdf export file komparasi jadi gitu dong"):
+// rv 24 — nama file unduhan mode versus berganti ke pola milik user
+// sendiri: "Komparasi[_Top_Item]_<kode fokus>_dibanding_<kode versus>_<
+// WEEK n>_<Bulan> <Tahun>.pdf" (segmen 'Top Item' hanya bila ?sections=
+// membawa topItems; builder bersama di src/lib/export-filename.ts,
+// dipakai server Content-Disposition + fallback FE). Byte PDF tidak
+// berubah — hanya nama file di dalam baris cache { bufferBase64, fileName };
+// bump rv memastikan baris cache lama (nama lama "Laporan_Versus_...")
+// tidak pernah tersaji lagi setelah deploy (kelas bug STALE-PDF).

@@ -28,6 +28,10 @@ import { REPORT_DESIGN_VERSION } from '@/lib/report-version';
 // SUBSECTION-1: the export tokens can be sub-section granular
 // ('topItems:nominal') — count SECTIONS for the toast, not tokens.
 import { countActiveSections } from '@/lib/export-sections';
+// KOMP-NAMA-1 — the shared versus (komparasi) download-filename builder
+// (the FE fallback when the server's Content-Disposition header is
+// missing/unparseable; the server prefers its own identical name).
+import { buildVersusDownloadName } from '@/lib/export-filename';
 
 // P3-HYG-6: the open-dropdown DOM probe is only needed for the 1-8 tab
 // shortcuts — hoisted to module scope + only evaluated inside that branch
@@ -207,13 +211,14 @@ export function useDashboardActions({
       const compareSuffix = comparisonWeek ? `_vs_${comparisonWeek.replace(/\s+/g, '')}` : '';
       // VERSUS-AUDIT-3 (P3): in mode Versus the server already names the
       // DUEL via Content-Disposition
-      // ("Laporan_Versus_BKSGOL_vs_CKGPAH_Okt_26_WEEK_1.pdf") — the FE used
+      // ("Komparasi_Top_Item_MLGPAR_dibanding_BDGSEK_WEEK_2_Desember_2026.pdf"
+      // — KOMP-NAMA-1) — the FE used
       // to override EVERY download with the generic Laporan_<outlet> name,
       // so the versus download lost its duel identity. Prefer the server's
       // name (RFC 5987 filename* first, then plain filename=; sanitized
       // server-side — BUG-3-a C5). Mode standar keeps the FE-built name
-      // byte-identical. FE fallback (header missing/unparseable) also
-      // carries the duel: Laporan_Versus_A_vs_B_<periode>.
+      // byte-identical. FE fallback (header missing/unparseable) builds the
+      // SAME Komparasi name as the server (KOMP-NAMA-1).
       let downloadName: string | null = null;
       if (versus) {
         const cd = res.headers.get('content-disposition') ?? '';
@@ -228,12 +233,21 @@ export function useDashboardActions({
           // malformed escape sequence in the header → FE fallback below
         }
       }
-      const versusName = versus
-        ? status?.outlets?.find(o => o.code === versus)?.name?.replace(/\s+/g, '_') || versus
-        : '';
+      // KOMP-NAMA-1 — the versus fallback name now uses the SAME shared
+      // builder as the server ("Komparasi[_Top_Item]_<fokus>_dibanding_
+      // <versus>_<WEEK n>_<Bulan> <Tahun>.pdf"), so both sides name the
+      // duel identically even when the Content-Disposition header is
+      // missing/unparseable. Mode standar keeps the FE-built name
+      // byte-identical (VERSUS-AUDIT-3).
       a.download = downloadName ??
         (versus
-          ? `Laporan_Versus_${outletName}_vs_${versusName}_${(monthLabel || 'unknown').replace(/\s+/g, '_')}_${currentWeek || ''}.pdf`
+          ? buildVersusDownloadName({
+              focusCode: activeOutlet || 'Resto',
+              versusCode: versus,
+              weekLabel: currentWeek || '',
+              monthLabel: monthLabel || '',
+              sections: selectedSections,
+            })
           : `Laporan_${outletName}_${(monthLabel || 'unknown').replace(/\s+/g, '_')}_${currentWeek || ''}${compareSuffix}.pdf`);
       document.body.appendChild(a);
       a.click();
