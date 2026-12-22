@@ -22,7 +22,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getMonthResolver, resolveMonthLabel } from '@/lib/month-resolver';
 import { rateLimit, getClientIP, RATE_LIMITS } from '@/lib/rate-limit';
-import { buildCacheKey, getCachedRawWithMeta, getInflight, setInflight, getCacheGeneration } from '@/lib/aggregation-cache';
+import { buildCacheKey, getCachedRawWithMeta, getInflight, setInflight, getCacheGeneration, acquireInflightWaiter, releaseInflightWaiter } from '@/lib/aggregation-cache';
 import { validateQuery, analysisQuerySchema } from '@/lib/validation';
 import { CACHE_ANALYSIS } from '@/lib/cache-headers';
 import { triggerBackgroundRecompute } from './background-recompute';
@@ -59,6 +59,19 @@ export interface RawCacheHit {
 function isRawCacheHit(v: unknown): v is RawCacheHit {
   return typeof v === 'object' && v !== null && '__rawJson' in v;
 }
+
+// ============================================================
+//  FIX (PR#8 / TEMUAN-3): marker untuk in-flight compute yang dihentikan
+//  di batas tahapan karena requester terputus TANPA waiter aktif. Route
+//  mem-resolve in-flight Promise dengan marker ini (resolve, BUKAN reject —
+//  waiter yang mungkin datang belakangan tidak boleh menerima error dari
+//  keputusan pembatalan orang lain). serveInflightResult() mengembalikan
+//  null untuk marker ini → request yang menyusul jatuh ke jalur compute
+//  segar (tidak pernah menerima data kosong / error palsu, tidak pernah
+//  menggantung — kontrak "Promise selalu settle" tetap terpenuhi).
+// ============================================================
+export const abortedComputeMarker: Readonly<{ __abortedCompute: true }> =
+  Object.freeze({ __abortedCompute: true });
 
 /**
  * P3-HYG-1: cheap shape guard on the RAW string (equivalent of the old
@@ -337,32 +350,44 @@ export async function validateAndResolve(req: NextRequest): Promise<ValidateAndR
   // BEFORE awaiting; on mismatch re-enter the dedup (join a newer
   // post-invalidation in-flight registration if one exists), else fall
   // through and become the request that computes fresh below.
+  //
+  // FIX (PR#8 / TEMUAN-3): blok await ini kini terdaftar sebagai WAITER
+  // AKTIF di waiter registry (acquireInflightWaiter / releaseInflightWaiter
+  // — aggregation-cache/inflight.ts). Route pemilik compute membaca registry
+  // itu untuk memutuskan apakah boleh berhenti di batas tahapan saat
+  // requesternya terputus: waiter aktif > 0 → compute bersama HARUS
+  // diteruskan (request yang masih terhubung ini membutuhkan hasilnya).
   const inflight = getInflight<unknown>(cacheKey);
   if (inflight) {
-    const genAtAwait = getCacheGeneration();
-    const inflightResult = await inflight;
-    if (genAtAwait === getCacheGeneration()) {
-      const served = serveInflightResult(inflightResult, startedAt);
-      if (served) return served;
-    } else {
-      // An invalidation landed while we awaited — the settled result was
-      // computed from PRE-mutation data and must NOT be served. Join a newer
-      // in-flight registration if another post-invalidation request already
-      // started one (avoids a duplicate compute), else fall through.
-      const refreshed = getInflight<unknown>(cacheKey);
-      if (refreshed && refreshed !== inflight) {
-        const genAtSecondAwait = getCacheGeneration();
-        const refreshedResult = await refreshed;
-        if (genAtSecondAwait === getCacheGeneration()) {
-          const served = serveInflightResult(refreshedResult, startedAt);
-          if (served) return served;
+    acquireInflightWaiter(cacheKey);
+    try {
+      const genAtAwait = getCacheGeneration();
+      const inflightResult = await inflight;
+      if (genAtAwait === getCacheGeneration()) {
+        const served = serveInflightResult(inflightResult, startedAt);
+        if (served) return served;
+      } else {
+        // An invalidation landed while we awaited — the settled result was
+        // computed from PRE-mutation data and must NOT be served. Join a newer
+        // in-flight registration if another post-invalidation request already
+        // started one (avoids a duplicate compute), else fall through.
+        const refreshed = getInflight<unknown>(cacheKey);
+        if (refreshed && refreshed !== inflight) {
+          const genAtSecondAwait = getCacheGeneration();
+          const refreshedResult = await refreshed;
+          if (genAtSecondAwait === getCacheGeneration()) {
+            const served = serveInflightResult(refreshedResult, startedAt);
+            if (served) return served;
+          }
         }
+        // Still stale (invalidation landed again) or nobody re-registered —
+        // fall through to the fresh path below. No deadlock: the awaited
+        // Promise has already settled, and setInflight overwrites the stale
+        // registration safely (its settle-cleanup is identity-guarded — see
+        // inflight.ts).
       }
-      // Still stale (invalidation landed again) or nobody re-registered —
-      // fall through to the fresh path below. No deadlock: the awaited
-      // Promise has already settled, and setInflight overwrites the stale
-      // registration safely (its settle-cleanup is identity-guarded — see
-      // inflight.ts).
+    } finally {
+      releaseInflightWaiter(cacheKey);
     }
   }
 

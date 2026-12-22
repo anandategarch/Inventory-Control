@@ -249,10 +249,42 @@ function hoverFilterFingerprint(params: AnalysisParams): string {
   return [params.area ?? '', params.kelompok ?? '', params.item ?? '', params.pic ?? ''].join('|');
 }
 
+// ============================================================
+//  FIX (PR#8 / TEMUAN-2): snapshot state periode+filter dari store
+//  Zustand — dipakai untuk validasi kandidat hover saat timer debounce
+//  akan dieksekusi. Mencakup SEMUA dimensi yang relevan: bulan, minggu,
+//  periode perbandingan (minggu + bulan), area, kelompok, item, PIC.
+// ============================================================
+function dashboardPeriodFilterSnapshot(): string {
+  const s = useDashboard.getState();
+  return [
+    s.monthLabel ?? '',
+    s.currentWeek ?? '',
+    s.comparisonWeek ?? '',
+    s.comparisonMonth ?? '',
+    s.area ?? '',
+    s.kelompok ?? '',
+    s.itemName ?? '',
+    s.pic ?? '',
+  ].join('\u0001');
+}
+
+// ============================================================
+//  FIX (PR#8 / TEMUAN-2): batalkan timer debounce hover yang masih
+//  menunggu + buang kandidatnya. Dipanggil dari langganan store saat
+//  periode/filter BENAR-BENAR berubah (cancelStaleAnalysisOnPeriodChange)
+//  dan dari reset test.
+// ============================================================
+function cancelPendingHoverDebounce(): void {
+  if (hoverDebounceTimer) {
+    clearTimeout(hoverDebounceTimer);
+    hoverDebounceTimer = null;
+  }
+}
+
 /** Exported for tests. */
 export function __resetHoverPrefetchSchedulerForTests(): void {
-  if (hoverDebounceTimer) clearTimeout(hoverDebounceTimer);
-  hoverDebounceTimer = null;
+  cancelPendingHoverDebounce();
   hoverLastFireAt = 0;
   hoverInFlightKey = null;
   hoverLedger.clear();
@@ -306,8 +338,33 @@ export function scheduleHoverPrefetch(
   // Debounce: sapuan mouse antar opsi hanya meninggalkan kandidat terakhir;
   // timer lama dibuang (kandidat lama tidak menembak).
   if (hoverDebounceTimer) clearTimeout(hoverDebounceTimer);
+  // FIX (PR#8 / TEMUAN-2): snapshot base state saat kandidat DIJADWALKAN.
+  // Timer yang terlambat dieksekusi akan membandingkan snapshot ini dengan
+  // state terbaru — bila state sudah berganti, kandidat basi tidak menembak.
+  const baseSnapshot = dashboardPeriodFilterSnapshot();
   hoverDebounceTimer = setTimeout(() => {
     hoverDebounceTimer = null;
+    // ============================================================
+    // FIX (PR#8 / TEMUAN-2 — validasi saat timer dieksekusi): SEBELUM
+    // memanggil prefetchAnalysis(), pastikan kandidat masih konsisten
+    // dengan state periode+filter TERBARU dari Zustand. Dua lapis:
+    //   (1) state periode+filter belum berubah sejak kandidat
+    //       dijadwalkan (snapshot identik) — pergantian bulan/minggu/
+    //       perbandingan/area/kelompok/item/PIC membuat kandidat basi;
+    //   (2) porsi filter kandidat (area/kelompok/item/pic) masih sama
+    //       dengan state filter terbaru.
+    // Dengan demikian, walau ada timer yang terlambat diproses (mis.
+    // langganan store belum terpasang saat pergantian), kandidat lama
+    // tetap TIDAK menembak request.
+    // ============================================================
+    const s = useDashboard.getState();
+    const candidateFiltersStillCurrent =
+      (params.area ?? null) === s.area &&
+      (params.kelompok ?? null) === s.kelompok &&
+      (params.item ?? null) === s.itemName &&
+      (params.pic ?? null) === s.pic;
+    if (!candidateFiltersStillCurrent) return;
+    if (dashboardPeriodFilterSnapshot() !== baseSnapshot) return;
     if (hoverLastFireAt && Date.now() - hoverLastFireAt < HOVER_PREFETCH_MIN_GAP_MS) {
       // Gap terlalu sempit — tetap single flight: prefetch sebelumnya
       // dibiarkan menyelesaikan cache-nya, kandidat ini dilewati.
@@ -373,6 +430,35 @@ export function cancelStaleAnalysisOnPeriodChange(queryClient: QueryClient): () 
       item: state.itemName,
       pic: state.pic,
     };
+    // ============================================================
+    // FIX (PR#8 / TEMUAN-2): saat periode/filter BENAR-BENAR berubah,
+    // kandidat hover debounce yang masih menunggu harus ikut dibatalkan
+    // (dibangun dari state lama — menembaknya hanya membuang request
+    // basi ke server). Sebelumnya hanya query in-flight yang dibatalkan;
+    // timer yang masih menggantung tetap menembak setelah pergantian.
+    // (a) Batalkan timer debounce yang masih menunggu + buang kandidatnya.
+    // (b) Bersihkan status single-flight yang sudah tidak valid — key yang
+    //     COCOK periode baru dipertahankan (prefetch/warming untuk periode
+    //     terbaru tetap hidup, dedupe dengan live query tetap bekerja).
+    // ============================================================
+    cancelPendingHoverDebounce();
+    const targetKey = JSON.stringify(buildAnalysisQueryKey({
+      month: target.month,
+      week: target.week,
+      compareWeek: target.compareWeek,
+      compareMonth: target.compareMonth,
+      area: target.area,
+      kelompok: target.kelompok,
+      item: target.item,
+      pic: target.pic,
+    }));
+    if (hoverInFlightKey && hoverInFlightKey !== targetKey) hoverInFlightKey = null;
+    // (c) Batalkan prefetch hover lama yang sedang berjalan: SEMUA query
+    //     analysis in-flight yang key-nya TIDAK cocok dengan periode+filter
+    //     terbaru (hover-prefetch basi tanpa observer termasuk di sini).
+    //     Cache analisis yang masih valid TIDAK dihapus (cancel ≠ remove —
+    //     struktur cache/gcTime tetap utuh), dan query yang cocok periode
+    //     terbaru TIDAK dibatalkan hanya karena request lama masih ada.
     void queryClient.cancelQueries({
       predicate: (query) =>
         Array.isArray(query.queryKey) &&

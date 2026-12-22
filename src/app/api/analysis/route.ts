@@ -18,10 +18,9 @@
 // ============================================================
 import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
-import { setCachedRaw, getCacheGeneration } from '@/lib/aggregation-cache';
+import { setCachedRaw, getCacheGeneration, countInflightWaiters } from '@/lib/aggregation-cache';
 import { CACHE_ANALYSIS } from '@/lib/cache-headers';
-import { validateAndResolve } from './services/validate-and-resolve';
-import type { RawCacheHit } from './services/validate-and-resolve';
+import { validateAndResolve, abortedComputeMarker, type RawCacheHit } from './services/validate-and-resolve';
 import { fetchRecords } from './services/fetch-records';
 import { runQueries } from './services/run-queries';
 import { postProcess } from './services/post-process';
@@ -31,6 +30,53 @@ import { errorResponse } from '@/lib/error-response';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120; // FIX: 60→120 — heavy queries with outlet filter can take 40-60s
 
+// ============================================================
+//  FIX (PR#8 / TEMUAN-3): pembatalan COOPERATIVE di batas tahapan.
+//  ------------------------------------------------------------
+//  Audit NextRequest.signal (Node runtime, Next.js 16, Vercel):
+//  `req.signal` memang menjadi aborted ketika klien memutus koneksi —
+//  tapi itu HANYA flag pada objek request; TIDAK ada mekanisme otomatis
+//  yang menghentikan statement PostgreSQL yang sedang berjalan. Prisma
+//  tidak menyediakan per-query AbortSignal, dan pg_cancel_backend /
+//  pg_terminate_backend SENGAJA TIDAK DIPAKAI (aturan keamanan): satu
+//  statement bisa melayani compute bersama (cache key sama dipakai
+//  beberapa request), dan mematikan proses backend PostgreSQL bisa
+//  merusak request lain yang masih menunggu hasil yang sama.
+//  Konsekuensi jujur: pembatalan hanya efektif DI BATAS ANTAR-TAHAPAN —
+//  statement SQL yang sudah terbang SELALU diselesaikan.
+//
+//  Helper ini memutus di batas tahapan: requester sudah terputus DAN
+//  tidak ada waiter aktif (countInflightWaiters === 0 — request lain
+//  yang menunggu in-flight key sama) → jangan mulai tahap berikutnya.
+//  Bila masih ada waiter aktif → compute BERSAMA tetap diteruskan penuh
+//  (mereka masih terhubung dan membutuhkan hasilnya).
+//
+//  Kontrak in-flight Promise: dihentikan dengan RESOLVE marker
+//  (abortedComputeMarker), BUKAN reject — waiter yang mungkin datang
+//  belakangan tidak boleh menerima error dari keputusan pembatalan
+//  orang lain; marker tidak lolos serveInflightResult() → mereka
+//  jatuh ke jalur compute segar. Promise tidak pernah menggantung.
+//  Optional chaining `req.signal?.aborted`: NextRequest selalu
+//  menyediakan signal, tapi guard ini membuat route tetap aman bila
+//  signal tidak tersedia/tidak dapat dipercaya (perilaku lama: full
+//  compute, tidak ada pembatalan).
+// ============================================================
+function stopIfAbandonedAtBoundary(
+  req: NextRequest,
+  cacheKey: string,
+  stage: string,
+  resolveComputation: (v: unknown) => void,
+): NextResponse | null {
+  if (req.signal?.aborted !== true) return null;
+  if (countInflightWaiters(cacheKey) > 0) return null;
+  // Settle in-flight Promise (kontrak: selalu settle, tidak pernah
+  // menggantung) lalu berhenti — 499 (nginx "client closed request";
+  // body tidak pernah sampai ke klien yang sudah pergi).
+  resolveComputation(abortedComputeMarker);
+  logger.info('[analysis] requester disconnected — compute stopped at stage boundary (no active waiters)', { stage, cacheKey });
+  return new NextResponse(null, { status: 499 });
+}
+
 export async function GET(req: NextRequest) {
   // FIX (P0 SERVER-CANCELLATION): early client-disconnect check. Vercel
   // meng-abort `req.signal` saat klien memutus koneksi (mis. user sudah
@@ -39,14 +85,10 @@ export async function GET(req: NextRequest) {
   // DB, nol cache read, nol in-flight registration — langsung 499 (nginx
   // convention untuk client closed request; body tidak pernah sampai
   // ke klien yang sudah pergi).
-  // CATATAN KEJUJURAN: pembatalan MID-COMPUTE sengaja TIDAK diimplementasikan
-  // — Prisma tidak punya API aman untuk membatalkan statement SQL yang sedang
-  // berjalan, dan compute yang sudah berjalan tetap di-cache (pola sama dengan
-  // triggerBackgroundRecompute SWR yang memang berjalan tanpa requester —
-  // request berikutnya untuk periode itu jadi hangat). Beban jangka pendek
-  // ini jauh lebih kecil daripada request basi yang TIDAK pernah dibatalkan
-  // (perilaku lama) karena kini jumlahnya dibatasi dari sumbernya.
-  if (req.signal.aborted) {
+  // FIX (PR#8 / TEMUAN-3): `req.signal?.aborted` — guard optional supaya
+  // perilaku tetap aman bila signal tidak tersedia (full compute, tidak
+  // ada pembatalan — tidak pernah melempar TypeError).
+  if (req.signal?.aborted === true) {
     return new NextResponse(null, { status: 499 });
   }
 
@@ -60,6 +102,12 @@ export async function GET(req: NextRequest) {
     if (outcome.kind === 'response') return outcome.response;
     rejectComputation = outcome.rejectComputation;
     const { params, cacheKey, resolveComputation } = outcome;
+
+    // FIX (PR#8 / TEMUAN-3): batas tahapan 1→2 — klien bisa terputus selama
+    // validasi + cache read; bila sudah tidak relevan dan tidak ada waiter
+    // aktif, jangan tembak fetch records / query SQL sama sekali.
+    const stopAfterStage1 = stopIfAbandonedAtBoundary(req, cacheKey, 'after-validate', resolveComputation);
+    if (stopAfterStage1) return stopAfterStage1;
 
     // FIX (BUGHUNT-A1): capture the cache generation BEFORE the compute
     // stages start — the SAME guard withCacheAndDedup (swr.ts step 4) and
@@ -75,6 +123,12 @@ export async function GET(req: NextRequest) {
 
     // Stage 2 — fetch slim records + historical stats (parallel with metadata).
     const records = await fetchRecords(params);
+
+    // FIX (PR#8 / TEMUAN-3): batas tahapan 2→3 — abort yang terdeteksi
+    // SETELAH fetch records (termasuk selama tahap 2 berjalan) tidak
+    // meluncurkan gelombang ~19 statement SQL bila tidak ada konsumen.
+    const stopAfterStage2 = stopIfAbandonedAtBoundary(req, cacheKey, 'after-fetch-records', resolveComputation);
+    if (stopAfterStage2) return stopAfterStage2;
 
     // 404 short-circuit (FIX BUG-PERF-1): MUST reject the in-flight computation
     // Promise before returning 404 — otherwise the Promise stays pending and
@@ -95,6 +149,13 @@ export async function GET(req: NextRequest) {
 
     // Stage 3 — run 4 parallel SQL aggregate batches + early-fired promises.
     const queries = await runQueries(params, records);
+
+    // FIX (PR#8 / TEMUAN-3): batas tahapan 3→4 — statement SQL yang sudah
+    // terbang TIDAK bisa dibatalkan (audit di atas), tapi begitu gelombang
+    // selesai, post-process + assemble + cache write-back tidak perlu
+    // dikerjakan untuk requester yang sudah pergi tanpa waiter aktif.
+    const stopAfterStage3 = stopIfAbandonedAtBoundary(req, cacheKey, 'after-run-queries', resolveComputation);
+    if (stopAfterStage3) return stopAfterStage3;
 
     // Stage 4 — post-process (rule flags, variance, historical analysis, patterns).
     const processed = await postProcess(params, records, queries);

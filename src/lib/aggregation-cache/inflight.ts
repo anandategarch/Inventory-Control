@@ -47,3 +47,50 @@ export function setInflight<T>(cacheKey: string, promise: Promise<T>): Promise<T
   });
   return promise;
 }
+
+// ============================================================
+//  FIX (PR#8 / TEMUAN-3): waiter registry — menghitung request aktif yang
+//  sedang MENUNGGU hasil compute in-flight untuk sebuah cacheKey. Dipakai
+//  route /api/analysis untuk memutuskan apakah compute bersama boleh
+//  ditinggalkan saat requesternya sudah terputus (client abort): bila masih
+//  ada waiter aktif, compute TIDAK boleh dihentikan di batas tahapan —
+//  request lain masih membutuhkan hasil yang sedang dihitung. Tanpa registry
+//  ini, menghentikan compute karena satu requester pergi akan membuang /
+//  menggagalkan request lain yang masih terhubung dan menunggu key sama.
+//  Registry ini sengaja TERPISAH dari peta promise di atas: menambah
+//  counter di getInflight() akan mengubah kontrak semua endpoint lain
+//  (swr.ts) — di sini kita menambah, bukan mengubah, mekanisme lama.
+// ============================================================
+const inflightWaiters = new Map<string, number>();
+
+/**
+ * FIX (PR#8 / TEMUAN-3): tandai satu request sebagai waiter aktif untuk
+ * cacheKey ini. Dipanggil tepat sebelum `await getInflight(cacheKey)` —
+ * sinkron, sebelum titik await apa pun, supaya pemilik compute yang
+ * memeriksa `countInflightWaiters` tidak melihat angka kosong palsu
+ * (tidak ada jendela check-then-act).
+ */
+export function acquireInflightWaiter(cacheKey: string): void {
+  inflightWaiters.set(cacheKey, (inflightWaiters.get(cacheKey) ?? 0) + 1);
+}
+
+/**
+ * FIX (PR#8 / TEMUAN-3): bebaskan satu waiter (dipanggil di `finally` setelah
+ * await selesai — resolve maupun reject). Jumlah tersisa < 1 → entri dihapus
+ * supaya map tidak bocor.
+ */
+export function releaseInflightWaiter(cacheKey: string): void {
+  const next = (inflightWaiters.get(cacheKey) ?? 1) - 1;
+  if (next <= 0) inflightWaiters.delete(cacheKey);
+  else inflightWaiters.set(cacheKey, next);
+}
+
+/**
+ * FIX (PR#8 / TEMUAN-3): jumlah waiter AKTIF untuk cacheKey ini. Nol berarti
+ * compute tidak lagi punya konsumen — aman (bagi route pemilik) untuk
+ * berhenti di batas tahapan berikutnya bila requesternya sendiri sudah
+ * terputus.
+ */
+export function countInflightWaiters(cacheKey: string): number {
+  return inflightWaiters.get(cacheKey) ?? 0;
+}
