@@ -114,11 +114,13 @@ export function useRecommendations(
 
   return useQuery<RecommendationsResponse>({
     queryKey: recommendationsKey(scope, outlet),
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: recommendations = non-kritis — tunggu
       // analysis (critical path) settle + delay 1,5s (bangun awal tapi
       // tidak bersamaan dengan waste-series).
       await waitForCriticalPathThenDelay(1_500);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams();
       p.set('month', scope.monthLabel!);
       p.set('week', scope.currentWeek!);
@@ -131,7 +133,7 @@ export function useRecommendations(
       // the global filter (also scopes the network benchmark).
       if (scope.kelompok && scope.kelompok !== 'all') p.set('kelompok', scope.kelompok);
       if (scope.pic) p.set('pic', scope.pic);
-      const res = await fetch(`/api/recommendations?${p.toString()}`);
+      const res = await fetch(`/api/recommendations?${p.toString()}`, { signal });
       const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) throw new Error('Server error');
       // FIX (BUG-H): check res.ok — a 429/5xx from this route is a JSON body

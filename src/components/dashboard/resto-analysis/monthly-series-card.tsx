@@ -75,15 +75,17 @@ export const MonthlySeriesCard = memo(function MonthlySeriesCard({
 }) {
   const { data, isLoading, error } = useQuery<MonthlySeriesResponse>({
     queryKey: ['outlet-monthly-series', outletCode, monthLabel, currentWeek],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: non-kritis — tunggu analysis (critical path)
       // settle + delay bergiliran antar kartu resto (insiden fan-out Sep-W4).
       await waitForCriticalPathThenDelay(2500);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams();
       p.set('outletCode', outletCode);
       p.set('month', monthLabel);
       p.set('week', currentWeek);
-      const res = await fetch(`/api/outlet-monthly-series?${p.toString()}`);
+      const res = await fetch(`/api/outlet-monthly-series?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();

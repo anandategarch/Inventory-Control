@@ -166,18 +166,20 @@ export const WasteRateLeagueCard = memo(function WasteRateLeagueCard({
 
   const { data, isLoading, error } = useQuery<WasteRateLeagueResponse>({
     queryKey: ['waste-rate-league', monthLabel, currentWeek, area, kelompok, pic],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: waste-rate-league = non-kritis TERBERAT di
       // keluarga waste (dulu 504 @60s) — tunggu analysis settle + delay 6s
       // (terakhir bangun, supaya pooler tidak dijenuhkan burst kedua).
       await waitForCriticalPathThenDelay(6_000);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams();
       p.set('month', monthLabel);
       p.set('week', currentWeek);
       if (area) p.set('area', area);
       if (kelompok) p.set('kelompok', kelompok);
       if (pic) p.set('pic', pic);
-      const res = await fetch(`/api/waste-rate-league?${p.toString()}`);
+      const res = await fetch(`/api/waste-rate-league?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();

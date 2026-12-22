@@ -66,11 +66,17 @@ export function buildOutletItemsQueryKey(params: OutletItemsParams) {
  *  → dingin) — tanpa gate, outlet-items + waste keluarga + analysis
  *  bertabrakan di pooler seperti insiden Sep-W4. Covered di sini (bukan
  *  di tiap call-site) karena fetcher ini dipakai bersama oleh useQuery
- *  dan hover-prefetch. */
-export async function fetchOutletItems(params: OutletItemsParams): Promise<OutletItemsResponse> {
+ *  dan hover-prefetch.
+ *  FIX (P0 CANCELLATION): `signal` (dari context TanStack — live query
+ *  MAUPUN prefetchQuery) diteruskan ke fetch() → request periode/outlet
+ *  lama yang sudah tidak relevan terputus saat user memilih yang baru. */
+export async function fetchOutletItems(
+  params: OutletItemsParams,
+  options: { signal?: AbortSignal } = {},
+): Promise<OutletItemsResponse> {
   await waitForCriticalPathThenDelay(2_000);
   const p = buildOutletItemsSearchParams(params);
-  const res = await fetch(`/api/outlet-items?${p.toString()}`);
+  const res = await fetch(`/api/outlet-items?${p.toString()}`, { signal: options.signal });
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     const text = await res.text();
@@ -84,7 +90,9 @@ export function useOutletItems(params: OutletItemsParams & { enabled: boolean })
   const { enabled, ...rest } = params;
   return useQuery({
     queryKey: buildOutletItemsQueryKey(rest),
-    queryFn: () => fetchOutletItems(rest),
+    // FIX (P0 CANCELLATION): signal context → fetch — ganti outlet/periode
+    // membatalkan request lama (auto saat observer pindah key).
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchOutletItems(rest, { signal }),
     enabled,
     // PERF-FE (PAKET A): outlet data only changes on ingest / manual refresh
     // (handleRefresh invalidates ['outlet-items']) — not every 30s.
@@ -108,7 +116,9 @@ export function prefetchOutletItems(
 ): void {
   void queryClient.prefetchQuery({
     queryKey: buildOutletItemsQueryKey(params),
-    queryFn: () => fetchOutletItems(params),
+    // FIX (P0 CANCELLATION): prefetch hover picker juga membawa signal —
+    // bisa dibatalkan via cancelQueries bila menjadi basi.
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchOutletItems(params, { signal }),
     staleTime: OUTLET_ITEMS_STALE_TIME,
     gcTime: OUTLET_ITEMS_GC_TIME,
   });

@@ -73,7 +73,15 @@ export function errorResponse(
         error: TRANSIENT_ERROR_MESSAGE,
         ...(isDev ? { detail: message } : {}),
       },
-      { status },
+      {
+        status,
+        // FIX (P1 RETRY): Retry-After untuk kelas transient (pool/statement
+        // timeout, koneksi putus) — pemulihan memang hitungan detik, dan
+        // fetchAnalysis klien membacanya (retryDelayMs menghormati nilai ini,
+        // dibatasi cap 30s di klien). 429 rate-limit sudah mengirim header
+        // ini via cabang rate-limit route.
+        headers: { 'Retry-After': '3' },
+      },
     );
   }
 

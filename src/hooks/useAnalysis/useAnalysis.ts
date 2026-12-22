@@ -9,23 +9,39 @@
 //    - ANALYSIS_STALE_TIME / ANALYSIS_GC_TIME constants
 //    - useAnalysis (TanStack Query hook)
 //    - prefetchAnalysis (imperative prefetch helper)
-//    - usePrefetchAnalysis (React hook wrapper around prefetchAnalysis)
+//    - scheduleHoverPrefetch + usePrefetchAnalysis (hover scheduler)
+//    - cancelStaleAnalysisOnPeriodChange (store subscription)
 //
 //  The shared fetchAnalysis() helper lives in ./fetchAnalysis.ts so
 //  both useAnalysis + prefetchAnalysis can call it without circular
 //  import issues.
+//
+//  FIX (P0 CANCELLATION): queryFn (live DAN prefetch) kini menerima
+//  `signal` dari context TanStack Query dan meneruskannya ke
+//  fetchAnalysis → fetch(). Probe test (tests/hooks/analysis-cancellation)
+//  membuktikan @tanstack/query-core v5 meng-abort signal queryFn ketika
+//  observer berganti queryKey (user memilih periode baru) — jadi request
+//  periode lama terputus di browser, tidak menumpuk di server.
+//  latest-period-wins: respons periode lama tidak pernah menimpa data
+//  baru karena query lama batal sebelum settle.
 // ============================================================
 import { useQuery, keepPreviousData, useQueryClient } from '@tanstack/react-query';
-import { criticalPathStart } from '@/lib/critical-path-gate';
-import { useCallback } from 'react';
+import { criticalPathStart, isCriticalPathInFlight } from '@/lib/critical-path-gate';
+import { shouldRetryQuery, retryDelayMs } from '@/lib/query-retry';
+import { useDashboard } from '@/hooks/useDashboard';
+import { useCallback, useEffect } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
 import type { AnalysisParams } from './types';
-import { fetchAnalysis, type RetryableError } from './fetchAnalysis';
+import { fetchAnalysis } from './fetchAnalysis';
+
+export type { AnalysisParams };
 
 // PERF-OPT: Build the URLSearchParams for an analysis request.
 // Mirrors the param-building logic that used to live inline in useAnalysis
 // so prefetch + live fetch produce identical query strings.
-function buildAnalysisSearchParams(params: AnalysisParams): URLSearchParams {
+// (Exported for tests + the cancellation integration test that mirrors
+// useAnalysis's queryFn wiring verbatim.)
+export function buildAnalysisSearchParams(params: AnalysisParams): URLSearchParams {
   const p = new URLSearchParams();
   if (params.month) p.set('month', params.month);
   if (params.week) p.set('week', params.week);
@@ -66,16 +82,14 @@ export function buildAnalysisQueryKey(params: AnalysisParams) {
 //  analysis query was the ONLY query without self-heal — every
 //  other query uses the global providers.tsx retry:1). The server
 //  now sends a machine-readable `retryable` flag; honor it FIRST.
+//
+//  FIX (P1 RETRY): delegasi ke shouldRetryQuery bersama (max 3 retry —
+//  batas lama dipertahankan). Perubahan perilaku: AbortError dan 4xx
+//  non-429 kini TIDAK di-retry (pembatalan bukan kegagalan; 400/404
+//  deterministik). Substring dev-mode lama tetap aktif via helper.
 // ============================================================
 export function shouldRetryAnalysis(failureCount: number, error: unknown): boolean {
-  if (failureCount >= 3) return false; // max 3 retries (was 2 — increased for pool errors)
-  if ((error as RetryableError)?.retryable === true) return true;
-  const msg = error instanceof Error ? error.message : '';
-  // DEV-mode / raw-text legacy path — retry on 504/502/503, timeout,
-  // Server error (Vercel platform HTML), or connection pool errors:
-  return msg.includes('504') || msg.includes('502') || msg.includes('503') ||
-    msg.includes('timeout') || msg.includes('Server error') ||
-    msg.includes('ECHECKOUTRETRIES') || msg.includes('connection');
+  return shouldRetryQuery(failureCount, error, 3);
 }
 
 // PERF-OPT: staleTime + gcTime constants. Bumped from 60s → 120s staleTime
@@ -101,10 +115,13 @@ export function useAnalysis(params: AnalysisParams) {
     // pooler Supabase yang menyebabkan 500 beruntun pada fan-out 6
     // endpoint (insiden Sep-W4). Kombinasi hangat: queryFn tidak jalan
     // → gate tidak armed → nol delay untuk semua pihak.
-    queryFn: async () => {
+    // FIX (P0 CANCELLATION): `signal` dari context TanStack diteruskan ke
+    // fetchAnalysis — abort saat query dibatalkan (ganti periode/unmount/
+    // cancelQueries), timeout internal 90s tetap berlaku.
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       const settleGate = criticalPathStart(searchParams.toString());
       try {
-        return await fetchAnalysis(searchParams);
+        return await fetchAnalysis(searchParams, { signal });
       } finally {
         settleGate();
       }
@@ -119,7 +136,11 @@ export function useAnalysis(params: AnalysisParams) {
     // honors the production `retryable` flag first, then the legacy dev-mode
     // substring matches.
     retry: (failureCount, error) => shouldRetryAnalysis(failureCount, error),
-    retryDelay: (attemptIndex) => Math.min(2000 * (attemptIndex + 1), 5000), // 2s, 4s, 5s — longer delays for pool recovery
+    // FIX (P1 RETRY): exponential backoff + jitter + Retry-After (was linear
+    // 2s/4s/5s tanpa jitter — semua endpoint yang retry serentak bangun
+    // bersama → burst kedua ke pooler). Delay lama 2s/4s/5s vs baru
+    // ~1s/2s/4s ± jitter; Retry-After server menang bila ada.
+    retryDelay: (attemptIndex, error) => retryDelayMs(attemptIndex, error, { baseMs: 1_000 }),
     // PERF-OPT: staleTime 60s → 120s. Analysis is expensive (6-8s cold,
     // 100ms warm). 2 min keeps the data fresh enough for filter toggles
     // without re-fetching on every tab switch.
@@ -141,14 +162,23 @@ export function useAnalysis(params: AnalysisParams) {
 //  --------------------------------------------------------
 //  Used by:
 //    1. FilterBar — on hover over a month/week dropdown option,
-//       prefetch the analysis for that period so the click is instant.
-//    2. page.tsx — on first successful status load, prefetch the
-//       default (latest) period so the dashboard's first paint
-//       doesn't wait for the user to interact.
+//       prefetch the analysis for that period so the click is instant
+//       (routed through the hover scheduler below — FIX P0 PREFETCH).
+//    2. page.tsx / useDashboardEffects — on first successful status
+//       load, prefetch the default (latest) period so the dashboard's
+//       first paint doesn't wait for the user to interact (direct
+//       call — bukan hover, tanpa scheduler: mount-warming tepat
+//       sekali, key identik dengan live query).
 //
 //  Implementation: queryClient.prefetchQuery with the SAME queryKey
 //  shape as useAnalysis. TanStack Query dedupes — if a real useAnalysis
 //  call is already in flight for the same key, prefetch is a no-op.
+//  FIX (P0 CANCELLATION): queryFn prefetch juga menerima `signal` dari
+//  context TanStack — prefetchQuery tanpa observer tidak dibatalkan
+//  otomatis oleh pergantian key, TAPI scheduler hover memanggil
+//  cancelQueries untuk prefetch-nya sebelum menembak baru (single
+//  flight), dan langganan store (cancelStaleAnalysisOnPeriodChange)
+//  membatalkannya saat user benar-benar memilih periode.
 // ============================================================
 export function prefetchAnalysis(
   queryClient: QueryClient,
@@ -161,10 +191,10 @@ export function prefetchAnalysis(
     // PERF-FILTER4 Layer 2: prefetch hover (PERF-FILTER1-C) menjalankan
     // compute dingin yang SAMA dengan useAnalysis — arm gate juga di sini
     // (TanStack dedupe dengan useAnalysis per key, jadi tidak double-arm).
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       const settleGate = criticalPathStart(searchParams.toString());
       try {
-        return await fetchAnalysis(searchParams);
+        return await fetchAnalysis(searchParams, { signal });
       } finally {
         settleGate();
       }
@@ -175,14 +205,195 @@ export function prefetchAnalysis(
 }
 
 // ============================================================
-//  PERF-OPT: usePrefetchAnalysis — React hook wrapper around
-//  prefetchAnalysis. Returns a stable callback that can be passed
+//  FIX (P0 PREFETCH): hover scheduler — module-scope, client-only.
+//  ------------------------------------------------------------
+//  MASALAH (dibuktikan audit PeriodSelects.tsx): onMouseEnter tiap opsi
+//  bulan/minggu langsung memanggil prefetchAnalysis() — menyapu mouse
+//  melewati 12 opsi memicu hingga 12 prefetch dengan queryKey BERBEDA
+//  (TanStack hanya dedupe key sama) = 12 compute analysis penuh
+//  server-side (~19 query SQL masing-masing) yang berkompetisi dengan
+//  live query → lonjakan pooler → P2024/P2028 → "Server database
+//  sedang sibuk".
+//
+//  Scheduler ini membatasi prefetch hover dengan:
+//    1. DEBOUNCE 300ms — hanya opsi terakhir yang sempat di-hover
+//       (mouse berhenti) yang menembak; sapuan cepat = nol request.
+//    2. THROTTLE min-gap 700ms — dua prefetch tidak boleh menembak
+//       beruntun lebih cepat dari itu.
+//    3. LEDGER cap 6 key per konteks filter (area/kelompok/item/pic) —
+//       batas total prefetch hover per konteks; ganti filter mereset.
+//    4. SKIP bila compute analysis dingin sedang berjalan
+//       (isCriticalPathInFlight — live query maupun prefetch) → klik
+//       pengguna dan live query selalu diutamakan, tidak digandakan.
+//    5. SINGLE FLIGHT — prefetch hover sebelumnya yang masih in-flight
+//       dibatalkan (cancelQueries) sebelum menembak yang baru.
+//    6. Skip bila cache segar (dataUpdatedAt < staleTime) — TanStack
+//       memang skip, cek eksplisit menghindari arm-gate percuma.
+// ============================================================
+
+/** Hover harus berhenti selama ini pada satu opsi sebelum prefetch menembak. */
+export const HOVER_PREFETCH_DEBOUNCE_MS = 300;
+/** Jarak minimum antara dua prefetch hover yang benar-benar menembak. */
+export const HOVER_PREFETCH_MIN_GAP_MS = 700;
+/** Jumlah maksimum key periode yang boleh di-prefetch hover per konteks filter. */
+export const HOVER_PREFETCH_MAX_KEYS = 6;
+
+// Module-scope scheduler state (client-only module — dipakai dari hook).
+let hoverDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+let hoverLastFireAt = 0;
+let hoverInFlightKey: string | null = null;
+const hoverLedger = new Map<string, number>();
+let hoverLedgerFingerprint = '';
+
+function hoverFilterFingerprint(params: AnalysisParams): string {
+  return [params.area ?? '', params.kelompok ?? '', params.item ?? '', params.pic ?? ''].join('|');
+}
+
+/** Exported for tests. */
+export function __resetHoverPrefetchSchedulerForTests(): void {
+  if (hoverDebounceTimer) clearTimeout(hoverDebounceTimer);
+  hoverDebounceTimer = null;
+  hoverLastFireAt = 0;
+  hoverInFlightKey = null;
+  hoverLedger.clear();
+  hoverLedgerFingerprint = '';
+}
+
+function fireHoverPrefetch(queryClient: QueryClient, params: AnalysisParams): void {
+  const keyString = JSON.stringify(buildAnalysisQueryKey(params));
+  // Single flight: batalkan prefetch hover yang masih berjalan.
+  if (hoverInFlightKey && hoverInFlightKey !== keyString) {
+    void queryClient.cancelQueries({ queryKey: JSON.parse(hoverInFlightKey) as unknown[] });
+  }
+  hoverInFlightKey = keyString;
+  hoverLastFireAt = Date.now();
+  hoverLedger.set(keyString, hoverLastFireAt);
+  prefetchAnalysis(queryClient, params);
+}
+
+export function scheduleHoverPrefetch(
+  queryClient: QueryClient,
+  params: AnalysisParams,
+): void {
+  if (!params.month || !params.week) return;
+  // Reset ledger bila konteks filter berganti (prefetch lama tidak relevan) —
+  // kandidat debounce yang masih menggantung juga dibuang (key-nya memuat
+  // nilai filter LAMA — menembaknya hanya membuang request basi).
+  const fp = hoverFilterFingerprint(params);
+  if (fp !== hoverLedgerFingerprint) {
+    hoverLedgerFingerprint = fp;
+    hoverLedger.clear();
+    hoverInFlightKey = null;
+    if (hoverDebounceTimer) {
+      clearTimeout(hoverDebounceTimer);
+      hoverDebounceTimer = null;
+    }
+  }
+  const keyString = JSON.stringify(buildAnalysisQueryKey(params));
+  // Sudah pernah di-prefetch dalam konteks filter ini → tidak menembak lagi.
+  if (hoverLedger.has(keyString)) return;
+  // Cache segar → tandai agar tidak dicek ulang, jangan arm gate.
+  const state = queryClient.getQueryState(buildAnalysisQueryKey(params));
+  if (state?.dataUpdatedAt && Date.now() - state.dataUpdatedAt < ANALYSIS_STALE_TIME) {
+    hoverLedger.set(keyString, Date.now());
+    return;
+  }
+  // Prioritaskan klik/live: compute analysis dingin sedang berjalan → skip.
+  if (isCriticalPathInFlight()) return;
+  // Cap jumlah periode yang boleh diprefetch per konteks filter.
+  if (hoverLedger.size >= HOVER_PREFETCH_MAX_KEYS) return;
+
+  // Debounce: sapuan mouse antar opsi hanya meninggalkan kandidat terakhir;
+  // timer lama dibuang (kandidat lama tidak menembak).
+  if (hoverDebounceTimer) clearTimeout(hoverDebounceTimer);
+  hoverDebounceTimer = setTimeout(() => {
+    hoverDebounceTimer = null;
+    if (hoverLastFireAt && Date.now() - hoverLastFireAt < HOVER_PREFETCH_MIN_GAP_MS) {
+      // Gap terlalu sempit — tetap single flight: prefetch sebelumnya
+      // dibiarkan menyelesaikan cache-nya, kandidat ini dilewati.
+      return;
+    }
+    fireHoverPrefetch(queryClient, params);
+  }, HOVER_PREFETCH_DEBOUNCE_MS);
+}
+
+// ============================================================
+//  FIX (P0 CANCELLATION — click priority): langganan store dashboard.
+//  ------------------------------------------------------------
+//  Saat user BENAR-BENAR memilih periode (klik Select / auto-select),
+//  semua query ['analysis'] yang in-flight dan key-nya TIDAK cocok dengan
+//  periode+filter baru dibatalkan. Query ber-observer dibatalkan
+//  otomatis oleh TanStack saat observer pindah key (probe: signal
+//  aborted); query TANPA observer (hover-prefetch, warming mount) tidak
+//  — langganan ini yang menutup celahnya. Key yang COCOK periode baru
+//  (mis. warming mount untuk periode auto-select) dibiarkan hidup agar
+//  dedupe dengan live query tetap bekerja.
+//  Langganan dipasang dari usePrefetchAnalysis (FilterBar selalu mounted)
+//  dan memanggil return-unsubscribe via useEffect.
+// ============================================================
+function analysisKeyMatchesPeriod(
+  queryKey: unknown,
+  target: { month: string | null; week: string | null; compareWeek: string | null; compareMonth: string | null; area: string | null; kelompok: string | null; item: string | null; pic: string | null },
+): boolean {
+  if (!Array.isArray(queryKey) || queryKey.length < 2) return false;
+  const p = queryKey[1] as Partial<AnalysisParams> | undefined;
+  if (!p || typeof p !== 'object') return false;
+  return (p.month ?? null) === target.month &&
+    (p.week ?? null) === target.week &&
+    (p.compareWeek ?? null) === target.compareWeek &&
+    (p.compareMonth ?? null) === target.compareMonth &&
+    (p.area ?? null) === target.area &&
+    (p.kelompok ?? null) === target.kelompok &&
+    (p.item ?? null) === target.item &&
+    (p.pic ?? null) === target.pic;
+}
+
+/** Dipanggil dari usePrefetchAnalysis dalam useEffect — return unsubscribe. */
+export function cancelStaleAnalysisOnPeriodChange(queryClient: QueryClient): () => void {
+  // useDashboard hanya mengimpor zustand (tidak ada import-cycle). Zustand
+  // store aman dipakai di SSR (subscribe tidak pernah dipanggil server-side
+  // — hanya dipasang dari useEffect 'use client').
+  return useDashboard.subscribe((state, prev) => {
+    const changed = state.monthLabel !== prev.monthLabel ||
+      state.currentWeek !== prev.currentWeek ||
+      state.comparisonWeek !== prev.comparisonWeek ||
+      state.comparisonMonth !== prev.comparisonMonth ||
+      state.area !== prev.area ||
+      state.kelompok !== prev.kelompok ||
+      state.itemName !== prev.itemName ||
+      state.pic !== prev.pic;
+    if (!changed) return;
+    const target = {
+      month: state.monthLabel,
+      week: state.currentWeek,
+      compareWeek: state.comparisonWeek,
+      compareMonth: state.comparisonMonth,
+      area: state.area,
+      kelompok: state.kelompok,
+      item: state.itemName,
+      pic: state.pic,
+    };
+    void queryClient.cancelQueries({
+      predicate: (query) =>
+        Array.isArray(query.queryKey) &&
+        query.queryKey[0] === 'analysis' &&
+        !analysisKeyMatchesPeriod(query.queryKey, target),
+    });
+  });
+}
+
+// ============================================================
+//  PERF-OPT: usePrefetchAnalysis — React hook wrapper around the
+//  hover scheduler. Returns a stable callback that can be passed
 //  to onMouseEnter handlers without re-creating closures every render.
+//  (Behavior before P0-PREFETCH: langsung prefetchQuery per hover —
+//  diganti scheduler di atas.)
 // ============================================================
 export function usePrefetchAnalysis() {
   const queryClient = useQueryClient();
+  useEffect(() => cancelStaleAnalysisOnPeriodChange(queryClient), [queryClient]);
   return useCallback(
-    (params: AnalysisParams) => prefetchAnalysis(queryClient, params),
+    (params: AnalysisParams) => scheduleHoverPrefetch(queryClient, params),
     [queryClient],
   );
 }

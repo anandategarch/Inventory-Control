@@ -54,16 +54,18 @@ export const WasteProfileCard = memo(function WasteProfileCard({
 }) {
   const series = useQuery<WasteSeriesResponse>({
     queryKey: ['waste-series', monthLabel, currentWeek, null, null, null, outletCode],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: waste-series outlet-scope = non-kritis —
       // tunggu analysis outlet-scope (critical path, di-arm ulang saat
       // outlet dipilih karena analysis key berubah → dingin lagi).
       await waitForCriticalPathThenDelay(0);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams();
       p.set('month', monthLabel);
       p.set('week', currentWeek);
       p.set('outletCode', outletCode);
-      const res = await fetch(`/api/waste-series?${p.toString()}`);
+      const res = await fetch(`/api/waste-series?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();
@@ -80,16 +82,17 @@ export const WasteProfileCard = memo(function WasteProfileCard({
 
   const zScoreQuery = useQuery<WastePeerZScoreResponse>({
     queryKey: ['waste-peer-zscore', outletCode, monthLabel, currentWeek, kelompok],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: waste-peer-zscore = non-kritis — tunggu
       // analysis settle + delay 2s (setelah waste-series outlet-scope).
       await waitForCriticalPathThenDelay(2_000);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch (latest-wins).
       const p = new URLSearchParams();
       p.set('outletCode', outletCode);
       p.set('month', monthLabel);
       p.set('week', currentWeek);
       if (kelompok) p.set('kelompok', kelompok);
-      const res = await fetch(`/api/waste-peer-zscore?${p.toString()}`);
+      const res = await fetch(`/api/waste-peer-zscore?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();

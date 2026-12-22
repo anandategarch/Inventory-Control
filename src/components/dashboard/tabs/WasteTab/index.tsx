@@ -63,12 +63,14 @@ export const WasteTab = memo(function WasteTab() {
 
   const { data, isLoading, error } = useQuery<WasteSeriesResponse>({
     queryKey: ['waste-series', monthLabel, currentWeek, areaParam, kelompokParam, picParam],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: waste-series = non-kritis — beri jalan pada
       // analysis (critical path) agar fan-out tidak menjenuhkan pooler
       // (insiden 500 beruntun Sep-W4). Delay 0: pertama bangun setelah
       // analysis settle. Kombinasi hangat: gate tidak armed → nol delay.
       await waitForCriticalPathThenDelay(0);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // waste-series periode lama di-abort saat user memilih periode baru.
       const p = new URLSearchParams();
       // enabled guards null/empty — the '' fallbacks below never reach the wire.
       p.set('month', monthLabel || '');
@@ -76,7 +78,7 @@ export const WasteTab = memo(function WasteTab() {
       if (areaParam) p.set('area', areaParam);
       if (kelompokParam) p.set('kelompok', kelompokParam);
       if (picParam) p.set('pic', picParam);
-      const res = await fetch(`/api/waste-series?${p.toString()}`);
+      const res = await fetch(`/api/waste-series?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();

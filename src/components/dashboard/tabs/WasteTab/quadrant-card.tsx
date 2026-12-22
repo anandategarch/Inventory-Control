@@ -231,18 +231,20 @@ export const WasteQuadrantCard = memo(function WasteQuadrantCard({
   // ONE /api/waste-top-items request; the filters re-fetch on change.
   const { data, isLoading, error } = useQuery<WasteQuadrantResponse>({
     queryKey: ['waste-top-items', monthLabel, currentWeek, area, kelompok, pic],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: waste-top-items = non-kritis — tunggu
       // analysis (critical path) settle + delay 3s (bangun bergiliran
       // setelah waste-series supaya tidak burst kontensi kedua).
       await waitForCriticalPathThenDelay(3_000);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams();
       p.set('month', monthLabel);
       p.set('week', currentWeek);
       if (area) p.set('area', area);
       if (kelompok) p.set('kelompok', kelompok);
       if (pic) p.set('pic', pic);
-      const res = await fetch(`/api/waste-top-items?${p.toString()}`);
+      const res = await fetch(`/api/waste-top-items?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();

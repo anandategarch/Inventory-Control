@@ -6,6 +6,20 @@
 //  Source: extracted from src/hooks/useAnalysis.ts (split by
 //  Task ID 3-a). Used by useAnalysis (live query) and
 //  prefetchAnalysis (warm cache before user click).
+//
+//  FIX (P0 CANCELLATION): fetcher kini menerima `signal` dari queryFn
+//  context TanStack Query dan meneruskannya ke fetch(). Digabungkan
+//  dengan internal 90s timeout via AbortSignal.any (fallback manual
+//  listener untuk browser tanpa AbortSignal.any). Saat user mengganti
+//  periode, TanStack membatalkan query lama (observer pindah key /
+//  cancelQueries / unmount) → signal abort → browser memutus HTTP
+//  request lama → server tidak lagi menerima beban request basi.
+//  PEMBEDAAN PENTING: abort dari TanStack (pembatalan) DIRETHROW mentah
+//  agar TanStack menandainya sebagai cancellation (state kembali pending,
+//  TANPA error state, TANPA retry) — sedangkan timeout internal 90s
+//  tetap memakai pesan ramah yang retryable. Sebelumnya SEMUA AbortError
+//  dipetakan ke "Server timeout (90s)" → pembatalan tampil sebagai
+//  kegagalan database + memicu retry (match substring 'timeout').
 // ============================================================
 import type { AnalysisData } from './types';
 
@@ -18,13 +32,66 @@ import type { AnalysisData } from './types';
 export interface RetryableError extends Error {
   retryable?: boolean;
   errorClass?: string;
+  /** P1 RETRY: HTTP status pembawa error — predicate retry membacanya
+   * (4xx selain 429 tidak boleh di-retry). */
+  status?: number;
+  /** P1 RETRY: Retry-After (ms) dari response header — delay retry
+   * menghormatinya (429 rate-limit sudah mengirim; transient error juga). */
+  retryAfterMs?: number;
 }
 
-export async function fetchAnalysis(params: URLSearchParams): Promise<AnalysisData> {
+/** Parse header Retry-After (detik relative atau HTTP-date) ke ms. */
+function parseRetryAfterMs(res: Response): number | undefined {
+  const raw = res.headers.get('retry-after');
+  if (!raw) return undefined;
+  const asSeconds = Number(raw);
+  if (Number.isFinite(asSeconds) && asSeconds >= 0) return Math.round(asSeconds * 1000);
+  const asDate = Date.parse(raw); // HTTP-date format (jarang dipakai route ini)
+  if (Number.isFinite(asDate)) return Math.max(0, asDate - Date.now());
+  return undefined;
+}
+
+export interface FetchAnalysisOptions {
+  /**
+   * P0 CANCELLATION: signal eksternal milik lifecycle TanStack Query.
+   * Abort signal ini = pembatalan request (bukan error DB) — dibedakan
+   * dari timeout internal 90 detik.
+   */
+  signal?: AbortSignal;
+}
+
+/** Timeout internal: server mesti merespons dalam 90s (belum termasuk body). */
+const FETCH_ANALYSIS_TIMEOUT_MS = 90_000;
+
+/** Gabungkan timeout internal + signal eksternal jadi satu controller. */
+function combineSignals(external: AbortSignal | undefined): {
+  controller: AbortController;
+  detach: () => void;
+} {
+  const controller = new AbortController();
+  if (!external) return { controller, detach: () => {} };
+  const onAbort = () => controller.abort();
+  if (external.aborted) {
+    controller.abort();
+    return { controller, detach: () => {} };
+  }
+  external.addEventListener('abort', onAbort);
+  return {
+    controller,
+    detach: () => external.removeEventListener('abort', onAbort),
+  };
+}
+
+export async function fetchAnalysis(
+  params: URLSearchParams,
+  options: FetchAnalysisOptions = {},
+): Promise<AnalysisData> {
   // FIX (LOADING-TIMEOUT): AbortController — if server doesn't respond in 90s,
   // abort the fetch so TanStack Query can retry (instead of infinite loading).
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 90_000);
+  // FIX (P0 CANCELLATION): the controller is now COMBINED with the external
+  // TanStack signal — whichever fires first aborts the fetch.
+  const { controller, detach } = combineSignals(options.signal);
+  const timeoutId = setTimeout(() => controller.abort(), FETCH_ANALYSIS_TIMEOUT_MS);
   try {
     const res = await fetch(`/api/analysis?${params.toString()}`, {
       signal: controller.signal,
@@ -69,16 +136,31 @@ export async function fetchAnalysis(params: URLSearchParams): Promise<AnalysisDa
         err.retryable = true;
         if (e.errorClass) err.errorClass = e.errorClass;
       }
+      // P1 RETRY: status + Retry-After — dibaca predicate retry bersama
+      // (4xx non-429 tidak di-retry; delay retry menghormati Retry-After).
+      err.status = res.status;
+      const raMs = parseRetryAfterMs(res);
+      if (raMs !== undefined) err.retryAfterMs = raMs;
       throw err;
     }
     return res.json();
   } catch (err: unknown) {
-    // AbortError = timeout — throw a friendly message
+    // P0 CANCELLATION: abort dari signal EKSTERNAL (TanStack) = pembatalan
+    // request — rethrow MENTAH. TanStack Query melihat signal-nya sendiri
+    // sudah aborted → menandai query sebagai cancelled (state pending, tanpa
+    // error state, tanpa retry). JANGAN dipetakan ke pesan apa pun di sini.
+    if (options.signal?.aborted && err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
+    // Timeout internal 90s (controller sendiri yang abort, signal eksternal
+    // masih hidup) — tetap pesan ramah + retryable via substring 'timeout'
+    // (kelakuan lama dipertahankan).
     if (err instanceof Error && err.name === 'AbortError') {
       throw new Error('Server timeout (90s). Query terlalu berat, coba lagi atau persempit filter.');
     }
     throw err;
   } finally {
     clearTimeout(timeoutId);
+    detach();
   }
 }
