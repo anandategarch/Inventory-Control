@@ -32,6 +32,24 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 120; // FIX: 60→120 — heavy queries with outlet filter can take 40-60s
 
 export async function GET(req: NextRequest) {
+  // FIX (P0 SERVER-CANCELLATION): early client-disconnect check. Vercel
+  // meng-abort `req.signal` saat klien memutus koneksi (mis. user sudah
+  // memilih periode lain → client-side cancellation memutus request basi).
+  // Bila signal SUDAH aborted saat masuk, jangan mulai apa pun — nol query
+  // DB, nol cache read, nol in-flight registration — langsung 499 (nginx
+  // convention untuk client closed request; body tidak pernah sampai
+  // ke klien yang sudah pergi).
+  // CATATAN KEJUJURAN: pembatalan MID-COMPUTE sengaja TIDAK diimplementasikan
+  // — Prisma tidak punya API aman untuk membatalkan statement SQL yang sedang
+  // berjalan, dan compute yang sudah berjalan tetap di-cache (pola sama dengan
+  // triggerBackgroundRecompute SWR yang memang berjalan tanpa requester —
+  // request berikutnya untuk periode itu jadi hangat). Beban jangka pendek
+  // ini jauh lebih kecil daripada request basi yang TIDAK pernah dibatalkan
+  // (perilaku lama) karena kini jumlahnya dibatasi dari sumbernya.
+  if (req.signal.aborted) {
+    return new NextResponse(null, { status: 499 });
+  }
+
   // FIX (DEEP-AUDIT-ZEROS): declare outside try so catch block can access it.
   // If the computation throws, we reject the in-flight Promise so concurrent
   // requests don't hang forever.

@@ -55,11 +55,13 @@ export function ParetoDashboard({ analysisData }: { analysisData?: any }) {
 
   const { data: paretoData, isLoading, error, refetch } = useQuery<ParetoData>({
     queryKey: ['pareto', monthLabel, currentWeek, area, kelompok, pic, parentDim, childDim],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: pareto = non-kritis — tunggu analysis
       // (critical path) settle + delay 3s (bergiliran dengan keluarga
       // waste — tab ini hanya fetch saat tab dikunjungi).
       await waitForCriticalPathThenDelay(3_000);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams({
         month: monthLabel!,
         week: currentWeek!,
@@ -76,7 +78,7 @@ export function ParetoDashboard({ analysisData }: { analysisData?: any }) {
         p.set('parentDim', parentDim);
         p.set('childDim', childDim);
       }
-      const res = await fetch(`/api/pareto?${p.toString()}`);
+      const res = await fetch(`/api/pareto?${p.toString()}`, { signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     },

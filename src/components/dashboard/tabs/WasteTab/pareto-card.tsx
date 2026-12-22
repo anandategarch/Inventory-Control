@@ -311,11 +311,13 @@ export const WasteParetoCard = memo(function WasteParetoCard({
     // react-query keeps deduping the default view into ONE request;
     // only the susut/trial views get their own entries.
     queryKey: ['waste-top-items', monthLabel, currentWeek, area, kelompok, pic, ...(metric === 'waste' ? [] : [metric])],
-    queryFn: async () => {
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // PERF-FILTER4 Layer 2: waste-top-items = non-kritis — tunggu
       // analysis (critical path) settle + delay 3s (bangun bergiliran
       // setelah waste-series supaya tidak burst kontensi kedua).
       await waitForCriticalPathThenDelay(3_000);
+      // FIX (P0 CANCELLATION): signal TanStack diteruskan ke fetch — query
+      // periode lama di-abort saat user memilih periode baru (latest-wins).
       const p = new URLSearchParams();
       p.set('month', monthLabel);
       p.set('week', currentWeek);
@@ -325,7 +327,7 @@ export const WasteParetoCard = memo(function WasteParetoCard({
       // 'waste' is the route default — sent anyway for clarity; it maps
       // to the same server cache slot as omitting the param.
       p.set('metric', metric);
-      const res = await fetch(`/api/waste-top-items?${p.toString()}`);
+      const res = await fetch(`/api/waste-top-items?${p.toString()}`, { signal });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();
