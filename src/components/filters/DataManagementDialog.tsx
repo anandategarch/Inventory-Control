@@ -286,7 +286,18 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
       const cd = res.headers.get('Content-Disposition') || '';
       const mStar = /filename\*=UTF-8''([^;]+)/.exec(cd);
       const mPlain = /filename="([^"]+)"/.exec(cd);
-      const fileName = mStar ? decodeURIComponent(mStar[1]) : mPlain ? mPlain[1] : fallbackName;
+      // FIX (BUGHUNT-R10 / TEMUAN-C3b): decodeURIComponent pada escape % yang
+      // malformed melempar URIError — dulu lolos ke catch luar dan seluruh
+      // unduhan dilaporkan "Gagal mengunduh" MESKI blob sudah diambil (dan
+      // toast sukses tidak pernah muncul). useDashboardActions.tsx memasang
+      // try/catch pada parse identik; mirror di sini: escape rusak → pakai
+      // string mentah (sudah charset-aman server-side).
+      let fileName = fallbackName;
+      if (mStar) {
+        try { fileName = decodeURIComponent(mStar[1]); } catch { fileName = mStar[1]; }
+      } else if (mPlain) {
+        fileName = mPlain[1];
+      }
       const blob = await res.blob();
       const objectUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -295,7 +306,12 @@ export function DataManagementDialog({ open, onOpenChange }: DataManagementDialo
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(objectUrl);
+      // FIX (BUGHUNT-R10 / TEMUAN-C3a): revokeObjectURL sinkron setelah click()
+      // membatalkan unduhan di WebKit/Safari sebelum sempat dimulai — pola
+      // BUG-3-b A1 (useDashboardActions) dan SourceDataModal sudah memakai
+      // defer 60s; situs ini adalah satu-satunya yang masih revoke langsung.
+      // Timer menyala pasca-unmount tidak berbahaya (idem pola lain).
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
       const count = Number(res.headers.get('X-Record-Count') ?? 0);
       toast({
         title: 'Database diunduh',

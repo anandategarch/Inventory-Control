@@ -224,7 +224,15 @@ export async function runIngestTransaction(args: IngestTransactionArgs): Promise
             qtyWaste: n.qtyWaste, qtySusut: n.qtySusut, qtyTrial: n.qtyTrial, qtyLossSurplus: n.qtyLossSurplus,
             nominalDeviasi: n.nominalDeviasi, nominalWaste: n.nominalWaste, nominalSusut: n.nominalSusut,
             nominalTrial: n.nominalTrial, nominalLossSurplus: n.nominalLossSurplus, nominalSales: n.nominalSales,
-            avgPrice: n.qtyDeviasi && n.nominalDeviasi && n.qtyDeviasi !== 0 ? Math.abs(n.nominalDeviasi / n.qtyDeviasi) : null,
+            // FIX (BUGHUNT-R10 / TEMUAN-S3): guard truthiness `n.nominalDeviasi &&`
+            // membuat avgPrice NULL saat nominalDeviasi === 0 padahal qtyDeviasi ≠ 0 —
+            // harga 0 yang terdefinisi secara matematis tersimpan "tidak diketahui",
+            // tak konsisten dengan pembaca tunggal calcAvgPrice (metrics/growth.ts:
+            // nominal 0, qty 10 → 0). Mirror kalkulasi itu persis: null hanya bila
+            // salah satu null atau qty = 0.
+            avgPrice: n.nominalDeviasi == null || n.qtyDeviasi == null || n.qtyDeviasi === 0
+              ? null
+              : Math.abs(n.nominalDeviasi / n.qtyDeviasi),
             tolerancePct: n.tolerancePct, toleranceRaw: n.toleranceRaw,
             pctWasteSusut: n.pctWasteSusut, pctQtyDeviasiToBom: n.pctQtyDeviasiToBom,
             pctQtyWasteToBom: n.pctQtyWasteToBom, pctQtySusutToBom: n.pctQtySusutToBom,

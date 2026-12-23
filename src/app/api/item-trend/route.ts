@@ -85,8 +85,17 @@ export async function GET(req: NextRequest) {
 
     // 3. DB cache check — cache key includes ALL response-affecting params.
     // week IS in cache key — query filters by weekLabel (W4 → only W4 across months).
+    // FIX (BUGHUNT-R10 / TEMUAN-S2): `month` kini JUGA di cache key. computeFn
+    // meng-echo `period: { month, week }` ke DALAM payload yang di-cache —
+    // sebelumnya month TIDAK masuk key → dua request yang beda hanya di
+    // ?month= berbagi SATU baris cache → request B (bulan lain) menerima echo
+    // "period.month" milik request A (komentar schema validation/analysis.ts
+    // bahkan menyatakan "month + week are used only for the cache key" —
+    // sekarang benar-benar terjadi). Absent month tetap SENTINEL_ALL (perilaku
+    // lama: semua bulan berbagi satu baris — data timeline emang month-agnostic).
     const cacheKey = buildCacheKey({
       route: 'item-trend',
+      month,
       week,
       area: area && area !== 'all' ? area : null,
       kelompok: kelompok && kelompok !== 'all' ? kelompok : null,

@@ -127,15 +127,23 @@ export function DrillDownDrawer() {
   });
 
   // FIX M1: When first page loads, populate allRecords + nextCursor.
+  // FIX (BUGHUNT-R10 / TEMUAN-C2): `open` ikut menjadi dependency. Efek lama
+  // hanya menembak saat IDENTITAS drill.data berganti — tutup drawer membersihkan
+  // allRecords/nextCursor (efek !open di bawah), lalu membuka ulang drill yang
+  // SAMA dalam staleTime 30s memakai objek data cache yang SAMA (TanStack tidak
+  // menembak ulang — data masih fresh, referensi identik) → efek tidak menyala →
+  // drawer menyajikan "Tidak ada data sumber…" + badge 0 record untuk data yang
+  // ada. Dengan `open` di deps, transisi tertutup→terbuka selalu mengisi ulang
+  // halaman pertama dari cache.
   useEffect(() => {
-    if (drill.data) {
+    if (open && drill.data) {
       setAllRecords(drill.data.records);
       setNextCursor(drill.data.nextCursor);
       // FIX (UIUX-B S5): fresh first page (drawer reopened / drill target
       // switched / "Coba Lagi" refetch) → clear any stale Load-More error.
       setLoadMoreError(false);
     }
-  }, [drill.data]);
+  }, [open, drill.data]);
 
   // Reset when drawer closes or filter changes
   useEffect(() => {

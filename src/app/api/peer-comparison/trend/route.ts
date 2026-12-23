@@ -27,7 +27,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, getClientIP, RATE_LIMITS } from '@/lib/rate-limit';
 import { getMonthResolver, resolveMonthLabel } from '@/lib/month-resolver';
 import { queryPeerTrend, queryPeerComparison } from '@/lib/queries/outlets/peer-comparison';
-import { validateQuery, peerComparisonTrendQuerySchema } from '@/lib/validation';
+// FIX (BUGHUNT-R10 / TEMUAN-S1): normalizePeersList — kanonikalisasi daftar
+// peers yang kini lolos gate zod (sebelumnya dibaca mentah di luar schema).
+import { validateQuery, peerComparisonTrendQuerySchema, normalizePeersList } from '@/lib/validation';
 import { buildCacheKey, withCacheAndDedup } from '@/lib/aggregation-cache';
 import { errorResponse } from '@/lib/error-response';
 
@@ -58,7 +60,13 @@ export async function GET(req: NextRequest) {
 
     const outletCode = url.searchParams.get('outletCode');
     let month = url.searchParams.get('month');
-    const peersParam = url.searchParams.get('peers'); // optional comma-separated outlet codes
+    // FIX (BUGHUNT-R10 / TEMUAN-S1): `peers` kini divalidasi zod (peerComparison
+    // TrendQuerySchema.peers — regex charset + noControlChars + cap 1-20) dan
+    // dibaca dari validation.data, BUKAN mentah dari searchParams. Kontrol
+    // karakter (mis. %1B) sebelumnya lolos → sanitizeKeyPart di key-builder
+    // menyingkirinya dari cache key → request rakitan menyimpan hasil kosong
+    // di bawah kunci nilai asli (cache-key poisoning BUGHUNT-A2, TTL 5 menit).
+    const peersParam = validation.data.peers ?? null; // optional comma-separated outlet codes
     // FIX (BUG2-RESTO-1 / FIX-P1-PEER-1): kelompok scopes the PEER set only —
     // passed to queryPeerComparison for the auto-compute peer set path.
     const kelompok = url.searchParams.get('kelompok');
@@ -84,12 +92,18 @@ export async function GET(req: NextRequest) {
     // cache hit (auto-compute with kelompok vs explicit peers produce the
     // same key ONLY if the explicit list equals kelompok's auto set → same
     // answer anyway).
+    // FIX (BUGHUNT-R10 / TEMUAN-S1): `extra.peers` kini STRING KANONIK
+    // (normalizePeersList: trim→dedup→sort, join koma) — bukan string mentah.
+    // Dua efek: (a) key stabil terhadap urutan/duplikat — varian urutan dari
+    // klien berbeda berbagi SATU baris cache; (b) karakter ilegal tidak pernah
+    // sampai key (schema regex charset menolaknya dengan 400).
+    const peersKey = peersParam ? normalizePeersList(peersParam).join(',') : undefined;
     const cacheKey = buildCacheKey({
       route: 'peer-comparison-trend',
       month,
       outletCode,
       kelompok: kelompokParam,
-      extra: { peers: peersParam },
+      extra: { peers: peersKey },
     });
 
     const { data: trendData, cached, stale } = await withCacheAndDedup<{
@@ -99,9 +113,10 @@ export async function GET(req: NextRequest) {
       // query's peer set for a stable trend across weeks). If omitted,
       // auto-compute via queryPeerComparison so the ±10% sales band
       // matches the main peer table (single source of truth).
-      let peerCodes: string[] = peersParam
-        ? peersParam.split(',').map((s) => s.trim()).filter(Boolean)
-        : [];
+      // FIX (BUGHUNT-R10 / TEMUAN-S1): daftar eksplisit kini hasil
+      // normalizePeersList (kanonik: trim→dedup→sort→cap 20) — string mentah
+      // tak pernah lagi masuk daftar IN SQL.
+      let peerCodes: string[] = peersParam ? normalizePeersList(peersParam) : [];
 
       if (peerCodes.length === 0) {
         // month mode → MAX(weekLabel) = whole-month aggregate (matches

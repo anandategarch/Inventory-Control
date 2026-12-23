@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Settings2, Loader2, RotateCcw } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
+// FIX (BUGHUNT-R10 / TEMUAN-C1): kunci query sendiri — lihat
+// src/lib/settings-query-keys.ts (dua bentuk data /api/settings tak
+// boleh berbagi satu entri cache).
+import { SETTINGS_MAP_QUERY_KEY } from '@/lib/settings-query-keys';
 
 // ============================================================
 //  QuickSettings — inline Popover for per-chart settings
@@ -72,7 +76,14 @@ export function QuickSettings({ settings, trigger, align = 'end' }: QuickSetting
   const { toast } = useToast();
 
   const { data: serverData, isLoading } = useQuery({
-    queryKey: ['settings'],
+    // FIX (BUGHUNT-R10 / TEMUAN-C1): ['settings','map'] — BUKAN ['settings'].
+    // QuickSettings (bentuk { values, defaults }) dan SettingsDialog (bentuk
+    // response mentah) dulu berbagi satu key: dua queryFn bertentangan pada
+    // satu entri cache → bentuk data di cache = siapa yang terakhir menembak
+    // → dialog Pengaturan menampilkan cabang errornya 30s penuh (staleTime
+    // global) setelah popover QuickSettings dibuka. Invalidasi
+    // invalidateQueries(['settings']) tetap mencakup kunci ini (prefix match).
+    queryKey: SETTINGS_MAP_QUERY_KEY,
     queryFn: fetchSettingsMap,
     enabled: open,
     // staleTime: 0 = always refetch when popover opens (never serve stale cached data)
