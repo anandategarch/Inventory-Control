@@ -38,6 +38,7 @@ import {
   createExportPreset,
   loadExportPresets,
   persistExportPresets,
+  presetConfigIssue,
   removeExportPreset,
   upsertExportPreset,
   MAX_EXPORT_PRESETS,
@@ -398,6 +399,23 @@ export function ExportDialog({
     const existing = presets.find((p) => p.name === name);
     if (!existing && presets.length >= MAX_EXPORT_PRESETS) {
       setPresetNote(`Maksimal ${MAX_EXPORT_PRESETS} preset — hapus salah satu dulu.`);
+      return;
+    }
+    // FIX (BUGHUNT-R10 / TEMUAN-M1): validasi SAVE = validasi LOAD. Tanpa ini
+    // user bisa menyimpan preset 0-section / mode Versus tanpa pembanding —
+    // parseExportPreset membuang baris seperti itu saat load → preset yang
+    // barusan "tersimpan" hilang diam-diam pada buka dialog berikutnya.
+    // presetConfigIssue memakai aturan EXACT yang dipakai parseExportPreset
+    // (sections valid ≥ 1; versus wajib ada pick) — pesannya inline di shelf.
+    const saveIssue = presetConfigIssue({
+      mode,
+      sections: compactSectionTokens(selected),
+      compareOutlets: mode === 'standar' ? compareOutlets : [],
+      compareAreas: mode === 'standar' ? compareAreas : [],
+      versusOutlet,
+    });
+    if (saveIssue) {
+      setPresetNote(saveIssue);
       return;
     }
     const preset = createExportPreset(name, {

@@ -21,6 +21,10 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateAllData } from '@/lib/query-invalidation';
+// FIX (BUGHUNT-R10 / TEMUAN-C1): kunci query sendiri — lihat
+// src/lib/settings-query-keys.ts (dua bentuk data /api/settings tak
+// boleh berbagi satu entri cache).
+import { SETTINGS_DIALOG_QUERY_KEY } from '@/lib/settings-query-keys';
 import { Loader2, Save, RotateCcw, CheckCircle2, AlertCircle, Info, Database } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -76,7 +80,11 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['settings'],
+    // FIX (BUGHUNT-R10 / TEMUAN-C1): kunci eksplisit dari modul bersama —
+    // ['settings'] kini HANYA milik dialog ini; QuickSettings memakai
+    // ['settings','map'] (bentuk { values, defaults }) sehingga dua bentuk
+    // data tidak pernah lagi saling menimpa di satu entri cache.
+    queryKey: SETTINGS_DIALOG_QUERY_KEY,
     queryFn: fetchSettings,
     enabled: open,
   });

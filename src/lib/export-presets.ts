@@ -216,6 +216,29 @@ export function createExportPreset(
 }
 
 /**
+ * SAVED-EXPORT-1 — FIX (BUGHUNT-R10 / TEMUAN-M1): alasan konfigurasi live
+ * TIDAK boleh disimpan sebagai preset (null = layak simpan). parseExportPreset
+ * (jalur LOAD) dengan sengaja membuang baris tanpa section aktif dan baris
+ * mode-versus tanpa pick versus — tetapi jalur SAVE dulu tidak memvalidasi
+ * aturan yang sama: user bisa mengetik nama lalu klik Simpan saat dialog
+ * kosong (0 section) atau mode Versus tanpa resto pembanding → feedback
+ * "tersimpan" muncul → barisnya hilang diam-diam saat dialog dibuka lagi
+ * (parseExportPreset → null → ter-drop). Helper murni ini menjaga SAVE dan
+ * LOAD pada aturan identik — dipanggil handleSavePreset sebelum create.
+ * Pesan Bahasa Indonesia karena langsung ditampilkan inline dialog.
+ */
+export function presetConfigIssue(config: ExportPresetConfig): string | null {
+  const sections = config.sections.filter((t) => isExportSectionToken(t));
+  if (sections.length === 0) {
+    return 'Centang minimal satu section sebelum menyimpan preset — preset kosong tidak bisa dimuat kembali.';
+  }
+  if (config.mode === 'versus' && !config.versusOutlet?.find((c) => c)) {
+    return 'Pilih dulu satu resto pembanding Mode Versus sebelum menyimpan preset.';
+  }
+  return null;
+}
+
+/**
  * Insert or update a preset, OVERWRITE-BY-NAME: re-saving under an
  * existing name updates that preset's config (the user's "save my
  * 'Komparasi' preset again" intent), keeping its id + createdAt and

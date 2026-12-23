@@ -25,6 +25,7 @@ import {
   removeExportPreset,
   loadExportPresets,
   persistExportPresets,
+  presetConfigIssue,
   type ExportPreset,
 } from '@/lib/export-presets';
 
@@ -53,6 +54,9 @@ afterEach(() => {
 });
 
 const NOW = 1_700_000_000_000;
+
+// compact tokens the way the dialog hands them to presetConfigIssue.
+const compactSectionTokensForTest = (tokens: string[]) => tokens;
 
 function rawPreset(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -296,5 +300,63 @@ describe('loadExportPresets / persistExportPresets — guarded storage', () => {
     expect(loaded[0].name).toBe(`Preset ${MAX_EXPORT_PRESETS + 3}`);
     expect(loaded.some((p) => p.name === 'Preset 0')).toBe(false);
     expect(loaded.some((p) => p.name === 'Preset 3')).toBe(false);
+  });
+});
+
+// ============================================================
+//  BUGHUNT-R10 / TEMUAN-M1 — presetConfigIssue: SAVE must enforce the
+//  SAME rules parseExportPreset (LOAD) enforces. Before the fix the
+//  dialog could save a 0-section config or a versus-mode config with
+//  no comparator pick — parseExportPreset silently DROPS such rows on
+//  load, so the preset the UI just confirmed as "tersimpan" vanished
+//  on the next dialog open.
+// ============================================================
+describe('presetConfigIssue — SAVE-path validation mirrors the LOAD-path gate', () => {
+  it('null for a fully valid standar config', () => {
+    expect(presetConfigIssue({
+      mode: 'standar',
+      sections: compactSectionTokensForTest(['exec', 'topItems']),
+      compareOutlets: ['BDGSEK'],
+      compareAreas: [],
+    })).toBeNull();
+  });
+
+  it('null for a valid versus config (single pick present)', () => {
+    expect(presetConfigIssue({
+      mode: 'versus',
+      sections: ['topItems'],
+      versusOutlet: ['BDGSEK'],
+    })).toBeNull();
+  });
+
+  it('flags a config with NO active sections (would be dropped by parseExportPreset on load)', () => {
+    const issue = presetConfigIssue({ mode: 'standar', sections: [] });
+    expect(issue).toBeTruthy();
+    expect(issue).toContain('section');
+    // Sections filtered to only VALID tokens — an all-stale list is also empty.
+    expect(presetConfigIssue({ mode: 'standar', sections: ['staleTokenFromOldVersion'] })).toBeTruthy();
+  });
+
+  it('flags a versus config with NO comparator pick (would be dropped by parseExportPreset on load)', () => {
+    const issue = presetConfigIssue({ mode: 'versus', sections: ['topItems'], versusOutlet: [] });
+    expect(issue).toBeTruthy();
+    expect(issue).toContain('resto pembanding');
+    expect(presetConfigIssue({ mode: 'versus', sections: ['topItems'] })).toBeTruthy();
+  });
+
+  it('the flagged configs are EXACTLY the ones parseExportPreset refuses (save/load parity)', () => {
+    // Save-side verdicts…
+    const badEmpty = { mode: 'standar' as const, sections: [] as string[] };
+    const badVersus = { mode: 'versus' as const, sections: ['topItems'] as string[], versusOutlet: [] as string[] };
+    const goodStandar = { mode: 'standar' as const, sections: ['exec'] as string[] };
+    // …must match the load-side verdicts for the created preset row.
+    const createdBad = (cfg: typeof badEmpty | typeof badVersus | typeof goodStandar) =>
+      createExportPreset('X', cfg, NOW);
+    expect(presetConfigIssue(badEmpty)).toBeTruthy();
+    expect(parseExportPreset(createdBad(badEmpty), NOW)).toBeNull();
+    expect(presetConfigIssue(badVersus)).toBeTruthy();
+    expect(parseExportPreset(createdBad(badVersus), NOW)).toBeNull();
+    expect(presetConfigIssue(goodStandar)).toBeNull();
+    expect(parseExportPreset(createdBad(goodStandar), NOW)).not.toBeNull();
   });
 });
